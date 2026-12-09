@@ -24,7 +24,7 @@
   --serif:"Noto Serif KR","Nanum Myeongjo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 66%,#fff7 50%,transparent 51%),
   radial-gradient(1px 1px at 88% 48%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 22% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 34%,#ffe9b088 50%,transparent 51%),
@@ -83,7 +83,7 @@ nav .go{background:var(--gold);color:#1a1404;font-weight:600}
 /* 120분 */
 .bar{display:flex;border-radius:12px;overflow:hidden;min-height:92px;border:1px solid var(--line)}
 .seg{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-right:1px solid rgba(0,0,0,.25);overflow:hidden}
-.seg b{font-size:15px;white-space:nowrap}
+.seg b{font-size:15px;line-height:1.25}
 .seg span{font-size:13px;opacity:.85;white-space:nowrap}
 .seg:nth-child(odd){background:var(--band)}.seg:nth-child(even){background:#162550}
 .seg.rest{background:#2b2a24}
@@ -237,7 +237,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <section class="band" id="apply"><div class="in">
   <div class="apply">
     <div><h2>탐험대원 모집</h2><p class="lead" id="applyLead">2026년 12월 31일 마감 · 정원 6~8명</p></div>
-    <div class="seats" aria-label="정원 6명, 최대 8명"><i></i><i></i><i></i><i></i><i></i><i></i><i class="opt"></i><i class="opt"></i><span>6명이면 출발, 8명까지</span></div>
+    <div class="seats" aria-label="정원 6명, 최대 8명"><i></i><i></i><i></i><i></i><i></i><i></i><i class="opt"></i><i class="opt"></i><span>정원 6~8명</span></div>
     <ol class="flow">
       <li><b>신청서 작성</b><br>보호자가 함께 작성해요</li>
       <li><b>확정 연락</b><br>보호자 단체방으로 안내</li>
