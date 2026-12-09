@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>탐험대 읽기 현황 · 선생님</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* VOICE: 모임 전날 밤 선생님이 한눈에 보는 출석부. IDEA: 학생 × 주차 표. PICTURE: 표가 첫 화면.
+   COLOUR and TYPE: 자습실과 같은 밤색, 금빛은 '읽음', 붉은빛은 '아직'. LAYOUT: 표 → 질문 → 한 줄. */
+:root{--night:#09130f;--room:#11201b;--paper:#e9eee4;--dim:#8ea69b;--lamp:#f2c063;--warn:#ff9b8a;--line:rgba(233,238,228,.14);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--paper);font:15px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:24px max(4vw,14px) 48px;word-break:keep-all}
+main{max-width:980px;margin:0 auto;display:grid;gap:22px}
+h1,h2{font-family:"Gowun Dodum",sans-serif;font-weight:400;margin:0}
+h1{font-size:30px}h2{font-size:22px;color:var(--lamp)}
+p{margin:0;color:var(--dim)}
+.box{background:var(--room);border:1px solid var(--line);border-radius:10px;padding:18px}
+.login{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+input{background:var(--night);color:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px;font-family:inherit;width:160px}
+button{background:var(--lamp);color:#1d1606;border:0;border-radius:6px;padding:10px 16px;font-weight:600;font-size:15px;font-family:inherit;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--paper);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--dim);font-weight:400}
+td.c{text-align:center;font-variant-numeric:tabular-nums}
+td.c b{display:block;font-size:16px}
+td.c small{color:var(--dim)}
+td.ok b{color:var(--lamp)}td.no b{color:var(--warn)}
+th.cur{color:var(--lamp)}
+.on{color:#7fd6b8}
+.list{display:grid;gap:10px}
+.q{background:#f3f1e6;color:#1f2a24;border-radius:4px;padding:10px 12px}
+.q small{display:block;color:#5d6a62;font-size:12px;margin-top:4px}
+.err{color:var(--warn)}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+</style></head><body>
+<main>
+  <div><h1>탐험대 읽기 현황</h1><p>선생님 전용 화면이에요. 학생에게 이 주소와 선생님코드를 알려 주지 마세요.</p></div>
+  <div class="box" id="loginBox">
+    <div class="login"><input id="tc" inputmode="numeric" autocomplete="off" placeholder="선생님코드" aria-label="선생님코드"><button id="go" type="button">보기</button></div>
+    <p class="err" id="err"></p>
+  </div>
+  <section id="view" hidden style="display:grid;gap:22px">
+    <div class="box"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2>주차별 읽기</h2><span><button class="ghost" id="re" type="button">새로고침</button></span></div>
+      <p style="margin:6px 0 12px">칸마다 25분 횟수와 마지막으로 기록한 쪽. 이번 주에 한 번도 앉지 않은 학생은 붉게 보여요.</p>
+      <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></div>
+    <div class="box"><h2>질문방</h2><p style="margin:6px 0 12px">최신 순. 모임 준비에 쓰세요.</p><div class="list" id="asks"></div></div>
+    <div class="box"><h2>한 줄 게시판</h2><p style="margin:6px 0 12px">최근 50개.</p><div class="list" id="lines"></div></div>
+  </section>
+</main>
+<script>
+{
+const API="";   // 자습실(index.html)과 같은 구글 웹 앱 주소
+const WEEKS=[["2027-01-10","1장·6장"],["2027-01-17","2장·9장"],["2027-01-24","3장·7장"],["2027-01-31","12장·13장"]];
+const $=id=>document.getElementById(id);
+const dk=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const cur=(()=>{const t=dk(Date.now()),i=WEEKS.findIndex(w=>w[0]>=t);return i<0?4:i+1})();
+let tc="";try{tc=localStorage.getItem("jaseup-tcode")||""}catch(e){}
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function load(){$("err").textContent=API?"불러오는 중…":"아직 기록 장치 주소가 연결되지 않았어요.";if(!API)return;
+  fetch(API,{method:"POST",headers:{"content-type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"teacher",tcode:tc})}).then(r=>r.json()).then(d=>{
+    if(!d.ok){$("err").textContent=d.error;$("loginBox").hidden=false;$("view").hidden=true;return}
+    try{localStorage.setItem("jaseup-tcode",tc)}catch(e){}
+    $("err").textContent="";$("loginBox").hidden=true;$("view").hidden=false;
+    const hr=el("tr");hr.appendChild(el("th","탐험대원"));WEEKS.forEach((w,i)=>{const th=el("th",`${i+1}주 ${w[1]}`,i+1===cur?"cur":"");th.title="모임 "+w[0];hr.appendChild(th)});hr.appendChild(el("th","마지막 기록"));
+    $("th").replaceChildren(hr);const tb=$("tb");tb.replaceChildren();
+    if(!d.roster.length){const tr=el("tr");const td=el("td","명단이 비어 있어요. 기록 시트의 '명단' 탭에 이름을 적어 주세요.");td.colSpan=6;tr.appendChild(td);tb.appendChild(tr)}
+    d.roster.forEach(n=>{const p=d.prog[n]||{},tr=el("tr");const nm=el("td",n);if(d.now.includes(n))nm.appendChild(el("span"," · 지금 읽는 중","on"));tr.appendChild(nm);
+      for(let w=1;w<=4;w++){const x=p[w]||{n:0,p:0},td=el("td",null,"c"+(w===cur?(x.n?" ok":" no"):""));td.appendChild(el("b",x.n?`${x.n}회`:"-"));td.appendChild(el("small",x.p?`${x.p}쪽`:""));tr.appendChild(td)}
+      tr.appendChild(el("td",p.last||"-"));tb.appendChild(tr)});
+    const fill=(id,list,empty)=>{const b=$(id);b.replaceChildren();if(!list.length)b.appendChild(el("p",empty));list.forEach(o=>{const q=el("div",o.x,"q");q.appendChild(el("small",`${o.who} · ${o.week}주 · ${o.d}`));b.appendChild(q)})};
+    fill("asks",d.asks,"아직 질문이 없어요.");fill("lines",d.lines,"아직 남긴 한 줄이 없어요.");
+  }).catch(()=>{$("err").textContent="불러오지 못했어요. 인터넷 연결을 확인해 주세요."})}
+$("go").onclick=()=>{tc=$("tc").value.trim();if(tc)load()};
+$("tc").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+$("re").onclick=load;
+if(tc)load();
+}
+</script>
+</body></html>
