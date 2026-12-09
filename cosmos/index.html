@@ -149,11 +149,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 </style>
 </head>
 <body>
-<p class="draft" id="draft">초안이에요 · 아직 채울 것: 신청서 링크, 진행 장소, 문의처, 학원 이름</p>
+<p class="draft" id="draft">초안이에요 · 아직 채울 것: 진행 장소, 문의처, 학원 이름, 결석·환불 방침</p>
 <nav><div class="in">
   <a class="logo" href="#top">코스모스 탐험대</a>
   <a href="#info">한눈에</a><a href="#weeks">4주 여정</a><a href="#class">120분</a><a href="#app">밤의 자습실</a><a href="#faq">묻는 말</a><a href="#files">자료실</a>
-  <a class="go" href="#apply">신청</a>
+  <a class="go" href="#apply">신청하기</a>
 </div></nav>
 
 <header class="band hero" id="top"><div class="in">
@@ -275,7 +275,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 {
 /* 여기만 고치면 페이지 전체가 바뀌어요 */
 const CFG={
-  apply:"",                  // 구글 설문 등 신청서 주소. 비어 있으면 '준비 중'
+  apply:"https://docs.google.com/forms/d/e/1FAIpQLSdTwq-Bde83TgT1eh-QGviBmuozoP1yrX3EfLZ-X_4et_K3Ew/viewform",  // 구글 설문 신청서 주소. 비어 있으면 '준비 중'
   deadline:"2026-12-31",
   first:"2027-01-10",
 };
@@ -328,7 +328,7 @@ const md=s=>{const d=day(s);return `${d.getMonth()+1}월 ${d.getDate()}일`};
 /* 신청 */
 (()=>{const b=$("applyBtn"),n=$("applyNote");
   if(diff(CFG.deadline)<0){b.textContent="이번 기수 신청이 마감됐어요";b.removeAttribute("href");n.textContent="다음 기수 소식은 보호자 단체방과 블로그로 알려 드려요.";return}
-  if(CFG.apply){b.href=CFG.apply;b.target="_blank";b.rel="noopener";n.textContent="신청서는 새 창에서 열려요. 학생 이름, 학교, 보호자 연락처를 받아요."}
+  if(CFG.apply){b.href=CFG.apply;b.target="_blank";b.rel="noopener";n.textContent="구글 설문으로 된 신청서가 새 창에서 열려요. 학생 이름, 학교, 보호자 연락처를 받고, 연락처는 단체방 초대에만 써요."}
   else{b.textContent="신청서 준비 중";b.removeAttribute("href");b.setAttribute("aria-disabled","true");b.style.opacity=".6";n.textContent="신청서 링크를 곧 연결해요."}})();
 
 /* 자료실 */
