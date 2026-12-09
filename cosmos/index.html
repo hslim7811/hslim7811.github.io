@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코스모스 탐험대 · 예비 고1 겨울 4주 과학 탐구 독서</title>
+<meta name="description" content="칼 세이건 『코스모스』를 4주 동안 읽고, 만들고, 계산하고, 발표하는 예비 고1 겨울 과학 탐구 독서. 2027년 1월 매주 일요일, 소수 정예 6~8명.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="코스모스 탐험대 · 예비 고1 겨울 4주 과학 탐구 독서">
+<meta property="og:description" content="2027년 1월 10·17·24·31일 일요일 · 회당 120분 · 6~8명 · 12월 31일 신청 마감">
+<meta property="og:image" content="https://hslim7811.github.io/cosmos/img/cover.jpg">
+<meta property="og:url" content="https://hslim7811.github.io/cosmos/">
+<meta name="theme-color" content="#060b1a">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* VOICE: 포스터와 같은 밤하늘, 단정하고 믿음 가는 안내. 학부모와 학생이 함께 읽는 페이지.
+   IDEA: 4주를 네 행성을 지나는 탐험 항로로. 블로그 포스터의 세계를 그대로 잇는다.
+   PICTURE: 첫 화면에 금빛 항로를 따라 네 행성(1~4주)이 놓인 그림, 마감까지 남은 날.
+   COLOUR and TYPE: 깊은 밤 남색 바탕, 금색 제목, 청록 띠, 종이색 카드. Noto Serif KR 900 + IBM Plex Sans KR.
+   LAYOUT: 한 줄 메뉴 → 첫 화면 → 한눈에 → 4주 여정 → 120분 → 포트폴리오 → 자습실 → 안심 → 신청 → 묻는 말 → 자료실. */
+:root{--sky:#060b1a;--deep:#0c1630;--band:#0e3f45;--teal:#3fc1b0;--gold:#ecc36a;--gold2:#f7e0a3;--paper:#f5f0e4;--ink:#e9edf5;--dim:#9aa6bf;--line:rgba(233,237,245,.13);
+  --serif:"Noto Serif KR","Nanum Myeongjo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 66%,#fff7 50%,transparent 51%),
+  radial-gradient(1px 1px at 88% 48%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 22% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 34%,#ffe9b088 50%,transparent 51%),
+  radial-gradient(900px 500px at 85% -10%,#1c2a5a 0,transparent 70%),radial-gradient(700px 500px at -10% 40%,#123a45 0,transparent 70%);background-size:420px 420px,380px 380px,460px 460px,300px 300px,520px 520px,350px 350px,auto,auto}
+a{color:var(--gold2)}
+h1,h2,h3{font-family:var(--serif);font-weight:900;margin:0;text-wrap:balance;line-height:1.15}
+h2{font-size:clamp(28px,4.4vw,40px);color:var(--gold)}
+h3{font-size:20px}
+p{margin:0}
+.band{padding:clamp(48px,7vw,88px) max(5vw,16px)}
+.in{max-width:1080px;margin:0 auto}
+.lead{color:var(--dim);margin-top:10px;max-width:640px}
+.head{margin-bottom:28px}
+.draft{background:#3a2c0c;color:var(--gold2);font-size:13px;text-align:center;padding:6px 16px}
+nav{position:sticky;top:0;z-index:10;background:rgba(6,11,26,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:none;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
+nav a:hover{background:var(--line)}
+nav .logo{font-family:var(--serif);font-weight:900;color:var(--gold);margin-right:auto;font-size:16px}
+nav .go{background:var(--gold);color:#1a1404;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--gold);color:var(--gold2);background:transparent;font-size:16px;cursor:pointer;font-family:inherit}
+.btn.solid{background:linear-gradient(180deg,#f3d37f,#d9a944);color:#1a1404;border:0;box-shadow:0 6px 24px rgba(236,195,106,.25)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+/* 첫 화면 */
+.hero{padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(36px,6vw,64px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;justify-items:center;text-align:center}
+.kicker{color:var(--teal);font-weight:600;letter-spacing:.02em}
+.hero h1{font-size:clamp(46px,9vw,92px);background:linear-gradient(180deg,#fff3cf,#e2b453 70%,#b8862e);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.hero .sub{font-size:clamp(17px,2.4vw,21px);color:var(--ink)}
+.route{width:100%;max-width:980px;aspect-ratio:980/300}
+.route svg{width:100%;height:100%;overflow:visible}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dday{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;color:var(--dim);font-size:15px}
+.dday b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.dday span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(12,22,48,.6)}
+/* 한눈에 */
+.facts{display:grid;gap:10px;max-width:760px}
+.fact{display:grid;grid-template-columns:120px minmax(0,1fr);border-radius:14px;overflow:hidden;background:var(--paper);color:#1b2136}
+.fact dt{background:var(--band);color:var(--gold2);font-weight:600;padding:14px 18px;display:flex;align-items:center}
+.fact dd{margin:0;padding:14px 18px;font-size:18px;font-weight:600}
+.fact dd small{display:block;font-size:13px;font-weight:400;color:#5a6176}
+/* 4주 */
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.weeks{grid-template-columns:minmax(0,1fr)}}
+.wk{position:relative;border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;background:linear-gradient(160deg,rgba(28,42,90,.55),rgba(10,20,42,.75));display:flex;flex-direction:column;gap:12px}
+.wk .top{display:flex;align-items:center;gap:14px}
+.planet{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:900;color:#1a1404;box-shadow:inset -8px -8px 16px rgba(0,0,0,.35),0 0 20px rgba(236,195,106,.25)}
+.wk .date{color:var(--dim);font-size:14px}
+.wk h3{color:#fff}
+.wk h3 em{font-style:normal;color:var(--gold)}
+.tagline{display:inline-flex;gap:8px;align-items:center;background:var(--band);border-radius:8px;padding:6px 12px;color:var(--ink);font-size:15px;align-self:flex-start}
+.read{border-top:1px dashed var(--line);padding-top:12px;font-size:15px}
+.read b{color:var(--teal)}
+.read small{display:block;color:var(--dim);font-size:13px}
+.wk.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+/* 120분 */
+.bar{display:flex;border-radius:12px;overflow:hidden;min-height:92px;border:1px solid var(--line)}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-right:1px solid rgba(0,0,0,.25);overflow:hidden}
+.seg b{font-size:15px;white-space:nowrap}
+.seg span{font-size:13px;opacity:.85;white-space:nowrap}
+.seg:nth-child(odd){background:var(--band)}.seg:nth-child(even){background:#162550}
+.seg.rest{background:#2b2a24}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+.steps{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps p{background:rgba(12,22,48,.6);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.steps p b{color:var(--gold2);display:block}
+@media(max-width:700px){.bar{flex-direction:column;min-height:0}.seg{flex:none!important;flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid rgba(0,0,0,.25)}.ticks{display:none}.steps{grid-template-columns:minmax(0,1fr)}}
+/* 포트폴리오 */
+.port{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.port{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.port div{background:var(--paper);color:#1b2136;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.port b{font-family:var(--serif);font-size:20px}
+.port span{font-size:14px;color:#4c5470}
+.port i{font-style:normal;font-family:var(--serif);font-weight:900;font-size:34px;color:#c9962f;line-height:1}
+/* 자습실 */
+.app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,#0b1a14,#0c1630);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px)}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+.app ul{margin:14px 0 18px;padding-left:20px;color:var(--ink)}
+.app li{margin:4px 0}
+.phone{justify-self:center;width:min(240px,70vw);aspect-ratio:9/17;border-radius:30px;border:6px solid #1d2433;background:#09130f;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.phone canvas{width:100%;height:100%;display:block}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.how p{font-size:14px;color:var(--dim);background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px}
+.how b{color:var(--ink);display:block}
+@media(max-width:480px){.how{grid-template-columns:minmax(0,1fr)}}
+/* 안심 */
+.safe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.safe{grid-template-columns:minmax(0,1fr)}}
+.safe div{display:flex;gap:14px;align-items:center;background:var(--paper);color:#1b2136;border-radius:999px;padding:12px 22px 12px 12px;font-weight:600;font-size:17px}
+.safe svg{flex:none;width:46px;height:46px;border-radius:50%;background:var(--band);padding:10px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 신청 */
+.apply{border:1px solid var(--gold);border-radius:22px;padding:clamp(22px,4vw,44px);background:radial-gradient(600px 300px at 100% 0,rgba(236,195,106,.14),transparent 70%),rgba(12,22,48,.7);display:grid;gap:22px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:f}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow li{counter-increment:f;border-top:2px solid var(--teal);padding-top:10px;font-size:15px;color:var(--dim)}
+.flow li::before{content:counter(f)". ";color:var(--teal);font-weight:600}
+.flow li b{color:var(--ink)}
+.seats{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:14px}
+.seats i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--gold);display:inline-block}
+.seats i.opt{border-style:dashed;opacity:.7}
+.note{font-size:13px;color:var(--dim)}
+/* 묻는 말 */
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:32px;align-items:center}
+summary::after{content:"+";color:var(--gold);font-size:22px}
+details[open] summary::after{content:"–"}
+details p{color:var(--dim);margin-top:8px}
+/* 자료실 */
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 min(300px,78vw);margin:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;background:var(--deep)}
+.gal figcaption{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--dim);align-items:center}
+.gal figcaption a{font-size:13px}
+.galnav{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.zoom{position:fixed;inset:0;background:rgba(3,6,14,.94);display:grid;place-items:center;z-index:30;padding:16px;cursor:zoom-out}
+.zoom img{max-width:min(92vw,900px);max-height:88vh;border-radius:10px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+</style>
+</head>
+<body>
+<p class="draft" id="draft">초안이에요 · 아직 채울 것: 신청서 링크, 진행 장소, 문의처, 학원 이름</p>
+<nav><div class="in">
+  <a class="logo" href="#top">코스모스 탐험대</a>
+  <a href="#info">한눈에</a><a href="#weeks">4주 여정</a><a href="#class">120분</a><a href="#app">밤의 자습실</a><a href="#faq">묻는 말</a><a href="#files">자료실</a>
+  <a class="go" href="#apply">신청</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+  <p class="kicker">예비 고1 겨울 4주 과학 탐구 독서</p>
+  <h1>코스모스 탐험대</h1>
+  <p class="sub">칼 세이건의 『코스모스』를 읽고, 만들고, 계산하고, 발표하는 4번의 일요일</p>
+  <div class="route" aria-label="4주 탐험 항로: 1월 10일, 17일, 24일, 31일"><svg viewBox="0 0 980 300" id="routeSvg"></svg></div>
+  <div class="cta"><a class="btn solid" href="#apply">신청 안내 보기</a><a class="btn" href="#weeks">4주 여정 보기</a></div>
+  <div class="dday" id="dday"></div>
+</div></header>
+
+<section class="band" id="info"><div class="in">
+  <div class="head"><h2>한눈에 보기</h2></div>
+  <dl class="facts">
+    <div class="fact"><dt>대상</dt><dd>예비 고1<small>2027년 고등학교에 입학하는 학생</small></dd></div>
+    <div class="fact"><dt>일정</dt><dd>2027년 1월 10 · 17 · 24 · 31일 일요일</dd></div>
+    <div class="fact"><dt>시간</dt><dd>회당 120분</dd></div>
+    <div class="fact"><dt>정원</dt><dd>6~8명<small>소수 정예, 모두가 말하는 크기</small></dd></div>
+    <div class="fact"><dt>참가비</dt><dd>5만 원 (4회)<small>책은 각자 준비해요</small></dd></div>
+    <div class="fact"><dt>신청 마감</dt><dd>2026년 12월 31일</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="weeks"><div class="in">
+  <div class="head"><h2>4주 탐험 여정</h2><p class="lead">매주 하나의 큰 질문을 들고 모여요. 모임 전에 정해진 장을 읽어 와야 토론과 활동이 살아나요.</p></div>
+  <div class="weeks" id="weekList"></div>
+  <p class="note" style="margin-top:14px">읽을 장은 제안안이에요. 장 제목은 사이언스북스 판(홍승수 옮김) 기준이고, 판본에 따라 조금 다를 수 있어요.</p>
+</div></section>
+
+<section class="band" id="class"><div class="in">
+  <div class="head"><h2>앉아만 있지 않는 120분</h2><p class="lead">한 번의 모임은 이렇게 흘러가요.</p></div>
+  <div class="bar" id="bar"></div>
+  <div class="ticks" id="ticks"></div>
+  <div class="steps">
+    <p><b>읽고</b>집에서 정해진 장을 읽고, 퀴즈로 확인해요</p>
+    <p><b>만들고 · 계산하고</b>모형을 만들고 실제 데이터로 계산해요</p>
+    <p><b>발표하고</b>탐구 노트를 쌓아 마지막 주에 발표해요</p>
+  </div>
+</div></section>
+
+<section class="band" id="port"><div class="in">
+  <div class="head"><h2>4주 뒤, 나만의 탐구 포트폴리오</h2><p class="lead">고등학교 탐구 활동의 첫 재료가 손에 남아요.</p></div>
+  <div class="port">
+    <div><i>4</i><b>탐구 노트</b><span>매주 한 장씩, 질문과 생각을 기록</span></div>
+    <div><i>4</i><b>활동 결과물</b><span>축척 모델, 원소 지도, 케플러 계산</span></div>
+    <div><i>1</i><b>미니 탐구 보고서</b><span>4주차에 직접 발표</span></div>
+    <div><i>1</i><b>수료증</b><span>4회를 마친 탐험대원에게</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="app"><div class="in">
+  <div class="app">
+    <div>
+      <h2>읽기는 밤의 자습실에서</h2>
+      <p class="lead" style="color:var(--ink)">두꺼운 『코스모스』를 혼자 읽기는 쉽지 않아요. 탐험대원은 폰에 설치하는 작은 자습실에서 친구들과 같이 읽어요.</p>
+      <ul>
+        <li>빈 책상에 앉으면 스탠드가 켜지고 25분 집중</li>
+        <li>다 읽으면 마음에 남은 한 줄을 게시판에</li>
+        <li>막힌 부분은 질문방에 쪽지로, 모임 때 함께 풀어요</li>
+      </ul>
+      <div class="cta" style="justify-content:flex-start"><a class="btn solid" href="../jaseup/">밤의 자습실 열기</a></div>
+      <div class="how" style="margin-top:14px">
+        <p><b>안드로이드</b>크롬으로 열고 ⋮ 메뉴 → 앱 설치</p>
+        <p><b>아이폰</b>사파리로 열고 공유 □↑ → 홈 화면에 추가</p>
+      </div>
+      <p class="note" style="margin-top:10px">지금은 체험판이에요. 코스모스 읽기 기록판은 1주차 전에 열려요.</p>
+    </div>
+    <div class="phone" aria-hidden="true"><canvas id="mini" width="240" height="453"></canvas></div>
+  </div>
+</div></section>
+
+<section class="band" id="safe"><div class="in">
+  <div class="head"><h2>안심하고 보내세요</h2></div>
+  <div class="safe">
+    <div><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>공개된 장소에서만 진행</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>모든 연락은 보호자 단체방으로</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진은 동의한 학생만</div>
+  </div>
+</div></section>
+
+<section class="band" id="apply"><div class="in">
+  <div class="apply">
+    <div><h2>탐험대원 모집</h2><p class="lead" id="applyLead">2026년 12월 31일 마감 · 정원 6~8명</p></div>
+    <div class="seats" aria-label="정원 6명, 최대 8명"><i></i><i></i><i></i><i></i><i></i><i></i><i class="opt"></i><i class="opt"></i><span>6명이면 출발, 8명까지</span></div>
+    <ol class="flow">
+      <li><b>신청서 작성</b><br>보호자가 함께 작성해요</li>
+      <li><b>확정 연락</b><br>보호자 단체방으로 안내</li>
+      <li><b>책 준비</b><br>『코스모스』 한 권</li>
+      <li><b>1주차 분량 읽기</b><br>1월 10일 전까지</li>
+    </ol>
+    <div class="cta" style="justify-content:flex-start"><a class="btn solid" id="applyBtn" href="#apply">신청서 작성하기</a></div>
+    <p class="note" id="applyNote"></p>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="in">
+  <div class="head"><h2>자주 묻는 말</h2><p class="lead">초안이에요. 운영 방식에 맞게 고쳐 주세요.</p></div>
+  <details><summary>과학을 잘 못해도 괜찮나요?</summary><p>괜찮아요. 시험 공부가 아니라 질문하고 만들어 보는 시간이에요. 고등학교 통합과학에 들어가기 전에 큰 그림을 먼저 만나는 자리예요.</p></details>
+  <details><summary>책이 두꺼운데 다 읽을 수 있을까요?</summary><p>4주 동안 핵심 8개 장만 읽어요. 일주일에 두 장, 하루 25분씩 밤의 자습실에서 읽으면 따라갈 수 있는 분량이에요.</p></details>
+  <details><summary>어느 판본을 사면 되나요?</summary><p>사이언스북스 판(홍승수 옮김)을 기준으로 읽을 장을 안내해요. 이미 다른 판이 있으면 장 번호로 맞추면 돼요.</p></details>
+  <details><summary>한 번 빠지면 어떻게 하나요?</summary><p>운영 방침을 정해 채워 넣을 자리예요.</p></details>
+  <details><summary>환불은 어떻게 되나요?</summary><p>운영 방침을 정해 채워 넣을 자리예요.</p></details>
+</div></section>
+
+<section class="band" id="files"><div class="in">
+  <div class="head"><h2>자료실</h2><p class="lead">홍보 이미지예요. 눌러서 크게 보고, 친구나 보호자에게 전해 주세요.</p></div>
+  <div class="galnav"><button type="button" id="gPrev" aria-label="이전 자료">‹</button><button type="button" id="gNext" aria-label="다음 자료">›</button></div>
+  <div class="gal" id="gal" tabindex="0"></div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="in">
+  <span>코스모스 탐험대 · 예비 고1 겨울 4주 과학 탐구 독서</span>
+  <a href="../">다른 프로그램 보기</a>
+</div></footer>
+
+<div class="zoom" id="zoom" hidden><img alt="" id="zoomImg"></div>
+
+<script>
+{
+/* 여기만 고치면 페이지 전체가 바뀌어요 */
+const CFG={
+  apply:"",                  // 구글 설문 등 신청서 주소. 비어 있으면 '준비 중'
+  deadline:"2026-12-31",
+  first:"2027-01-10",
+};
+const WEEKS=[
+ {d:"2027-01-10",c:"#e9c27a",q:["우리는 우주의 ","어디에"," 있는가?"],act:"태양계 축척 모델 만들기",read:"1장 코스모스의 바닷가에서 · 6장 여행자들의 이야기",why:"우주의 크기와 보이저호의 여행"},
+ {d:"2027-01-17",c:"#9fc6e8",q:["우리 몸은 무엇으로 ","만들어졌는가","?"],act:"별에서 온 원소 지도",read:"2장 우주 생명의 푸가 · 9장 별들의 삶",why:"생명의 재료와 별 속의 원소"},
+ {d:"2027-01-24",c:"#e08a5f",q:["과학자는 어떻게 ","알아내는가","?"],act:"행성 데이터로 케플러 법칙 계산",read:"3장 지상과 천상의 하모니 · 7장 밤하늘의 등뼈",why:"케플러, 그리고 이오니아의 과학자들"},
+ {d:"2027-01-31",c:"#6fc59b",q:["누가 지구를 ","대변하는가","?"],act:"미니 탐구 보고서 발표",read:"12장 은하 대백과사전 · 13장 누가 지구를 대변해 줄까?",why:"외계 문명 탐색과 우리의 선택"},
+];
+const SEGS=[["퀴즈",10],["질문 토론",30],["휴식",10],["손 활동",40],["탐구 노트",20],["다음 주 안내",10]];
+const FILES=[["cover","코스모스 탐험대"],["overview","한눈에 보기"],["route","4주 탐험 여정"],["schedule","120분 수업 일정"],["portfolio","4주 뒤 포트폴리오"],["safe","안심하고 보내세요"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const diff=s=>Math.round((day(s)-today())/864e5);
+const md=s=>{const d=day(s);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+
+/* 첫 화면 항로 */
+(()=>{const svg=$("routeSvg");const P=[[120,190],[360,120],[620,150],[860,80]];
+  let s=`<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ecc36a" stop-opacity=".2"/><stop offset=".5" stop-color="#f7e0a3"/><stop offset="1" stop-color="#ecc36a" stop-opacity=".4"/></linearGradient>
+  <radialGradient id="sh" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>`;
+  s+=`<path d="M20 250 C 120 180, 220 160, 360 120 S 560 170, 620 150 S 800 60, 960 40" fill="none" stroke="url(#gl)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  const nx=WEEKS.findIndex(w=>diff(w.d)>=0);
+  P.forEach(([x,y],i)=>{const w=WEEKS[i],r=[34,30,32,36][i];
+    s+=`<g><circle cx="${x}" cy="${y}" r="${r+14}" fill="${w.c}" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="${w.c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#sh)"/>`;
+    if(i===1)s+=`<ellipse cx="${x}" cy="${y}" rx="${r+16}" ry="8" fill="none" stroke="#f7e0a3" stroke-opacity=".6" stroke-width="2"/>`;
+    s+=`<text x="${x}" y="${y+7}" text-anchor="middle" font-family="Noto Serif KR,serif" font-weight="900" font-size="20" fill="#1a1404">${i+1}주</text>
+    <text x="${x}" y="${y+r+30}" text-anchor="middle" font-size="16" fill="${nx===i?"#f7e0a3":"#9aa6bf"}" font-family="IBM Plex Sans KR,sans-serif">${md(w.d)}</text></g>`});
+  s+=`<g transform="translate(960 40)"><path d="M0-14 3-3 14 0 3 3 0 14-3 3-14 0-3-3z" fill="#fff3cf"/></g>`;
+  svg.innerHTML=s})();
+
+/* 남은 날 */
+(()=>{const dl=diff(CFG.deadline),fs=diff(CFG.first),out=[];
+  if(dl>=0)out.push(`신청 마감까지 <b>${dl===0?"오늘 마감":"D-"+dl}</b>`);else out.push("신청이 마감됐어요");
+  if(fs>=0)out.push(`첫 모임까지 <b>D-${fs}</b>`);
+  $("dday").innerHTML=out.map(t=>`<span>${t}</span>`).join("")})();
+
+/* 4주 */
+(()=>{const nx=WEEKS.findIndex(w=>diff(w.d)>=0);
+  $("weekList").innerHTML=WEEKS.map((w,i)=>`<article class="wk${i===nx&&diff(CFG.first)<=7?" now":""}">
+    <div class="top"><div class="planet" style="background:${w.c}">${i+1}주</div><div><p class="date">${md(w.d)} 일요일</p><h3>${esc(w.q[0])}<em>${esc(w.q[1])}</em>${esc(w.q[2])}</h3></div></div>
+    <span class="tagline">손 활동 · ${esc(w.act)}</span>
+    <p class="read"><b>읽어 올 부분</b> ${esc(w.read)}<small>${esc(w.why)}</small></p></article>`).join("")})();
+
+/* 120분 */
+(()=>{let t=0;$("bar").innerHTML=SEGS.map(([n,m])=>`<div class="seg${n==="휴식"?" rest":""}" style="flex:${m}"><b>${n}</b><span>${m}분</span></div>`).join("");
+  const ticks=[0];SEGS.forEach(([,m])=>ticks.push(t+=m));$("ticks").innerHTML=["시작","30분","60분","90분","120분"].map(x=>`<span>${x}</span>`).join("")})();
+
+/* 신청 */
+(()=>{const b=$("applyBtn"),n=$("applyNote");
+  if(diff(CFG.deadline)<0){b.textContent="이번 기수 신청이 마감됐어요";b.removeAttribute("href");n.textContent="다음 기수 소식은 보호자 단체방과 블로그로 알려 드려요.";return}
+  if(CFG.apply){b.href=CFG.apply;b.target="_blank";b.rel="noopener";n.textContent="신청서는 새 창에서 열려요. 학생 이름, 학교, 보호자 연락처를 받아요."}
+  else{b.textContent="신청서 준비 중";b.removeAttribute("href");b.setAttribute("aria-disabled","true");b.style.opacity=".6";n.textContent="신청서 링크를 곧 연결해요."}})();
+
+/* 자료실 */
+(()=>{const g=$("gal");g.innerHTML=FILES.map(([f,t])=>`<figure><img src="img/${f}.jpg" alt="${t} 안내 이미지" loading="lazy" width="1080" height="1080" data-z><figcaption><span>${t}</span><a href="img/${f}.jpg" download="코스모스탐험대-${t}.jpg">내려받기</a></figcaption></figure>`).join("");
+  const by=d=>{const w=g.querySelector("figure").offsetWidth+14;g.scrollBy({left:d*w,behavior:"smooth"})};
+  $("gPrev").onclick=()=>by(-1);$("gNext").onclick=()=>by(1);
+  g.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")by(-1);if(e.key==="ArrowRight")by(1)});
+  g.addEventListener("click",e=>{const im=e.target.closest("[data-z]");if(!im)return;$("zoomImg").src=im.src;$("zoomImg").alt=im.alt;$("zoom").hidden=false});
+  $("zoom").onclick=()=>$("zoom").hidden=true;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")$("zoom").hidden=true})})();
+
+/* 자습실 미리보기: 칸막이 책상과 스탠드 */
+(()=>{const c=$("mini"),x=c.getContext("2d"),W=240,H=453;let on=[1,0,1,1,0,1,0,1,1,0];
+  function draw(t){x.fillStyle="#0b1410";x.fillRect(0,0,W,H);
+    for(let i=0;i<10;i++){const cx=20+(i%2)*110,cy=40+Math.floor(i/2)*80;
+      if(on[i]){const g=x.createRadialGradient(cx+70,cy+10,2,cx+70,cy+10,70);g.addColorStop(0,"rgba(242,192,99,.35)");g.addColorStop(1,"rgba(242,192,99,0)");x.fillStyle=g;x.fillRect(cx-30,cy-50,160,140)}
+      x.fillStyle="#2a2418";x.fillRect(cx,cy-6,90,6);x.fillStyle="#6b5a43";x.fillRect(cx,cy,90,30);
+      x.fillStyle=on[i]?"#efe9d6":"#4a3e2e";x.fillRect(cx+30,cy+8,28,14);
+      x.fillStyle=on[i]?"#f2c063":"#4d4838";x.fillRect(cx+70,cy+4,12,6);
+      x.fillStyle="#1f2622";x.fillRect(cx+38,cy+40,14,14)}
+    x.fillStyle="rgba(233,238,228,.8)";x.font="13px IBM Plex Sans KR,sans-serif";x.fillText(`지금 ${on.filter(Boolean).length}명 읽는 중`,16,H-18)}
+  draw(0);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{const i=Math.floor(Math.random()*10);on[i]=on[i]?0:1;draw()},2200)})();
+}
+</script>
+</body>
+</html>
