@@ -220,7 +220,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
         <p><b>안드로이드</b>크롬으로 열고 ⋮ 메뉴 → 앱 설치</p>
         <p><b>아이폰</b>사파리로 열고 공유 □↑ → 홈 화면에 추가</p>
       </div>
-      <p class="note" style="margin-top:10px">탐험대원 입장 코드는 참가 확정 후 보호자 단체방으로 안내해요. 코드 없이도 둘러볼 수 있어요.</p>
+      <p class="note" style="margin-top:10px">탐험대원 입장 코드는 참가 확정 후 보호자님께 개별로 안내해요. 코드 없이도 둘러볼 수 있어요.</p>
     </div>
     <div class="phone" aria-hidden="true"><canvas id="mini" width="240" height="453"></canvas></div>
   </div>
@@ -230,7 +230,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   <div class="head"><h2>안심하고 보내세요</h2></div>
   <div class="safe">
     <div><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>공개된 장소에서만 진행</div>
-    <div><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>모든 연락은 보호자 단체방으로</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>모든 연락은 보호자님께 직접</div>
     <div><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진은 동의한 학생만</div>
   </div>
 </div></section>
@@ -241,7 +241,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
     <div class="seats" aria-label="정원 8명"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>정원 8명</span></div>
     <ol class="flow">
       <li><b>신청서 작성</b><br>보호자가 함께 작성해요</li>
-      <li><b>확정 연락</b><br>보호자 단체방으로 안내</li>
+      <li><b>확정 연락</b><br>보호자님께 개별 연락</li>
       <li><b>책 준비</b><br>『코스모스』 한 권</li>
       <li><b>첫 모임</b><br>1월 3일, 1장은 함께 읽기 시작</li>
     </ol>
@@ -334,8 +334,8 @@ const md=s=>{const d=day(s);return `${d.getMonth()+1}월 ${d.getDate()}일`};
 
 /* 신청 */
 (()=>{const b=$("applyBtn"),n=$("applyNote");
-  if(diff(CFG.deadline)<0){b.textContent="이번 기수 신청이 마감됐어요";b.removeAttribute("href");n.textContent="다음 기수 소식은 보호자 단체방과 블로그로 알려 드려요.";return}
-  if(CFG.apply){b.href=CFG.apply;b.target="_blank";b.rel="noopener";n.textContent="구글 설문으로 된 신청서가 새 창에서 열려요. 학생 이름, 학교, 보호자 연락처를 받고, 연락처는 단체방 초대에만 써요."}
+  if(diff(CFG.deadline)<0){b.textContent="이번 기수 신청이 마감됐어요";b.removeAttribute("href");n.textContent="다음 기수 소식은 블로그로 알려 드려요.";return}
+  if(CFG.apply){b.href=CFG.apply;b.target="_blank";b.rel="noopener";n.textContent="구글 설문으로 된 신청서가 새 창에서 열려요. 학생 이름, 학교, 보호자 연락처를 받고, 연락처는 참가 안내 연락에만 써요."}
   else{b.textContent="신청서 준비 중";b.removeAttribute("href");b.setAttribute("aria-disabled","true");b.style.opacity=".6";n.textContent="신청서 링크를 곧 연결해요."}})();
 
 /* 자료실 */
