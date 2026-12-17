@@ -9,6 +9,7 @@
 <meta property="og:title" content="독수공방 3기 · 겨울방학 윈터스쿨">
 <meta property="og:description" content="2027년 1월 4일(월) 시작 · 오전 8시 30분 등원 / 22시 하원 · 선착순 15명">
 <meta property="og:url" content="https://hslim7811.github.io/doksu/">
+<meta property="og:image" content="https://hslim7811.github.io/doksu/img/cover.jpg">
 <meta name="theme-color" content="#cfe8f7">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,6 +130,10 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--ribbon);font-size:24px}
 details[open] summary::after{content:"–"}
 details p{color:var(--dim);margin-top:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.gal figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.gal img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#fff}
+.gal figcaption{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--dim)}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;background:#fff}
 footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -138,7 +143,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 <p class="draft">초안이에요 · 아직 채울 것: 대상 학년, 참가비, 결석·환불 방침</p>
 <nav><div class="in">
   <a class="logo" href="#top">독수공방 3기</a>
-  <a href="#why">왜</a><a href="#info">한눈에</a><a href="#day">하루 시간표</a><a href="#how">운영 방식</a><a href="#faq">묻는 말</a>
+  <a href="#why">왜</a><a href="#info">한눈에</a><a href="#day">하루 시간표</a><a href="#how">운영 방식</a><a href="#faq">묻는 말</a><a href="#files">자료실</a>
   <a class="go" href="#apply">상담 신청</a>
 </div></nav>
 
@@ -232,6 +237,14 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   <details><summary>어떤 학생이 참여할 수 있나요?</summary><p>생활습관과 공부습관을 잡고 싶은 학생이면 누구나 상담할 수 있어요. 대상 학년은 운영 방침을 정해 채워 넣을 자리예요.</p></details>
   <details><summary>시상은 어떻게 하나요?</summary><p>방학이 끝난 뒤 성취도에 따라 시상해요.</p></details>
   <details><summary>참가비와 환불은 어떻게 되나요?</summary><p>운영 방침을 정해 채워 넣을 자리예요.</p></details>
+</div></section>
+
+<section class="band alt" id="files"><div class="in">
+  <div class="head"><h2>자료실</h2><p class="lead">홍보 이미지예요. 친구나 보호자에게 전해 주세요.</p></div>
+  <div class="gal">
+    <figure><img src="img/cover.jpg" alt="겨울방학 독수공방 3기 포스터: 선착순 15명, 2027년도 1학기 중간고사를 위해" loading="lazy" width="1080" height="1080"><figcaption><span>독수공방 3기 포스터</span><a href="img/cover.jpg" download="독수공방3기-포스터.jpg">내려받기</a></figcaption></figure>
+    <figure><img src="img/steps.jpg" alt="독수공방 3기 운영 안내: 개별 상담, 개인 시간표 작성, 매일 실천·점검, 공부량 시각화, 성취도 시상" loading="lazy" width="1080" height="1080"><figcaption><span>이렇게 운영합니다</span><a href="img/steps.jpg" download="독수공방3기-운영안내.jpg">내려받기</a></figcaption></figure>
+  </div>
 </div></section>
 
 <footer class="band" style="padding-block:28px"><div class="in">
