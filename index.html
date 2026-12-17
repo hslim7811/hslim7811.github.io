@@ -3,51 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>임효선 과학 · 프로그램</title>
-<meta property="og:title" content="임효선 과학 · 프로그램">
-<meta property="og:description" content="지금 모집 중: 코스모스 탐험대 · 독수공방 3기 겨울방학 윈터스쿨">
+<title>임효선과학</title>
+<meta name="description" content="임효선과학의 프로그램 안내: 코스모스 탐험대, 독수공방 겨울방학 윈터스쿨, 밤의 자습실.">
+<meta property="og:title" content="임효선과학">
+<meta property="og:description" content="지금 모집 중: 코스모스 탐험대 · 독수공방 3기">
 <meta property="og:image" content="https://hslim7811.github.io/cosmos/img/cover.jpg">
-<meta name="theme-color" content="#060b1a">
+<meta name="theme-color" content="#f6f4ef">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-/* VOICE: 조용한 입구. IDEA: 프로그램마다 문 하나. PICTURE: 지금 모집 중인 프로그램 카드가 화면 대부분.
-   COLOUR and TYPE: 코스모스와 같은 밤하늘, 금색 하나. LAYOUT: 제목, 큰 카드 하나, 작은 카드. */
+/* VOICE: 학원의 현관. 차분하고 믿음 가는 첫인상, 각 프로그램은 자기 색으로 문을 연다.
+   IDEA: 임효선과학이라는 한 집에 프로그램마다 방 하나. 새 프로그램과 관리 공간은 아래로 계속 붙는다.
+   PICTURE: 첫 화면은 학원 이름과 한 줄 소개, 그 아래 지금 모집 중인 프로그램 카드들.
+   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(코스모스 밤하늘, 독수공방 겨울 하늘).
+   LAYOUT: 학원 이름 → 프로그램 → 함께 쓰는 공간 → 문의. */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#060b1a;color:#e9edf5;font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;min-height:100vh;word-break:keep-all;padding:clamp(32px,6vw,72px) max(5vw,16px)}
-main{max-width:860px;margin:0 auto;display:grid;gap:18px}
-h1{font:900 clamp(30px,5vw,44px)/1.15 "Noto Serif KR",serif;color:#ecc36a;margin:0}
-.lead{color:#9aa6bf;margin:0 0 10px}
-a.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid rgba(236,195,106,.5);background:#0c1630}
-a.card img{width:100%;height:100%;object-fit:cover;aspect-ratio:1}
-a.card div{padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:10px;justify-content:center}
-a.card b{font:900 clamp(26px,4vw,36px)/1.15 "Noto Serif KR",serif;color:#fff}
-.pill{align-self:flex-start;background:#0e3f45;color:#f7e0a3;border-radius:999px;padding:4px 12px;font-size:14px}
-.go{color:#f7e0a3;font-weight:600}
-a.small{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-radius:14px;background:#0b1a14;border:1px solid rgba(233,237,245,.13);color:inherit;text-decoration:none;min-height:64px}
-a.small span{color:#9aa6bf;font-size:14px}
-a:focus-visible{outline:2px solid #3fc1b0;outline-offset:3px}
-a.card.win{background:#dff0fb;border-color:#a9d6f2;color:#13234a}
-a.card.win .pic{display:grid;place-items:center;aspect-ratio:1;background:linear-gradient(180deg,#bfe2f7,#a9d6f2);font:400 clamp(34px,6vw,54px)/1.1 "Black Han Sans",sans-serif;color:#fff;text-shadow:4px 5px 0 #4f86d0;text-align:center}
-a.card.win b{color:#0f2d6b;font-family:"Black Han Sans",sans-serif;font-weight:400}
-a.card.win .pill{background:#0f2d6b;color:#fff}
-a.card.win .go{color:#0f2d6b}
+:root{--paper:#f6f4ef;--ink:#16213d;--dim:#5b6480;--line:rgba(22,33,61,.12)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;padding:clamp(36px,6vw,72px) max(5vw,16px)}
+main{max-width:900px;margin:0 auto;display:grid;gap:18px}
+header{margin-bottom:18px}
+h1{font:900 clamp(40px,7vw,64px)/1.1 "Noto Serif KR",serif;margin:0;color:var(--ink)}
+.lead{color:var(--dim);margin:10px 0 0;font-size:17px}
+h2{font-size:15px;color:var(--dim);font-weight:600;margin:22px 0 0;letter-spacing:.04em}
+a.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(22,33,61,.08)}
+a.card .pic{aspect-ratio:1;width:100%;height:100%}
+a.card img.pic{object-fit:cover;display:block}
+a.card .txt{padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:10px;justify-content:center}
+a.card b{font-size:clamp(26px,4vw,36px);line-height:1.15}
+a.card p{margin:0}
+.pill{align-self:flex-start;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.go{font-weight:700}
+/* 코스모스 */
+a.card.cosmos{background:#0c1630;color:#e9edf5;border:1px solid rgba(236,195,106,.5)}
+.cosmos b{font-family:"Noto Serif KR",serif;font-weight:900;color:#fff}
+.cosmos .pill{background:#0e3f45;color:#f7e0a3}
+.cosmos .go{color:#f7e0a3}
+/* 독수공방 */
+a.card.doksu{background:#dff0fb;color:#13234a;border:1px solid #a9d6f2}
+.doksu .pic{display:grid;place-items:center;background:linear-gradient(180deg,#bfe2f7,#a9d6f2);font:400 clamp(34px,6vw,54px)/1.1 "Black Han Sans",sans-serif;color:#fff;text-shadow:4px 5px 0 #4f86d0;text-align:center}
+.doksu b{font-family:"Black Han Sans",sans-serif;font-weight:400;color:#0f2d6b}
+.doksu .pill{background:#0f2d6b;color:#fff}
+.doksu .go{color:#0f2d6b}
+a.small{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-radius:14px;background:#fff;border:1px solid var(--line);color:inherit;text-decoration:none;min-height:64px}
+a.small span{color:var(--dim);font-size:14px}
+footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+footer b{color:var(--ink)}
+footer a{color:var(--ink);font-weight:600}
+a:focus-visible{outline:3px solid #4f86d0;outline-offset:3px}
 @media(max-width:620px){a.card{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
-  <h1>임효선 과학 · 프로그램</h1>
-  <p class="lead">책 한 권을 깊이 읽는 탐구 독서부터, 방학의 생활습관을 잡는 윈터스쿨까지.</p>
-  <a class="card" href="cosmos/">
-    <img src="cosmos/img/cover.jpg" alt="코스모스 탐험대 포스터" width="1080" height="1080">
-    <div><span class="pill">지금 모집 중</span><b>코스모스 탐험대</b><p>예비 고1 겨울 4주 과학 탐구 독서 · 2027년 1월 매주 일요일 · 6~8명</p><span class="go">자세히 보기 ›</span></div>
+  <header>
+    <h1>임효선과학</h1>
+    <p class="lead">과학을 깊이 읽고, 스스로 공부하는 힘을 기르는 곳이에요.</p>
+  </header>
+
+  <h2>프로그램</h2>
+  <a class="card cosmos" href="cosmos/">
+    <img class="pic" src="cosmos/img/cover.jpg" alt="코스모스 탐험대 포스터" width="1080" height="1080">
+    <div class="txt"><span class="pill">지금 모집 중</span><b>코스모스 탐험대</b><p>예비 고1 겨울 4주 과학 탐구 독서 · 2027년 1월 매주 일요일 · 6~8명</p><span class="go">자세히 보기 ›</span></div>
   </a>
-  <a class="card win" href="doksu/">
+  <a class="card doksu" href="doksu/">
     <div class="pic" aria-hidden="true">독수공방<br>3기</div>
-    <div><span class="pill">지금 모집 중</span><b>독수공방 3기</b><p>겨울방학 윈터스쿨 · 2027년 1월 4일 시작 · 08:30 등원 / 22:00 하원 · 선착순 15명</p><span class="go">자세히 보기 ›</span></div>
+    <div class="txt"><span class="pill">지금 모집 중</span><b>독수공방 3기</b><p>겨울방학 윈터스쿨 · 2027년 1월 4일 시작 · 08:30 등원 / 22:00 하원 · 선착순 15명</p><span class="go">자세히 보기 ›</span></div>
   </a>
-  <a class="small" href="jaseup/"><b>밤의 자습실</b><span>탐험대원이 함께 읽는 공간 ›</span></a>
+
+  <h2>함께 쓰는 공간</h2>
+  <a class="small" href="jaseup/"><b>밤의 자습실</b><span>코스모스 탐험대원이 함께 읽는 공간 ›</span></a>
+
+  <footer>
+    <b>임효선과학 · 삼산동</b>
+    <span>문의 <a href="tel:01025200801">010-2520-0801</a> · <a href="tel:01095669509">010-9566-9509</a></span>
+  </footer>
 </main>
 </body>
 </html>
