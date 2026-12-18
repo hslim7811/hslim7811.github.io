@@ -3,20 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>예비 중1 겨울특강 8회 · 임효선과학</title>
-<meta name="description" content="임효선과학 예비 중1 겨울특강 8회. 토요일 16:00~18:00, 판서 수업 6회 + 1:1 개별 진도 2회, 정원 15명. 신청기간 2026년 12월 19일 ~ 12월 31일.">
+<title>예비 중1 겨울 8회 특강 · 임효선과학</title>
+<meta name="description" content="임효선과학 예비 중1 겨울 8회 특강. 토요일 16:00~18:00, 판서 수업 6회 + 1:1 개별 진도 2회, 정원 15명. 신청기간 2026년 12월 19일 ~ 12월 31일.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="예비 중1 겨울특강 8회 · 임효선과학">
+<meta property="og:title" content="예비 중1 겨울 8회 특강 · 임효선과학">
 <meta property="og:description" content="토 16:00~18:00 · 판서 수업 6회 + 1:1 개별 진도 2회 · 정원 15명 · 신청 2026. 12. 19. ~ 12. 31.">
 <meta property="og:url" content="https://hslim7811.github.io/winter/m1/">
 <meta property="og:image" content="https://hslim7811.github.io/winter/m1/img/info.jpg">
-<meta name="theme-color" content="#e3f2fd">
+<meta name="theme-color" content="#0b1d47">
 <link rel="icon" href="../../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
+<style>
+/* 예비 중1: 포스터(짙은 남색 + 금색, 눈 덮인 산과 해돋이)를 따른다 */
+body.m1{--sky:#0b1d47;--ink:#eef3ff;--dim:#b4c2e3;--line:rgba(242,196,90,.28);--green:#f2c45a;--green2:#f2c45a;--blue:#f2c45a;--mint:#f2c45a;--snow:rgba(255,255,255,.85);background:#0b1d47}
+.m1 a{color:#f7d88a}
+.m1 h1,.m1 h2{color:#fff}
+.m1 h2{background:linear-gradient(180deg,#fff3cf,#f2c45a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m1 nav{background:rgba(11,29,71,.92)}
+.m1 nav a{color:#eef3ff}
+.m1 nav .logo{color:#f2c45a}
+.m1 nav .go{background:#f2c45a;color:#0b1d47}
+.m1 .band.white{background:#10285e}
+.m1 .hero{background:radial-gradient(120% 80% at 85% 10%,#1f4fa8 0%,#123172 40%,#0b1d47 100%)}
+.m1 .hero::after{background:#10285e}
+.m1 .tag{background:transparent;border:2px solid #f2c45a;color:#fff;border-radius:999px}
+.m1 .hero h1{color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.m1 .hero h1 em{font-style:normal;background:linear-gradient(180deg,#fff3cf,#f2c45a 60%,#d99a2b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.m1 .hero .sub{color:#f7d88a}
+.m1 .dday{background:rgba(255,255,255,.08);border-color:var(--line);color:#eef3ff}
+.m1 .dday b{color:#ffcf5c}
+.m1 .btn{background:transparent;border-color:#f2c45a;color:#f2c45a}
+.m1 .btn.solid{background:#f2c45a;color:#0b1d47}
+.m1 .info{background:#0b1d47;border:2px solid #f2c45a}
+.m1 .info dt{color:#f2c45a}
+.m1 .info div{border-bottom-color:rgba(255,255,255,.15)}
+.m1 .lesson{background:#10285e;border:1px solid var(--line);box-shadow:none}
+.m1 .lesson .d b{color:#f2c45a}
+.m1 .lesson .d i{color:#f7d88a}
+.m1 .feat{background:#0b1d47;border:2px solid #f2c45a}
+.m1 .feat h3{color:#fff}
+.m1 .apply{background:#10285e;border-color:#f2c45a}
+.m1 .gal figure{background:#0b1d47;border-color:var(--line)}
+.m1 footer{background:#081636;border-top-color:var(--line)}
+.m1 a:focus-visible{outline-color:#fff}
+</style>
 </head>
-<body>
+<body class="m1">
 <nav><div class="in">
   <a class="logo" href="../">겨울특강</a>
   <a href="#info">수업 안내</a>
@@ -30,7 +64,7 @@
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="in">
     <span class="tag">2027년 1·2월 겨울특강</span>
-    <h1>예비 중1<br>겨울특강 8회</h1>
+    <h1>예비 중1<br><em>겨울 8회 특강</em></h1>
     <p class="sub">판서 수업 6회 + 1:1 개별 진도 2회</p>
     <span class="dday" id="dday">신청 2026. 12. 19. ~ 12. 31.</span>
     <div class="row"><a class="btn solid" href="#lessons">수업 일정 보기</a><a class="btn" href="#apply">전화 상담</a></div>
@@ -48,7 +82,7 @@
 </div></section>
 
 <section class="band" id="lessons"><div class="in">
-  <div class="head"><h2>판서 수업 일정 (총 6회)</h2><p class="lead">중학교 1학년 과학을 첫 단원부터 차례로 배워요.</p></div>
+  <div class="head"><h2>수업 일정 (총 6회)</h2><p class="lead">중학교 1학년 과학을 첫 단원부터 차례로 배워요.</p></div>
   <div class="lessons">
     <div class="lesson"><div class="d"><i>1회</i><b>1월 9일</b><span>토요일</span></div>
       <ul><li><small>Ⅰ. 과학과 인류의 지속가능한 삶</small><b>과학과 인류의 지속가능한 삶</b></li><li><small>Ⅱ. 생물의 구성과 다양성</small><b>생물의 구성</b></li></ul></div>
@@ -75,7 +109,7 @@
 
 <section class="band" id="apply"><div class="in">
   <div class="apply">
-    <h2>예비 중1 겨울특강 신청</h2>
+    <h2>예비 중1 겨울 8회 특강 신청</h2>
     <p class="lead">정원 15명 · 신청기간 2026. 12. 19. ~ 12. 31. · 전화로 상담을 신청해 주세요.</p>
     <div class="row"><a class="btn solid" href="tel:01025200801">📞 010-2520-0801</a><a class="btn" href="tel:01095669509">📞 010-9566-9509</a></div>
     <p class="note">휴대폰에서 누르면 바로 전화가 걸려요. 수강비용은 상담 때 안내해 드려요.</p>

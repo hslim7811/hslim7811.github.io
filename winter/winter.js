@@ -15,7 +15,7 @@
   const x = c.getContext("2d"); let W, H, F = [];
   const size = () => { W = c.width = c.offsetWidth; H = c.height = c.offsetHeight;
     F = Array.from({ length: Math.round(W / 16) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: .3 + Math.random() * .7, d: Math.random() * 6 })); };
-  const draw = () => { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(150,195,235,.75)";
+  const draw = () => { x.clearRect(0, 0, W, H); x.fillStyle = getComputedStyle(document.body).getPropertyValue("--snow").trim() || "rgba(150,195,235,.75)";
     F.forEach(f => { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }); };
   size(); addEventListener("resize", size);
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) { draw(); return; }
