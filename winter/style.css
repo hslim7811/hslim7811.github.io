@@ -1,0 +1,118 @@
+/* 겨울특강 공용 스타일: /winter/ 와 학년별 페이지(/winter/m1/ 등)가 함께 쓴다.
+   VOICE: 포스터처럼 밝고 산뜻한 새해 겨울. 학부모가 한눈에 시간과 내용을 확인하는 안내.
+   COLOUR and TYPE: 하늘색 바탕, 초록 제목(포스터), 파란 안내 상자, 민트 표 머리줄. Jua 제목 + IBM Plex Sans KR. */
+:root{--sky:#e3f2fd;--sky2:#cfe7fb;--green:#17844a;--green2:#0f6b3a;--mint:#a6ecc6;--blue:#1d4f9a;--blue2:#2f6fbe;--ink:#14233f;--dim:#4c5d7a;--line:rgba(20,35,63,.13);--berry:#d6343f;
+  --head:"Jua","IBM Plex Sans KR",sans-serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--blue)}
+h1,h2,h3{font-family:var(--head);font-weight:400;margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:clamp(28px,4.4vw,38px);color:var(--green2)}
+h3{font-size:22px;color:var(--ink)}
+p{margin:0}
+.band{padding:clamp(44px,6.5vw,80px) max(5vw,16px)}
+.band.white{background:#fff}
+.in{max-width:1000px;margin:0 auto}
+.head{margin-bottom:24px}
+.lead{color:var(--dim);margin-top:8px;max-width:640px}
+/* 메뉴 */
+nav{position:sticky;top:0;z-index:10;background:rgba(227,242,253,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:none;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
+nav a:hover{background:var(--line)}
+nav .logo{font-family:var(--head);color:var(--green2);margin-right:auto;font-size:19px}
+nav .go{background:var(--blue);color:#fff;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--blue);color:var(--blue);background:#fff;font-size:16px}
+.btn.solid{background:var(--blue);color:#fff}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+/* 첫 화면 */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f4faff 0%,var(--sky2) 75%,var(--sky) 100%);padding-top:clamp(40px,7vw,80px);padding-bottom:clamp(56px,8vw,96px);text-align:center}
+.hero::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-46px;height:100px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .in{position:relative;z-index:1;display:grid;gap:18px;justify-items:center}
+.tag{background:var(--blue);color:#fff;font-weight:700;font-size:clamp(15px,2.2vw,19px);padding:6px 22px;border-radius:6px}
+.hero h1{font-size:clamp(46px,10vw,100px);color:var(--green);text-shadow:0 4px 0 #fff,0 6px 18px rgba(23,132,74,.18)}
+.hero .sub{font-size:clamp(17px,2.4vw,21px);font-weight:600;color:var(--blue)}
+.dday{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px}
+.dday b{color:var(--berry)}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+/* 안내 상자 */
+.info{background:linear-gradient(160deg,var(--blue2),var(--blue));color:#fff;border-radius:20px;padding:clamp(20px,4vw,32px);display:grid;gap:0}
+.info div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.info div:last-child{border-bottom:0}
+.info dt{font-weight:700;color:#d8ecff}
+.info dd{margin:0;font-weight:600}
+.info a{color:#fff}
+/* 표 */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(20,35,63,.07)}
+.tbl th{background:var(--mint);color:var(--green2);font-weight:700;padding:12px 10px;text-align:center}
+.tbl td{padding:12px 10px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+.tbl td.l{text-align:left}
+.tbl tr.grp td{background:#f4fbf7}
+/* 주간 시간표 */
+.week{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(20,35,63,.07)}
+.week>*{padding:12px;border-top:1px solid var(--line)}
+.week .h{background:var(--mint);color:var(--green2);font-weight:700;text-align:center;border-top:0}
+.week .t{font-weight:700;color:var(--dim);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:15px;line-height:1.3;border-right:1px solid var(--line)}
+.week .t small{font-weight:400;font-size:12px}
+.week .c{display:grid;gap:8px;align-content:center}
+.week .c+.c{border-left:1px solid var(--line)}
+.chip{display:block;border-radius:10px;padding:8px 12px;text-decoration:none;color:var(--ink);font-weight:700;line-height:1.35}
+.chip small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.chip.m1{background:#ffe9c7}.chip.m2{background:#d9ecff}.chip.m3{background:#e6defc}.chip.h2{background:#d4f3e2}
+a.chip:hover{outline:2px solid var(--blue)}
+/* 학년 카드 */
+.grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grade{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:20px;text-decoration:none;color:inherit;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,35,63,.06)}
+.grade b{font-family:var(--head);font-weight:400;font-size:26px;color:var(--green2)}
+.grade span{color:var(--dim);font-size:15px}
+.grade .go{margin-top:auto;font-weight:700;color:var(--blue)}
+.grade.soon{background:rgba(255,255,255,.55);box-shadow:none}
+.grade.soon .go{color:var(--dim);font-weight:600}
+a.grade:hover{border-color:var(--blue)}
+/* 수업 일정 (학년 페이지) */
+.lessons{display:grid;gap:12px;counter-reset:n}
+.lesson{display:grid;grid-template-columns:8em minmax(0,1fr);gap:16px;background:#fff;border-radius:16px;padding:16px 20px;align-items:center;box-shadow:0 6px 18px rgba(20,35,63,.06)}
+.lesson .d{text-align:center;border-right:2px solid var(--mint);padding-right:12px}
+.lesson .d b{display:block;white-space:nowrap;font-family:var(--head);font-weight:400;font-size:26px;color:var(--blue);line-height:1.1}
+.lesson .d span{font-size:13px;color:var(--dim)}
+.lesson .d i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--green2)}
+.lesson ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.lesson li small{display:block;font-size:13px;color:var(--dim)}
+.lesson li b{font-weight:700}
+.gap{text-align:center;color:var(--dim);font-size:14px;padding:2px 0}
+/* 특징 */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.feat{background:#fff;border-radius:18px;padding:22px;display:grid;gap:8px;border:1px solid var(--line)}
+.feat .ic{font-size:30px;line-height:1}
+.feat h3{color:var(--green2)}
+.feat p{color:var(--dim)}
+/* 모집 */
+.apply{background:#fff;border-radius:22px;padding:clamp(22px,4.5vw,40px);display:grid;gap:16px;border:2px solid var(--mint);text-align:center;justify-items:center}
+.apply .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.note{color:var(--dim);font-size:14px}
+/* 자료실 */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.gal figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.gal img{width:100%;height:auto;display:block}
+.gal figcaption{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;font-size:15px;align-items:center}
+.gal figcaption a{font-weight:700;white-space:nowrap}
+/* 자주 묻는 말 */
+details{background:#fff;border-radius:14px;padding:4px 18px;margin-bottom:10px;border:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:48px;display:flex;align-items:center}
+details p{padding:0 0 14px;color:var(--dim)}
+footer{padding:28px max(5vw,16px);background:#fff;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
+footer a{font-weight:700}
+@media(max-width:560px){
+  .info div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .week{grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr)}
+  .week>*{padding:8px}
+  .chip{padding:7px 8px;font-size:14px}
+  .lesson{grid-template-columns:minmax(0,1fr);gap:8px}
+  .lesson .d{border-right:0;border-bottom:2px solid var(--mint);padding:0 0 8px;text-align:left;display:flex;gap:8px;align-items:baseline}
+  .lesson .d b{display:inline}
+  .tbl th,.tbl td{padding:10px 6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
