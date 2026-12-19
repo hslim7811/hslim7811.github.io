@@ -15,7 +15,7 @@
 /* VOICE: 학원의 현관. 차분하고 믿음 가는 첫인상, 각 프로그램은 자기 색으로 문을 연다.
    IDEA: 임효선과학이라는 한 집에 프로그램마다 방 하나. 새 프로그램과 관리 공간은 아래로 계속 붙는다.
    PICTURE: 첫 화면은 학원 이름과 한 줄 소개, 그 아래 지금 모집 중인 프로그램 카드들.
-   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(코스모스 밤하늘, 독수공방 겨울 하늘).
+   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(코스모스 밤하늘, 독수공방 크림·남색·금색).
    LAYOUT: 학원 이름 → 프로그램 → 함께 쓰는 공간 → 문의. */
 *{box-sizing:border-box;min-width:0}
 :root{--paper:#f6f4ef;--ink:#16213d;--dim:#5b6480;--line:rgba(22,33,61,.12)}
@@ -39,11 +39,11 @@ a.card.cosmos{background:#0c1630;color:#e9edf5;border:1px solid rgba(236,195,106
 .cosmos .pill{background:#0e3f45;color:#f7e0a3}
 .cosmos .go{color:#f7e0a3}
 /* 독수공방 */
-a.card.doksu{background:#dff0fb;color:#13234a;border:1px solid #a9d6f2}
+a.card.doksu{background:#f4eee4;color:#1d2433;border:1px solid #c9a35e}
 .doksu .pic{display:grid;place-items:center;background:linear-gradient(180deg,#bfe2f7,#a9d6f2);font:400 clamp(34px,6vw,54px)/1.1 "Black Han Sans",sans-serif;color:#fff;text-shadow:4px 5px 0 #4f86d0;text-align:center}
-.doksu b{font-family:"Black Han Sans",sans-serif;font-weight:400;color:#0f2d6b}
-.doksu .pill{background:#0f2d6b;color:#fff}
-.doksu .go{color:#0f2d6b}
+.doksu b{font-family:"Noto Serif KR",serif;font-weight:900;color:#14233f}
+.doksu .pill{background:#14233f;color:#fff}
+.doksu .go{color:#a8782f}
 /* 겨울특강 */
 a.card.winter{background:#e3f2fd;color:#14233f;border:1px solid #a6ecc6}
 .winter b{font-family:"Jua",sans-serif;font-weight:400;color:#0f6b3a}
@@ -75,8 +75,8 @@ a:focus-visible{outline:3px solid #4f86d0;outline-offset:3px}
     <div class="txt"><span class="pill">지금 모집 중</span><b>코스모스 탐험대</b><p>중1~고2 겨울 8주 완독 과학 독서 · 2027년 1월 3일 시작 · 매주 일요일 · 8명</p><span class="go">자세히 보기 ›</span></div>
   </a>
   <a class="card doksu" href="doksu/">
-    <img class="pic" src="doksu/img/cover.jpg" alt="독수공방 3기 포스터" width="1080" height="1080">
-    <div class="txt"><span class="pill">지금 모집 중</span><b>독수공방 3기</b><p>겨울방학 윈터스쿨 · 2027년 1월 4일 시작 · 08:30 등원 / 22:00 하원 · 선착순 15명</p><span class="go">자세히 보기 ›</span></div>
+    <img class="pic" src="doksu/img/cover.jpg?v=20261219" alt="독수공방 3기 포스터" width="1080" height="1080">
+    <div class="txt"><span class="pill">지금 모집 중</span><b>독수공방 3기</b><p>겨울, 공부의 리듬을 설계하다 · 2027년 1월 4일 시작 · 09:30 등원 / 22:00 하원 · 정원 15명</p><span class="go">자세히 보기 ›</span></div>
   </a>
 
   <h2>함께 쓰는 공간</h2>
