@@ -10,33 +10,54 @@
 <meta property="og:description" content="화·목반 1월 12일 · 수·금반 1월 13일 개강 · 14:00~16:00 · 주 2회 총 8회">
 <meta property="og:url" content="https://hslim7811.github.io/winter/sci1/">
 <meta property="og:image" content="https://hslim7811.github.io/winter/sci1/img/poster.jpg">
-<meta name="theme-color" content="#1f6fb8">
+<meta name="theme-color" content="#141d33">
 <link rel="icon" href="../../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <style>
-/* 통합과학Ⅰ: 블로그 대표 이미지(눈 내리는 하늘, 파란 입체 제목, 하늘색 띠)를 따른다 */
-body.sci1{--green:#1f6fb8;--green2:#1a5c9c;--blue:#1f6fb8;--mint:#bfe4f6;--sky:#eaf4fb;--snow:rgba(255,255,255,.95)}
-.sci1 .hero{background:linear-gradient(180deg,#cfe3f2 0%,#a9cbe6 70%,#dbeaf5 100%)}
-.sci1 .hero h1{color:#1f6fb8;text-shadow:4px 5px 0 #fff,6px 8px 0 rgba(31,111,184,.25)}
-.sci1 .hero h1 em{font-style:normal;color:#2aa0d4}
-.sci1 .hero .sub{color:#163a66}
-.sci1 .tag{background:#fff;color:#163a66;border-radius:999px}
-.sci1 .info{background:linear-gradient(160deg,#2aa0d4,#1f6fb8)}
-.sci1 .tbl th,.sci1 .week .h{color:#163a66}
+/* 통합과학Ⅰ: 겨울특강 전체(/winter/)와 같은 남색·금색 (짙은 남색 바탕, 금색 명조 제목) */
+body.sci1{--sky:#141d33;--ink:#e9ecf3;--dim:#aab3c7;--line:rgba(214,178,106,.25);--green:#e8cf9a;--green2:#e8cf9a;--blue:#d6b26a;--mint:#d6b26a;--snow:rgba(255,255,255,.7);
+  --head:"Noto Serif KR",serif;background:#141d33}
+.sci1 h1,.sci1 h2,.sci1 nav .logo,.who .n,.quote q{font-weight:900}
+.sci1 a{color:#e8cf9a}
+.sci1 h2{color:#e8cf9a}
+.sci1 h3{color:#fff}
+.sci1 nav{background:rgba(20,29,51,.92)}
+.sci1 nav a{color:#e9ecf3}
+.sci1 nav .logo{color:#e8cf9a}
+.sci1 nav .go{background:#d6b26a;color:#141d33}
+.sci1 .band.white{background:#1a2440}
+.sci1 .hero{background:radial-gradient(120% 80% at 80% 0%,#25335a 0%,#18213b 45%,#141d33 100%);border-bottom:1px solid var(--line)}
+.sci1 .hero::after{background:linear-gradient(180deg,#3a4566,#1a2440);height:110px;bottom:-60px;opacity:.9}
+.sci1 .tag{background:transparent;color:#f3ead6;font-family:"Noto Serif KR",serif;font-weight:700;letter-spacing:.06em;padding:0 4px;display:flex;align-items:center;gap:14px}
+.sci1 .tag::before,.sci1 .tag::after{content:"";width:44px;height:1px;background:#d6b26a;opacity:.7}
+.sci1 .hero h1{color:#f3ead6;text-shadow:none;line-height:1.15}
+.sci1 .hero h1 em{font-style:normal;background:linear-gradient(180deg,#fff1cf 0%,#e8cf9a 45%,#b8873a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sci1 .hero .sub{color:#e9ecf3;border:1px solid rgba(214,178,106,.7);padding:8px 22px;font-family:"Noto Serif KR",serif;font-weight:700}
+.sci1 .btn{background:transparent;border-color:#d6b26a;color:#e8cf9a}
+.sci1 .btn.solid{background:#d6b26a;color:#141d33}
+.sci1 .info{background:#141d33;border:1.5px solid #d6b26a}
+.sci1 .info dt{color:#e8cf9a}
+.sci1 .info div{border-bottom-color:rgba(255,255,255,.12)}
+.sci1 .feat{background:#141d33;border-color:var(--line)}
+.sci1 .feat h3{color:#fff}
+.sci1 .apply{background:#1a2440;border:1.5px solid #d6b26a}
+.sci1 .gal figure{background:#141d33;border-color:var(--line)}
+.sci1 footer{background:#10172a;border-top-color:var(--line)}
+.sci1 a:focus-visible,.sci1 summary:focus-visible{outline-color:#fff}
 .whos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.who{background:#fff;border-radius:18px;padding:22px;border:1px solid var(--line);display:grid;gap:8px;align-content:start}
-.who .n{font-family:var(--head);font-size:30px;color:#2aa0d4;line-height:1}
-.who h3{color:#1a5c9c}
-.who b{font-weight:700}
+.who{background:#1a2440;border-radius:18px;padding:22px;border:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.who .n{font-family:var(--head);font-size:30px;color:#d6b26a;line-height:1}
+.who h3{color:#fff}
+.who b{font-weight:700;color:#e8cf9a}
 .who p{color:var(--dim)}
-.quote{background:#fff;border-left:6px solid #2aa0d4;border-radius:0 16px 16px 0;padding:22px 24px;display:grid;gap:10px}
-.quote q{font-family:var(--head);font-size:clamp(24px,3.6vw,32px);color:#1a5c9c;quotes:"“" "”"}
+.quote{background:#1a2440;border-left:6px solid #d6b26a;border-radius:0 16px 16px 0;padding:22px 24px;display:grid;gap:10px}
+.quote q{font-family:var(--head);font-size:clamp(24px,3.6vw,32px);color:#e8cf9a;quotes:"“" "”"}
 .quote p{color:var(--dim)}
 .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
-.goals div{background:#eaf4fb;border-radius:12px;padding:12px 14px}
-.goals b{color:#1a5c9c}
+.goals div{background:#141d33;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.goals b{color:#e8cf9a}
 </style>
 </head>
 <body class="sci1">
