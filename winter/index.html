@@ -10,13 +10,56 @@
 <meta property="og:description" content="예비 중1·중2·중3, 예비 고2 물리학·화학·생명과학, 통합과학Ⅰ · 신청 2026. 12. 19. ~ 12. 31.">
 <meta property="og:url" content="https://hslim7811.github.io/winter/">
 <meta property="og:image" content="https://hslim7811.github.io/winter/img/cover.jpg?v=20261219">
-<meta name="theme-color" content="#e3f2fd">
+<meta name="theme-color" content="#141d33">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<style>
+/* 겨울특강 전체(/winter/): 메인 사진(짙은 남색 + 금색 명조, 눈 덮인 산)을 따른다. 학년별 페이지는 각자 색을 쓴다. */
+body.wm{--sky:#141d33;--ink:#e9ecf3;--dim:#aab3c7;--line:rgba(214,178,106,.25);--green:#e8cf9a;--green2:#e8cf9a;--blue:#d6b26a;--mint:#d6b26a;--snow:rgba(255,255,255,.7);
+  --head:"Noto Serif KR",serif;background:#141d33}
+.wm h1,.wm h2,.wm .grade b,.wm nav .logo{font-weight:900}
+.wm a{color:#e8cf9a}
+.wm h2{color:#e8cf9a}
+.wm h3{color:#fff}
+.wm nav{background:rgba(20,29,51,.92)}
+.wm nav a{color:#e9ecf3}
+.wm nav .logo{color:#e8cf9a}
+.wm nav .go{background:#d6b26a;color:#141d33}
+.wm .band.white{background:#1a2440}
+.wm .hero{background:radial-gradient(120% 80% at 80% 0%,#25335a 0%,#18213b 45%,#141d33 100%);border-bottom:1px solid var(--line)}
+.wm .hero::after{background:linear-gradient(180deg,#3a4566,#1a2440);height:110px;bottom:-60px;opacity:.9}
+.wm .tag{background:transparent;color:#f3ead6;font-family:"Noto Serif KR",serif;font-weight:700;letter-spacing:.08em;border:0;padding:0 4px;display:flex;align-items:center;gap:14px}
+.wm .tag::before,.wm .tag::after{content:"";width:52px;height:1px;background:#d6b26a;opacity:.7}
+.wm .hero h1{color:#f3ead6;text-shadow:none;line-height:1.15}
+.wm .hero h1 em{font-style:normal;display:inline-block;font-size:1.25em;background:linear-gradient(180deg,#fff1cf 0%,#e8cf9a 45%,#b8873a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm .hero .sub{color:#e9ecf3;border:1px solid rgba(214,178,106,.7);padding:8px 22px;font-family:"Noto Serif KR",serif;font-weight:700}
+.wm .dday{background:rgba(255,255,255,.06);border-color:var(--line);color:#e9ecf3}
+.wm .dday b{color:#e8cf9a}
+.wm .btn{background:transparent;border-color:#d6b26a;color:#e8cf9a}
+.wm .btn.solid{background:#d6b26a;color:#141d33}
+.wm .info{background:#141d33;border:1.5px solid #d6b26a}
+.wm .info dt{color:#e8cf9a}
+.wm .info div{border-bottom-color:rgba(255,255,255,.12)}
+.wm .tbl,.wm .week{background:#1a2440;box-shadow:none;border:1px solid var(--line)}
+.wm .tbl th,.wm .week .h{background:#d6b26a;color:#141d33}
+.wm .tbl tr.grp td{background:rgba(214,178,106,.07)}
+.wm .week .t{color:#aab3c7}
+.wm .chip{color:#f3ead6;background:rgba(255,255,255,.06);border-left:4px solid #d6b26a}
+.wm .chip small{color:#aab3c7}
+.wm .chip.sc{border-left-color:#8fb4e8}.wm .chip.m1{border-left-color:#e8cf9a}.wm .chip.m2{border-left-color:#9fc2a8}.wm .chip.m3{border-left-color:#b9a6e0}.wm .chip.h2{border-left-color:#e3a58a}
+.wm a.chip:hover{outline-color:#e8cf9a}
+.wm .grade{background:#141d33;box-shadow:none}
+.wm .grade.soon{background:rgba(255,255,255,.03)}
+.wm a.grade:hover{border-color:#d6b26a}
+.wm .apply{background:#1a2440;border:1.5px solid #d6b26a}
+.wm .gal figure{background:#141d33;border-color:var(--line)}
+.wm footer{background:#10172a;border-top-color:var(--line)}
+.wm a:focus-visible,.wm summary:focus-visible{outline-color:#fff}
+</style>
 </head>
-<body>
+<body class="wm">
 <nav><div class="in">
   <a class="logo" href="#top">겨울특강</a>
   <a href="#time">시간표</a>
@@ -29,7 +72,7 @@
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="in">
     <span class="tag">임효선과학</span>
-    <h1>2027년 1·2월<br>겨울특강</h1>
+    <h1>2027년 1·2월<br><em>겨울특강</em></h1>
     <p class="sub">수강생 모집 · 예비 중1 · 중2 · 중3 · 예비 고2 · 통합과학Ⅰ</p>
     <span class="dday" id="dday">신청 2026. 12. 19. ~ 12. 31.</span>
     <div class="row"><a class="btn solid" href="#time">시간표 보기</a><a class="btn" href="#grades">학년별 안내</a></div>
