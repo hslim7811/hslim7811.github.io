@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .st{font-size:14px;color:var(--dim)}
 .st b{color:var(--ink);font-weight:600}
 .st .r{color:var(--red)}
+.st .sms{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--gold3,#e6d3a8);border-radius:10px;padding:0 8px;margin-left:2px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts button{flex:1 1 90px}
 .acts button.ghost{flex:0 0 auto}
@@ -182,7 +183,31 @@ async function call(action, data={}){
   if(!j.ok){ const e = new Error(ERR[j.err] || j.err || "오류"); e.kind = j.err; throw e; }
   return j;
 }
-function apply(j){ if(j && j.students){ S = {date:j.date, students:j.students, log:j.log||{}, tpl:{...DEF, ...(j.tpl||{})}}; render(); } }
+/* 문자 앱으로 넘어가는 동안 저장 요청이 끊겨도 화면이 되돌아가지 않도록, 시트에 들어간 것이 확인될 때까지 기억해 둔다 */
+const PEND_KEY = "doksu.attendance.pending", SMS_KEY = "doksu.attendance.sms";
+function dkey(){ const d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function getJ(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
+function setJ(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+function apply(j){
+  if(!(j && j.students)) return;
+  S = {date:j.date, students:j.students, log:j.log||{}, tpl:{...DEF, ...(j.tpl||{})}};
+  const p = getJ(PEND_KEY), today = dkey(); let resend = [];
+  for(const [k, v] of Object.entries(p)){
+    const [id, kind] = k.split("|");
+    if(v.d !== today || !S.students.some(s => s.id===id)){ delete p[k]; continue; }
+    const r = S.log[id] || (S.log[id] = {});
+    if(r[kind]){ delete p[k]; continue; }          // 시트에 들어감
+    r[kind] = v.t; resend.push({id, kind, time:v.t});   // 아직 안 들어감: 화면엔 보이고 다시 보냄
+  }
+  setJ(PEND_KEY, p); render();
+  resend.forEach(x => sendMark(x));
+}
+function sendMark(x){
+  const body = JSON.stringify({...x, action:"mark", code});
+  try{ if(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], {type:"text/plain;charset=utf-8"}))) return; }catch(e){}
+  fetch(API, {method:"POST", keepalive:true, headers:{"content-type":"text/plain;charset=utf-8"}, body}).catch(()=>{});
+}
+function smsSent(id, kind){ const s = getJ(SMS_KEY)[dkey()]; return s && s[id+"|"+kind]; }
 let busy = 0;
 async function run(action, data, okMsg){
   busy++;
@@ -222,7 +247,11 @@ function openSms(stu, kind, time){
   const nums = (stu.phones||[]).map(digits).filter(Boolean);
   const body = S.tpl[kind].replaceAll("{이름}", stu.name).replaceAll("{시각}", time);
   if(!nums.length){ toast(stu.name+" 학생의 학부모 번호가 없습니다."); return; }
-  if(isMobile){ $("copyBox").hidden = true; location.href = smsHref(nums, body); }
+  if(isMobile){
+    const s = getJ(SMS_KEY), d = dkey(); for(const k of Object.keys(s)) if(k !== d) delete s[k];
+    (s[d] = s[d] || {})[stu.id+"|"+kind] = hm(); setJ(SMS_KEY, s); render();
+    $("copyBox").hidden = true; location.href = smsHref(nums, body);
+  }
   else { $("copyText").textContent = "받는 사람: "+nums.map(fmtTel).join(", ")+"\n\n"+body; $("copyBox").hidden = false; $("copyBox").scrollIntoView({behavior:"smooth",block:"center"}); }
 }
 
@@ -231,9 +260,12 @@ function act(id, kind){
   const r = S.log[id] || (S.log[id] = {});
   if(r[kind]){ toast("이미 "+LABEL[kind]+" "+r[kind]+"로 기록되어 있습니다."); render(); return; }
   const time = hm();
-  r[kind] = time; render();                        // 화면에 먼저 반영
+  r[kind] = time;                                  // 화면에 먼저 반영
+  const p = getJ(PEND_KEY); p[id+"|"+kind] = {t:time, d:dkey()}; setJ(PEND_KEY, p);
+  sendMark({id, kind, time});                      // 문자 앱으로 넘어가도 끊기지 않는 방식으로 저장
+  render();
   openSms(stu, kind, time);                        // 문자 앱은 누른 즉시 연다
-  run("mark", {id, kind, time});
+  setTimeout(refresh, 4000);
 }
 function resend(id, kind){ const stu = S.students.find(s => s.id===id), r = S.log[id]; if(stu && r && r[kind]) openSms(stu, kind, r[kind]); }
 let pendingUndo = null;
@@ -241,6 +273,8 @@ function undo(id){
   const r = S.log[id] || {}; const last = r.out ? "out" : r.in ? "in" : r.abs ? "abs" : null; if(!last) return;
   if(!(pendingUndo && pendingUndo.id===id && Date.now()-pendingUndo.at < 4000)){ pendingUndo = {id, at:Date.now()}; toast(LABEL[last]+" 기록을 지우려면 한 번 더 누르세요."); return; }
   pendingUndo = null;
+  const p = getJ(PEND_KEY); delete p[id+"|"+last]; setJ(PEND_KEY, p);
+  const s = getJ(SMS_KEY), d = dkey(); if(s[d]){ delete s[d][id+"|"+last]; setJ(SMS_KEY, s); }
   run("undo", {id}, LABEL[last]+" 기록을 지웠습니다. (이미 보낸 문자는 취소되지 않습니다)");
 }
 
@@ -255,11 +289,12 @@ function render(){
   S.students.map(s => {
     const r = t[s.id] || {};
     let cls = "", st = '<span>기록 없음</span>', btns = "";
-    if(r.out){ cls="s-out"; st = '등원 <b>'+esc(r.in||"-")+'</b> · 하원 <b>'+esc(r.out)+'</b>';
+    const m = k => smsSent(s.id, k) ? ' <span class="sms">문자 ✓</span>' : '';
+    if(r.out){ cls="s-out"; st = '등원 <b>'+esc(r.in||"-")+'</b>'+m("in")+' · 하원 <b>'+esc(r.out)+'</b>'+m("out");
       btns = '<button type="button" class="ghost" data-a="re" data-k="out" data-id="'+s.id+'">하원 문자 다시</button>'; }
-    else if(r.in){ cls="s-in"; st = '등원 <b>'+esc(r.in)+'</b>'+(r.abs?' <span class="dim">(미등원 문자 '+esc(r.abs)+')</span>':'');
+    else if(r.in){ cls="s-in"; st = '등원 <b>'+esc(r.in)+'</b>'+m("in")+(r.abs?' <span class="dim">(미등원 문자 '+esc(r.abs)+')</span>':'');
       btns = '<button type="button" class="out" data-a="out" data-id="'+s.id+'">하원</button><button type="button" class="ghost" data-a="re" data-k="in" data-id="'+s.id+'">등원 문자 다시</button>'; }
-    else if(r.abs){ cls="s-abs"; st = '<span class="r">미등원 문자 '+esc(r.abs)+'</span>';
+    else if(r.abs){ cls="s-abs"; st = '<span class="r">미등원 '+esc(r.abs)+'</span>'+m("abs");
       btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">늦게 등원</button><button type="button" class="ghost" data-a="re" data-k="abs" data-id="'+s.id+'">미등원 문자 다시</button>'; }
     else btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">등원</button><button type="button" class="abs" data-a="abs" data-id="'+s.id+'">미등원</button>';
     const hasRec = r.in || r.out || r.abs;
