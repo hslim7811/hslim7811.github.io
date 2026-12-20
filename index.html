@@ -15,7 +15,7 @@
 /* VOICE: 학원의 현관. 차분하고 믿음 가는 첫인상, 각 프로그램은 자기 색으로 문을 연다.
    IDEA: 임효선과학이라는 한 집에 프로그램마다 방 하나. 새 프로그램과 관리 공간은 아래로 계속 붙는다.
    PICTURE: 첫 화면은 학원 이름과 한 줄 소개, 그 아래 지금 모집 중인 프로그램 카드들.
-   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(겨울특강 남색·금색, 코스모스 밤하늘, 독수공방 크림·남색·금색).
+   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(겨울특강 남색·금색, 코스모스 밤하늘, 독수공방 크림·남색·금색, 통합과학 설명회 짙은 청록·금색).
    LAYOUT: 학원 이름 → 프로그램 → 함께 쓰는 공간 → 문의. */
 *{box-sizing:border-box;min-width:0}
 :root{--paper:#f6f4ef;--ink:#16213d;--dim:#5b6480;--line:rgba(22,33,61,.12)}
@@ -51,6 +51,15 @@ a.card.winter{background:#141d33;color:#e6e9f0;border:1px solid rgba(214,178,106
 .winter b{font-family:"Noto Serif KR",serif;font-weight:900;color:#e8cf9a}
 .winter .pill{background:#d6b26a;color:#141d33}
 .winter .go{color:#e8cf9a}
+/* 통합과학 설명회 */
+a.card.tonggwa{background:#0f2a2e;color:#cfe0de;border:1px solid rgba(242,200,121,.5)}
+.tonggwa .pic{display:grid;place-content:center;gap:12px;background:radial-gradient(80% 70% at 80% 0%,#1f5a5a,rgba(31,90,90,0) 70%),#0f2a2e;color:#fff;text-align:center;aspect-ratio:1;outline:1px solid rgba(242,200,121,.3);outline-offset:-12px}
+.tonggwa .pic span{font:600 13px/1 "Noto Serif KR",serif;letter-spacing:.32em;color:#f2c879}
+.tonggwa .pic b{font:900 clamp(34px,6vw,52px)/1.15 "Noto Serif KR",serif;color:#fff}
+.tonggwa .pic small{font-size:15px;color:#cfe0de}
+.tonggwa b{font-family:"Noto Serif KR",serif;font-weight:900;color:#fff}
+.tonggwa .pill{background:#f2c879;color:#0f2a2e}
+.tonggwa .go{color:#f2c879}
 a.small{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-radius:14px;background:#fff;border:1px solid var(--line);color:inherit;text-decoration:none;min-height:64px}
 a.small span{color:var(--dim);font-size:14px}
 footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
@@ -79,6 +88,10 @@ a:focus-visible{outline:3px solid #4f86d0;outline-offset:3px}
   <a class="card doksu" href="doksu/">
     <img class="pic" src="doksu/img/cover.jpg?v=20261220" alt="독수공방 4기 포스터" width="1080" height="1080">
     <div class="txt"><span class="pill">지금 모집 중</span><b>독수공방 4기</b><p>겨울, 성장을 설계하는 공간 · 2027년 1월 4일 시작 · 09:30 등원 / 22:00 하원 · 하루 집중학습 9시간 · 정원 15명</p><span class="go">자세히 보기 ›</span></div>
+  </a>
+  <a class="card tonggwa" href="tonggwa/">
+    <div class="pic" aria-hidden="true"><span>2028 통합형 수능</span><b>통합과학</b><small>25문항 · 40분 · 선택과목 폐지</small></div>
+    <div class="txt"><span class="pill">설명회</span><b>통합과학 학습전략 설명회</b><p>2028학년도 첫 통합형 수능, 통합과학은 무엇이 바뀌나 · 시험 구조 · 예시문항 분석 · 대학별 반영 · 학년별 학습전략</p><span class="go">자세히 보기 ›</span></div>
   </a>
 
   <h2>함께 쓰는 공간</h2>
