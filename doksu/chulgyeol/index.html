@@ -153,7 +153,7 @@ textarea{min-height:64px;resize:vertical}
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1220-4</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1220-5</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -213,8 +213,8 @@ function sendMark(x){
   // keepalive: 문자 앱으로 넘어가도 요청이 끝까지 감. credentials omit: 브라우저의 구글 로그인 정보를 붙이지 않음
   fetch(API, {method:"POST", keepalive:true, credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"},
               body:JSON.stringify({...x, action:"mark", code})})
-    .then(r => r.json()).then(j => { if(j.ok) apply(j); else if(j.err==="code" || j.err==="locked") showLogin(ERR[j.err]); })
-    .catch(() => {});
+    .then(r => r.json()).then(j => { if(j.ok) apply(j); else if(j.err==="code" || j.err==="locked") showLogin(ERR[j.err]); else toast("시트 저장 실패: "+(ERR[j.err]||j.err)); })
+    .catch(e => toast("시트 저장 요청 실패: "+e.message));
 }
 function isPending(id, kind){ return !!getJ(PEND_KEY)[id+"|"+kind]; }
 function smsSent(id, kind){ const s = getJ(SMS_KEY)[dkey()]; return s && s[id+"|"+kind]; }
