@@ -14,7 +14,7 @@
 /* VOICE: 독수공방 입구 책상 위 선생님 폰. 빠르고 틀리지 않게.
    IDEA: 학생 한 명 = 카드 한 장. 버튼을 누르면 시각이 기록되고 문자 앱이 문구가 채워진 채 열린다.
    COLOUR: 독수공방 페이지와 같은 남색·상아색·금색. 등원은 금색, 하원은 남색, 미등원은 붉은 기.
-   DATA: 학생 이름과 학부모 번호는 이 기기(브라우저)에만 저장. 서버·GitHub로 보내지 않는다. */
+   DATA: 학생·번호·출결은 원장님 구글 시트(Apps Script)에 저장. 선생님코드가 있어야 읽고 쓴다. GitHub에는 번호를 두지 않는다. */
 :root{--ink:#0f1a30;--ink3:#22304d;--ivory:#f6f1e7;--paper:#fbf8f2;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;
   --gold:#b08a4a;--gold2:#cfae72;--red:#a8463b;--line:rgba(15,26,48,.14);
   --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -67,6 +67,9 @@ textarea{min-height:64px;resize:vertical}
 .sitem small{color:var(--dim);margin-left:6px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--ivory);padding:10px 16px;border-radius:6px;font-size:14px;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .copy{background:#fff;border:1px solid var(--gold2);border-radius:8px;padding:12px;display:grid;gap:8px}
+.login{display:flex;gap:8px;flex-wrap:wrap}.login input{flex:1 1 180px;width:auto}
+.note{background:var(--paper);border:1px solid var(--gold2);border-radius:8px;padding:14px;display:grid;gap:10px}
+.err{color:var(--red);font-size:14px}
 .copy pre{white-space:pre-wrap;margin:0;font:14px/1.6 var(--sans)}
 </style>
 </head>
@@ -77,60 +80,83 @@ textarea{min-height:64px;resize:vertical}
 </div></header>
 
 <main class="wrap">
-  <p class="dim" style="margin-top:4px">버튼을 누르면 시각이 기록되고, 학부모 번호와 문구가 채워진 문자 앱이 열립니다. 문자 앱에서 <b>보내기</b>를 눌러야 실제로 전송됩니다.</p>
-
-  <div id="copyBox" class="copy" hidden>
-    <p class="dim">이 기기에서는 문자 앱을 열 수 없습니다. 아래 번호와 문구를 복사해 보내 주세요.</p>
-    <pre id="copyText"></pre>
-    <div class="acts"><button type="button" class="ghost" id="copyBtn">복사</button><button type="button" class="ghost" id="copyClose">닫기</button></div>
+  <div class="note" id="setupBox" hidden>
+    <h2>구글 시트 연결 전입니다</h2>
+    <p class="dim">원장님 구글 시트에 Apps Script를 배포한 뒤 웹 앱 주소(…/exec)를 이 페이지에 넣으면 쓸 수 있습니다.</p>
   </div>
 
-  <section class="list" id="cards" aria-live="polite"></section>
+  <div class="note" id="loginBox" hidden>
+    <h2>선생님코드</h2>
+    <p class="dim">처음 한 번만 넣으면 이 기기에서는 다시 묻지 않습니다.</p>
+    <form class="login" id="loginForm" autocomplete="off">
+      <input id="codeIn" type="password" autocomplete="off" placeholder="선생님코드" aria-label="선생님코드" required>
+      <button type="submit" class="out">들어가기</button>
+    </form>
+    <p class="err" id="loginErr" role="alert"></p>
+  </div>
 
-  <details id="stuBox">
-    <summary>학생·학부모 번호 관리</summary>
-    <div class="box">
-      <p class="dim">번호는 이 폰(브라우저)에만 저장됩니다. 다른 기기에서 쓰려면 아래 <b>백업 파일</b>로 옮기세요.</p>
-      <form id="addForm" class="row" autocomplete="off">
-        <label>학생 이름<input id="fName" required maxlength="20"></label>
-        <label>학부모 번호<input id="fP1" inputmode="tel" required placeholder="010-0000-0000"></label>
-        <label>두 번째 번호(선택)<input id="fP2" inputmode="tel" placeholder="비워 두어도 됩니다"></label>
-        <button type="submit" class="out" id="fSubmit">추가</button>
-        <button type="button" class="ghost" id="fCancel" hidden>취소</button>
-      </form>
-      <div class="slist" id="slist"></div>
+  <section id="app" hidden style="display:grid;gap:16px">
+    <p class="dim" style="margin-top:4px">버튼을 누르면 시각이 구글 시트에 기록되고, 학부모 번호와 문구가 채워진 문자 앱이 열립니다. 문자 앱에서 <b>보내기</b>를 눌러야 실제로 전송됩니다.</p>
+
+    <div class="note" id="migBox" hidden>
+      <p><b>이 기기에만 저장된 학생이 있습니다:</b> <span id="migNames"></span></p>
+      <p class="dim">구글 시트로 옮기면 다른 기기에서도 보입니다. 같은 이름의 학생은 건너뜁니다.</p>
+      <div class="acts"><button type="button" class="out" id="migGo">구글 시트로 옮기기</button><button type="button" class="ghost" id="migSkip">옮기지 않기</button></div>
     </div>
-  </details>
 
-  <details>
-    <summary>문자 문구</summary>
-    <div class="box">
-      <p class="dim"><b>{이름}</b>은 학생 이름, <b>{시각}</b>은 버튼을 누른 시각으로 바뀝니다.</p>
-      <label>등원<textarea id="tIn"></textarea></label>
-      <label>하원<textarea id="tOut"></textarea></label>
-      <label>미등원·결석<textarea id="tAbs"></textarea></label>
-      <div class="acts"><button type="button" class="out" id="tSave">문구 저장</button><button type="button" class="ghost" id="tReset">처음 문구로</button></div>
+    <div id="copyBox" class="copy" hidden>
+      <p class="dim">이 기기에서는 문자 앱을 열 수 없습니다. 아래 번호와 문구를 복사해 보내 주세요.</p>
+      <pre id="copyText"></pre>
+      <div class="acts"><button type="button" class="ghost" id="copyBtn">복사</button><button type="button" class="ghost" id="copyClose">닫기</button></div>
     </div>
-  </details>
 
-  <details>
-    <summary>기록·백업</summary>
-    <div class="box">
-      <p class="dim">출결 기록은 최근 120일까지 이 폰에 남습니다.</p>
-      <div class="acts">
-        <button type="button" class="ghost" id="csvBtn">출결 기록 내려받기(엑셀용 CSV)</button>
-        <button type="button" class="ghost" id="bakBtn">백업 파일 내려받기</button>
-        <button type="button" class="ghost" id="resBtn">백업 파일 불러오기</button>
-        <input type="file" id="resFile" accept="application/json,.json" hidden>
+    <section class="list" id="cards" aria-live="polite"><div class="empty">불러오는 중…</div></section>
+
+    <details id="stuBox">
+      <summary>학생·학부모 번호 관리</summary>
+      <div class="box">
+        <p class="dim">여기서 고친 내용은 구글 시트에 저장되어 모든 기기에 똑같이 보입니다.</p>
+        <form id="addForm" class="row" autocomplete="off">
+          <label>학생 이름<input id="fName" required maxlength="20"></label>
+          <label>학부모 번호<input id="fP1" inputmode="tel" required placeholder="010-0000-0000"></label>
+          <label>두 번째 번호(선택)<input id="fP2" inputmode="tel" placeholder="비워 두어도 됩니다"></label>
+          <button type="submit" class="out" id="fSubmit">추가</button>
+          <button type="button" class="ghost" id="fCancel" hidden>취소</button>
+        </form>
+        <div class="slist" id="slist"></div>
       </div>
-    </div>
-  </details>
+    </details>
+
+    <details>
+      <summary>문자 문구</summary>
+      <div class="box">
+        <p class="dim"><b>{이름}</b>은 학생 이름, <b>{시각}</b>은 버튼을 누른 시각으로 바뀝니다.</p>
+        <label>등원<textarea id="tIn"></textarea></label>
+        <label>하원<textarea id="tOut"></textarea></label>
+        <label>미등원·결석<textarea id="tAbs"></textarea></label>
+        <div class="acts"><button type="button" class="out" id="tSave">문구 저장</button><button type="button" class="ghost" id="tReset">처음 문구로</button></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>기록</summary>
+      <div class="box">
+        <p class="dim">모든 출결 기록은 구글 시트의 <b>출결</b> 탭에 쌓입니다.</p>
+        <div class="acts">
+          <button type="button" class="ghost" id="csvBtn">출결 기록 내려받기(엑셀용 CSV)</button>
+          <button type="button" class="ghost" id="logoutBtn">이 기기에서 선생님코드 지우기</button>
+        </div>
+      </div>
+    </details>
+  </section>
 </main>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
-const KEY = "doksu.attendance.v1";
+const API = "https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";   // 구글 Apps Script 웹 앱 주소(…/exec)
+const CODE_KEY = "doksu.attendance.code";
+const OLD_KEY = "doksu.attendance.v1";            // 예전(기기 저장) 방식의 데이터
 const DEF = {
   in:  "[독수공방] {이름} 학생 {시각} 등원했습니다.",
   out: "[독수공방] {이름} 학생 {시각} 하원했습니다. 오늘 플래너 확인을 마쳤습니다.",
@@ -139,28 +165,51 @@ const DEF = {
 const LABEL = {in:"등원", out:"하원", abs:"미등원"};
 const $ = id => document.getElementById(id);
 
-function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.students)) return {tpl:{...DEF, ...(d.tpl||{})}, log:d.log||{}, students:d.students}; }catch(e){}
-  return {students:[], tpl:{...DEF}, log:{}};
-}
-let db = load();
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+let S = {date:"", students:[], log:{}, tpl:{...DEF}};
+let code = localStorage.getItem(CODE_KEY) || "";
 
 const pad = n => String(n).padStart(2,"0");
-function dayKey(d=new Date()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function hm(d=new Date()){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
 function digits(s){ return String(s||"").replace(/\D/g,""); }
 function fmtTel(s){ const d = digits(s); return d.length===11 ? d.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3") : d.length===10 ? d.replace(/(\d{3})(\d{3})(\d{4})/,"$1-$2-$3") : d; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function today(){ const k = dayKey(); return db.log[k] || (db.log[k] = {}); }
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=>t.hidden = true, 2800); }
 
-function prune(){
-  const cut = new Date(); cut.setDate(cut.getDate()-120); const ck = dayKey(cut);
-  for(const k of Object.keys(db.log)) if(k < ck) delete db.log[k];
+const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", setup:"구글 시트 설정이 아직 끝나지 않았습니다."};
+async function call(action, data={}){
+  const r = await fetch(API, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, code})});
+  const j = await r.json();
+  if(!j.ok){ const e = new Error(ERR[j.err] || j.err || "오류"); e.kind = j.err; throw e; }
+  return j;
+}
+function apply(j){ if(j && j.students){ S = {date:j.date, students:j.students, log:j.log||{}, tpl:{...DEF, ...(j.tpl||{})}}; render(); } }
+let busy = 0;
+async function run(action, data, okMsg){
+  busy++;
+  try{ apply(await call(action, data)); if(okMsg) toast(okMsg); return true; }
+  catch(e){ if(e.kind==="code" || e.kind==="locked"){ showLogin(e.message); } else toast("저장하지 못했습니다: "+e.message); refresh(); return false; }
+  finally{ busy--; }
+}
+async function refresh(){
+  if(busy || !code) return;
+  try{ apply(await call("load")); }catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); }
 }
 
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=>t.hidden = true, 2600); }
+function showLogin(msg){ $("app").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); code = $("codeIn").value.trim(); $("loginErr").textContent = "확인 중…";
+  try{ const j = await call("load"); localStorage.setItem(CODE_KEY, code); $("codeIn").value = ""; $("loginBox").hidden = true; start(j); }
+  catch(err){ $("loginErr").textContent = err.message; }
+});
+$("logoutBtn").onclick = () => { localStorage.removeItem(CODE_KEY); code = ""; showLogin("이 기기에서 선생님코드를 지웠습니다."); };
 
+function start(j){
+  $("app").hidden = false; apply(j); fillTpl();
+  if(!S.students.length) $("stuBox").open = true;
+  checkMigration();
+}
+
+/* 문자 앱 열기 */
 const ua = navigator.userAgent;
 const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const isMobile = isIOS || /Android/i.test(ua);
@@ -171,69 +220,58 @@ function smsHref(nums, body){
 }
 function openSms(stu, kind, time){
   const nums = (stu.phones||[]).map(digits).filter(Boolean);
-  const body = db.tpl[kind].replaceAll("{이름}", stu.name).replaceAll("{시각}", time);
+  const body = S.tpl[kind].replaceAll("{이름}", stu.name).replaceAll("{시각}", time);
   if(!nums.length){ toast(stu.name+" 학생의 학부모 번호가 없습니다."); return; }
-  if(isMobile){ location.href = smsHref(nums, body); $("copyBox").hidden = true; }
+  if(isMobile){ $("copyBox").hidden = true; location.href = smsHref(nums, body); }
   else { $("copyText").textContent = "받는 사람: "+nums.map(fmtTel).join(", ")+"\n\n"+body; $("copyBox").hidden = false; $("copyBox").scrollIntoView({behavior:"smooth",block:"center"}); }
 }
 
 function act(id, kind){
-  const stu = db.students.find(s => s.id===id); if(!stu) return;
-  const t = today(); const r = t[id] || (t[id] = {});
+  const stu = S.students.find(s => s.id===id); if(!stu) return;
+  const r = S.log[id] || (S.log[id] = {});
+  if(r[kind]){ toast("이미 "+LABEL[kind]+" "+r[kind]+"로 기록되어 있습니다."); render(); return; }
   const time = hm();
-  r[kind] = time;
-  if(kind==="in") delete r.abs;
-  save(); render();
-  openSms(stu, kind, time);
+  r[kind] = time; render();                        // 화면에 먼저 반영
+  openSms(stu, kind, time);                        // 문자 앱은 누른 즉시 연다
+  run("mark", {id, kind, time});
 }
-function resend(id, kind){
-  const stu = db.students.find(s => s.id===id); const r = today()[id];
-  if(stu && r && r[kind]) openSms(stu, kind, r[kind]);
-}
-function undo(id){
-  const r = today()[id]; if(!r) return;
-  const last = r.out ? "out" : r.in ? "in" : r.abs ? "abs" : null; if(!last) return;
-  if(!confirmUndo(id, last)) return;
-  delete r[last]; if(!Object.keys(r).length) delete today()[id];
-  save(); render(); toast(LABEL[last]+" 기록을 지웠습니다. (이미 보낸 문자는 취소되지 않습니다)");
-}
+function resend(id, kind){ const stu = S.students.find(s => s.id===id), r = S.log[id]; if(stu && r && r[kind]) openSms(stu, kind, r[kind]); }
 let pendingUndo = null;
-function confirmUndo(id, last){
-  if(pendingUndo && pendingUndo.id===id && Date.now()-pendingUndo.at < 4000){ pendingUndo = null; return true; }
-  pendingUndo = {id, at:Date.now()}; toast(LABEL[last]+" 기록을 지우려면 한 번 더 누르세요."); return false;
+function undo(id){
+  const r = S.log[id] || {}; const last = r.out ? "out" : r.in ? "in" : r.abs ? "abs" : null; if(!last) return;
+  if(!(pendingUndo && pendingUndo.id===id && Date.now()-pendingUndo.at < 4000)){ pendingUndo = {id, at:Date.now()}; toast(LABEL[last]+" 기록을 지우려면 한 번 더 누르세요."); return; }
+  pendingUndo = null;
+  run("undo", {id}, LABEL[last]+" 기록을 지웠습니다. (이미 보낸 문자는 취소되지 않습니다)");
 }
 
 function render(){
-  const now = new Date(), t = today();
-  const days = ["일","월","화","수","목","금","토"];
-  const n = db.students.length;
-  const cIn = db.students.filter(s => t[s.id] && t[s.id].in && !t[s.id].out).length;
-  const cOut = db.students.filter(s => t[s.id] && t[s.id].out).length;
-  const cAbs = db.students.filter(s => t[s.id] && t[s.id].abs && !t[s.id].in).length;
+  const now = new Date(), days = ["일","월","화","수","목","금","토"], t = S.log, n = S.students.length;
+  const cIn = S.students.filter(s => t[s.id] && t[s.id].in && !t[s.id].out).length;
+  const cOut = S.students.filter(s => t[s.id] && t[s.id].out).length;
+  const cAbs = S.students.filter(s => t[s.id] && t[s.id].abs && !t[s.id].in).length;
   $("today").innerHTML = (now.getMonth()+1)+"월 "+now.getDate()+"일 ("+days[now.getDay()]+")<br>재실 <b>"+cIn+"</b> · 하원 <b>"+cOut+"</b> · 미등원 <b>"+cAbs+"</b> / "+n+"명";
 
-  const box = $("cards");
-  if(!n){ box.innerHTML = '<div class="empty">아직 학생이 없습니다. 아래 <b>학생·학부모 번호 관리</b>에서 추가해 주세요.</div>'; }
-  else box.innerHTML = db.students.map(s => {
+  $("cards").innerHTML = !n ? '<div class="empty">아직 학생이 없습니다. 아래 <b>학생·학부모 번호 관리</b>에서 추가해 주세요.</div>' :
+  S.students.map(s => {
     const r = t[s.id] || {};
     let cls = "", st = '<span>기록 없음</span>', btns = "";
-    if(r.out){ cls="s-out"; st = '등원 <b>'+r.in+'</b> · 하원 <b>'+r.out+'</b>';
+    if(r.out){ cls="s-out"; st = '등원 <b>'+esc(r.in||"-")+'</b> · 하원 <b>'+esc(r.out)+'</b>';
       btns = '<button type="button" class="ghost" data-a="re" data-k="out" data-id="'+s.id+'">하원 문자 다시</button>'; }
-    else if(r.in){ cls="s-in"; st = '등원 <b>'+r.in+'</b>'+(r.abs?' <span class="dim">(미등원 문자 '+r.abs+')</span>':'');
+    else if(r.in){ cls="s-in"; st = '등원 <b>'+esc(r.in)+'</b>'+(r.abs?' <span class="dim">(미등원 문자 '+esc(r.abs)+')</span>':'');
       btns = '<button type="button" class="out" data-a="out" data-id="'+s.id+'">하원</button><button type="button" class="ghost" data-a="re" data-k="in" data-id="'+s.id+'">등원 문자 다시</button>'; }
-    else if(r.abs){ cls="s-abs"; st = '<span class="r">미등원 문자 '+r.abs+'</span>';
+    else if(r.abs){ cls="s-abs"; st = '<span class="r">미등원 문자 '+esc(r.abs)+'</span>';
       btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">늦게 등원</button><button type="button" class="ghost" data-a="re" data-k="abs" data-id="'+s.id+'">미등원 문자 다시</button>'; }
-    else { btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">등원</button><button type="button" class="abs" data-a="abs" data-id="'+s.id+'">미등원</button>'; }
+    else btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">등원</button><button type="button" class="abs" data-a="abs" data-id="'+s.id+'">미등원</button>';
     const hasRec = r.in || r.out || r.abs;
     return '<article class="card '+cls+'"><div class="top"><span class="name">'+esc(s.name)+'</span><span class="st">'+st+'</span></div>'+
       '<div class="acts">'+btns+(hasRec?'<button type="button" class="ghost" data-a="undo" data-id="'+s.id+'" aria-label="'+esc(s.name)+' 마지막 기록 지우기">되돌리기</button>':'')+'</div></article>';
   }).join("");
 
-  $("slist").innerHTML = db.students.map((s,i) =>
+  $("slist").innerHTML = S.students.map((s,i) =>
     '<div class="sitem"><span>'+esc(s.name)+'<small>'+(s.phones||[]).map(fmtTel).join(" · ")+'</small></span>'+
-    '<span class="acts" style="flex:0 0 auto"><button type="button" class="ghost" data-s="up" data-i="'+i+'" aria-label="위로">↑</button>'+
-    '<button type="button" class="ghost" data-s="edit" data-i="'+i+'">고치기</button>'+
-    '<button type="button" class="ghost" data-s="del" data-i="'+i+'">삭제</button></span></div>').join("") || '<p class="dim">등록된 학생이 없습니다.</p>';
+    '<span class="acts" style="flex:0 0 auto">'+(i?'<button type="button" class="ghost" data-s="up" data-id="'+s.id+'" aria-label="'+esc(s.name)+' 위로">↑</button>':'')+
+    '<button type="button" class="ghost" data-s="edit" data-id="'+s.id+'">고치기</button>'+
+    '<button type="button" class="ghost" data-s="del" data-id="'+s.id+'">삭제</button></span></div>').join("") || '<p class="dim">등록된 학생이 없습니다.</p>';
 }
 
 $("cards").addEventListener("click", e => {
@@ -242,61 +280,68 @@ $("cards").addEventListener("click", e => {
   if(a==="re") resend(id, b.dataset.k); else if(a==="undo") undo(id); else act(id, a);
 });
 
-let editing = -1, delAsk = null;
-$("addForm").addEventListener("submit", e => {
+let editing = null, delAsk = null;
+$("addForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("fName").value.trim(), phones = [$("fP1").value, $("fP2").value].map(digits).filter(Boolean);
   if(!name || !phones.length) return;
   if(phones.some(p => p.length<10 || p.length>11)){ toast("번호를 다시 확인해 주세요. (10~11자리)"); return; }
-  if(editing>=0){ db.students[editing].name = name; db.students[editing].phones = phones; toast(name+" 학생 정보를 고쳤습니다."); }
-  else { db.students.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, phones}); toast(name+" 학생을 추가했습니다."); }
-  resetForm(); save(); render();
+  $("fSubmit").disabled = true;
+  const ok = editing ? await run("edit", {id:editing, name, phones}, name+" 학생 정보를 고쳤습니다.")
+                     : await run("add", {name, phones}, name+" 학생을 추가했습니다.");
+  $("fSubmit").disabled = false;
+  if(ok) resetForm();
 });
-function resetForm(){ editing = -1; $("addForm").reset(); $("fSubmit").textContent = "추가"; $("fCancel").hidden = true; }
+function resetForm(){ editing = null; $("addForm").reset(); $("fSubmit").textContent = "추가"; $("fCancel").hidden = true; }
 $("fCancel").onclick = resetForm;
 $("slist").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if(!b) return;
-  const i = +b.dataset.i, s = db.students[i];
-  if(b.dataset.s==="up" && i>0){ [db.students[i-1], db.students[i]] = [db.students[i], db.students[i-1]]; save(); render(); }
-  if(b.dataset.s==="edit"){ editing = i; $("fName").value = s.name; $("fP1").value = fmtTel(s.phones[0]||""); $("fP2").value = fmtTel(s.phones[1]||""); $("fSubmit").textContent = "저장"; $("fCancel").hidden = false; $("fName").focus(); }
+  const id = b.dataset.id, s = S.students.find(x => x.id===id); if(!s) return;
+  if(b.dataset.s==="up") run("up", {id});
+  if(b.dataset.s==="edit"){ editing = id; $("fName").value = s.name; $("fP1").value = fmtTel(s.phones[0]||""); $("fP2").value = fmtTel(s.phones[1]||""); $("fSubmit").textContent = "저장"; $("fCancel").hidden = false; $("fName").focus(); }
   if(b.dataset.s==="del"){
-    if(delAsk===i){ db.students.splice(i,1); delAsk = null; resetForm(); save(); render(); toast(s.name+" 학생을 삭제했습니다."); }
-    else { delAsk = i; toast(s.name+" 학생을 삭제하려면 삭제를 한 번 더 누르세요."); setTimeout(()=>{ if(delAsk===i) delAsk = null; }, 4000); }
+    if(delAsk===id){ delAsk = null; if(editing===id) resetForm(); run("del", {id}, s.name+" 학생을 삭제했습니다."); }
+    else { delAsk = id; toast(s.name+" 학생을 삭제하려면 삭제를 한 번 더 누르세요."); setTimeout(()=>{ if(delAsk===id) delAsk = null; }, 4000); }
   }
 });
 
-function fillTpl(){ $("tIn").value = db.tpl.in; $("tOut").value = db.tpl.out; $("tAbs").value = db.tpl.abs; }
-$("tSave").onclick = () => { db.tpl = {in:$("tIn").value.trim()||DEF.in, out:$("tOut").value.trim()||DEF.out, abs:$("tAbs").value.trim()||DEF.abs}; save(); fillTpl(); toast("문구를 저장했습니다."); };
-$("tReset").onclick = () => { db.tpl = {...DEF}; save(); fillTpl(); toast("처음 문구로 되돌렸습니다."); };
+function fillTpl(){ $("tIn").value = S.tpl.in; $("tOut").value = S.tpl.out; $("tAbs").value = S.tpl.abs; }
+$("tSave").onclick = async () => { if(await run("tpl", {tpl:{in:$("tIn").value.trim(), out:$("tOut").value.trim(), abs:$("tAbs").value.trim()}}, "문구를 저장했습니다.")) fillTpl(); };
+$("tReset").onclick = async () => { if(await run("tpl", {tpl:{...DEF}}, "처음 문구로 되돌렸습니다.")) fillTpl(); };
 
-function download(name, text, type){
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-$("csvBtn").onclick = () => {
-  const rows = [["날짜","학생","등원","하원","미등원 문자"]];
-  const names = Object.fromEntries(db.students.map(s => [s.id, s.name]));
-  for(const k of Object.keys(db.log).sort()) for(const [id,r] of Object.entries(db.log[k]))
-    rows.push([k, names[id]||"(삭제된 학생)", r.in||"", r.out||"", r.abs||""]);
-  download("독수공방_출결_"+dayKey()+".csv", "﻿"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"), "text/csv");
+$("csvBtn").onclick = async () => {
+  try{
+    const j = await call("history");
+    const rows = [["날짜","학생","등원","하원","미등원 문자"]].concat(j.rows.map(r => [r[0], r[2], r[3], r[4], r[5]]));
+    const csv = "﻿"+rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    const d = new Date(); a.download = "독수공방_출결_"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+".csv";
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }catch(e){ toast("기록을 받지 못했습니다: "+e.message); }
 };
-$("bakBtn").onclick = () => download("독수공방_출결백업_"+dayKey()+".json", JSON.stringify(db), "application/json");
-$("resBtn").onclick = () => $("resFile").click();
-$("resFile").onchange = async e => {
-  const f = e.target.files[0]; if(!f) return;
-  try{ const d = JSON.parse(await f.text()); if(!Array.isArray(d.students)) throw 0;
-    db = {students:d.students, tpl:{...DEF, ...(d.tpl||{})}, log:d.log||{}}; save(); fillTpl(); render(); toast("백업을 불러왔습니다. 학생 "+db.students.length+"명");
-  }catch(err){ toast("백업 파일을 읽지 못했습니다."); }
-  e.target.value = "";
+
+/* 예전 방식(이 기기에만 저장)에서 옮기기 */
+function oldData(){ try{ const d = JSON.parse(localStorage.getItem(OLD_KEY)); return d && Array.isArray(d.students) && d.students.length ? d : null; }catch(e){ return null; } }
+function checkMigration(){ const d = oldData(); $("migBox").hidden = !d; if(d) $("migNames").textContent = d.students.map(s => s.name).join(", ")+" ("+d.students.length+"명)"; }
+$("migGo").onclick = async () => {
+  const d = oldData(); if(!d) return;
+  if(await run("import", {students:d.students}, "구글 시트로 옮겼습니다.")){ localStorage.setItem(OLD_KEY+".moved", localStorage.getItem(OLD_KEY)); localStorage.removeItem(OLD_KEY); checkMigration(); }
 };
+$("migSkip").onclick = () => { $("migBox").hidden = true; };
+
 $("copyBtn").onclick = async () => { try{ await navigator.clipboard.writeText($("copyText").textContent); toast("복사했습니다."); }catch(e){ toast("복사하지 못했습니다. 길게 눌러 복사해 주세요."); } };
 $("copyClose").onclick = () => $("copyBox").hidden = true;
 
-prune(); save(); fillTpl(); render();
-if(!db.students.length) $("stuBox").open = true;
-let lastDay = dayKey();
-setInterval(() => { if(dayKey()!==lastDay){ lastDay = dayKey(); render(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden) render(); });
+/* 시작 */
+(async function(){
+  render();
+  if(!API){ $("setupBox").hidden = false; return; }
+  if(!code){ showLogin(); return; }
+  try{ start(await call("load")); }
+  catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); else { $("app").hidden = false; toast("구글 시트에 연결하지 못했습니다: "+e.message); } }
+  setInterval(() => { if(!document.hidden) refresh(); }, 30000);     // 다른 기기에서 누른 것 반영
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+})();
 </script>
 </body>
 </html>
