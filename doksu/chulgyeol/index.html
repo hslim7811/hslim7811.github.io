@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .st{font-size:14px;color:var(--dim)}
 .st b{color:var(--ink);font-weight:600}
 .st .r{color:var(--red)}
+.st .wait{font-size:12px;color:var(--red)}
 .st .sms{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--gold3,#e6d3a8);border-radius:10px;padding:0 8px;margin-left:2px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts button{flex:1 1 90px}
@@ -152,7 +153,7 @@ textarea{min-height:64px;resize:vertical}
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1220-3</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1220-4</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -180,7 +181,7 @@ function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false
 
 const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", setup:"구글 시트 설정이 아직 끝나지 않았습니다."};
 async function call(action, data={}){
-  const r = await fetch(API, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, code})});
+  const r = await fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, code})});
   const j = await r.json();
   if(!j.ok){ const e = new Error(ERR[j.err] || j.err || "오류"); e.kind = j.err; throw e; }
   return j;
@@ -204,11 +205,18 @@ function apply(j){
   setJ(PEND_KEY, p); render();
   resend.forEach(x => sendMark(x));
 }
+const lastTry = {};
 function sendMark(x){
-  const body = JSON.stringify({...x, action:"mark", code});
-  try{ if(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], {type:"text/plain;charset=utf-8"}))) return; }catch(e){}
-  fetch(API, {method:"POST", keepalive:true, headers:{"content-type":"text/plain;charset=utf-8"}, body}).catch(()=>{});
+  const k = x.id+"|"+x.kind;
+  if(lastTry[k] && Date.now()-lastTry[k] < 20000) return;     // 너무 자주 다시 보내지 않기
+  lastTry[k] = Date.now();
+  // keepalive: 문자 앱으로 넘어가도 요청이 끝까지 감. credentials omit: 브라우저의 구글 로그인 정보를 붙이지 않음
+  fetch(API, {method:"POST", keepalive:true, credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"},
+              body:JSON.stringify({...x, action:"mark", code})})
+    .then(r => r.json()).then(j => { if(j.ok) apply(j); else if(j.err==="code" || j.err==="locked") showLogin(ERR[j.err]); })
+    .catch(() => {});
 }
+function isPending(id, kind){ return !!getJ(PEND_KEY)[id+"|"+kind]; }
 function smsSent(id, kind){ const s = getJ(SMS_KEY)[dkey()]; return s && s[id+"|"+kind]; }
 let busy = 0;
 async function run(action, data, okMsg){
@@ -291,7 +299,7 @@ function render(){
   S.students.map(s => {
     const r = t[s.id] || {};
     let cls = "", st = '<span>기록 없음</span>', btns = "";
-    const m = k => smsSent(s.id, k) ? ' <span class="sms">문자 ✓</span>' : '';
+    const m = k => (isPending(s.id, k) ? ' <span class="wait">시트 저장 중…</span>' : '') + (smsSent(s.id, k) ? ' <span class="sms">문자 ✓</span>' : '');
     if(r.out){ cls="s-out"; st = '등원 <b>'+esc(r.in||"-")+'</b>'+m("in")+' · 하원 <b>'+esc(r.out)+'</b>'+m("out");
       btns = '<button type="button" class="ghost" data-a="re" data-k="out" data-id="'+s.id+'">하원 문자 다시</button>'; }
     else if(r.in){ cls="s-in"; st = '등원 <b>'+esc(r.in)+'</b>'+m("in")+(r.abs?' <span class="dim">(미등원 문자 '+esc(r.abs)+')</span>':'');
