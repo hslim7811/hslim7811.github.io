@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>통합과학 점수가 정시에 미치는 영향 · 학부모용 계산 예시 · 임효선과학</title>
+<meta name="description" content="2028 통합형 수능에서 통합사회·통합과학 등급 차이가 대학별 정시 환산점수에 얼마나 영향을 주는지 계산 예시로 보여 드립니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="임효선과학">
+<meta property="og:title" content="통합과학 한 과목이 정시를 바꾼다 · 학부모용 계산 예시">
+<meta property="og:description" content="문과도 통합과학, 이과도 통합사회. 등급 차이를 대학별 환산점수로 계산해 봅니다.">
+<meta property="og:url" content="https://hslim7811.github.io/tonggwa/gyesan/">
+<meta name="theme-color" content="#0f2a2e">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 학부모용 계산 예시: 설명회 페이지(tonggwa/)와 같은 청록·금색. 숫자가 주인공이라 표와 막대를 크게. */
+:root{--bg:#f6f4ee;--paper:#fff;--ink:#1b2426;--dim:#5b6669;--line:#e2ded3;--deep:#0f2a2e;--teal:#1f7a74;--teal2:#e3f1ef;--amber:#c8832a;--amber2:#fbf0df;--red:#b4452f;
+  --head:"Noto Serif KR",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans KR",system-ui,sans-serif;word-break:keep-all}
+a{color:var(--teal)}
+.in{max-width:980px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--head);line-height:1.3;margin:0;color:var(--deep)}
+h2{font-size:clamp(24px,3.6vw,32px)}
+h3{font-size:19px;margin-bottom:8px}
+.hero{background:radial-gradient(110% 90% at 85% 0%,#1f5a5a 0%,#123a3e 45%,#0f2a2e 100%);color:#eef4f3;padding:64px 0 56px}
+.hero .tag{font-family:var(--head);color:#f2c879;letter-spacing:.12em;font-size:15px}
+.hero h1{color:#fff;font-size:clamp(30px,5.4vw,50px);font-weight:900;margin:12px 0 14px}
+.hero h1 em{font-style:normal;color:#f2c879}
+.hero p{color:#cfe0de;margin:0;max-width:640px}
+.hero a{color:#f2c879}
+.band{padding:60px 0;border-bottom:1px solid var(--line)}
+.band.w{background:var(--paper)}
+.head{margin-bottom:24px}
+.num{font-family:var(--head);color:var(--amber);font-size:15px;letter-spacing:.1em;display:block;margin-bottom:6px}
+.lead{color:var(--dim);margin:10px 0 0;max-width:760px}
+.tbl{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);font-size:16px}
+.tbl th,.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl thead th{background:var(--deep);color:#fff;font-weight:600}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr:last-child>*{border-bottom:0}
+.tbl tr.hl td{background:var(--amber2)}
+.scroll{overflow-x:auto}
+.formula{background:var(--deep);color:#fff;border-radius:14px;padding:22px 26px;font-size:clamp(16px,2.4vw,20px);text-align:center}
+.formula b{color:#f2c879}
+.formula small{display:block;color:#cfe0de;font-size:14px;margin-top:8px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.stu{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.stu.b{border:2px solid var(--amber)}
+.stu b.nm{font-family:var(--head);font-size:22px;color:var(--deep)}
+.stu ul{margin:8px 0 0;padding-left:20px;color:var(--dim)}
+.gap{display:grid;gap:10px;margin-top:8px}
+.g{display:grid;grid-template-columns:190px 1fr 70px;gap:12px;align-items:center;font-size:15px}
+.g i{display:block;height:24px;border-radius:4px;background:var(--amber)}
+.g b{text-align:right;font-variant-numeric:tabular-nums}
+.g.z i{background:#cfd6d5}
+.callout{background:var(--amber2);border-left:4px solid var(--amber);border-radius:0 12px 12px 0;padding:16px 20px;margin-top:22px}
+.callout.t{background:var(--teal2);border-color:var(--teal)}
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 26px;margin-bottom:18px}
+.ctl label{display:grid;gap:4px;font-size:15px;font-weight:600;color:var(--deep)}
+.ctl select{font:inherit;font-size:16px;padding:8px 12px;border-radius:8px;border:1px solid #b9c3c2;background:#fff;min-width:140px}
+.seg{display:inline-flex;border:1px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:#fff;color:var(--deep);padding:8px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.loss{color:var(--red);font-weight:700}
+.muted{color:var(--dim);font-size:14px}
+.note{font-size:14px;color:var(--dim)}
+.note ol{padding-left:20px}
+footer{padding:26px 0 44px;font-size:14px;color:var(--dim)}
+footer .in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.vs{grid-template-columns:1fr}.g{grid-template-columns:120px 1fr 56px}.tbl{font-size:14px}.tbl th,.tbl td{padding:9px}}
+@media print{.hero,.formula,.tbl thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding:28px 0;break-inside:avoid-page}#calc{display:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <span class="tag">임효선과학 · 학부모용 자료</span>
+  <h1>통합과학 <em>한 과목</em>이<br>정시를 바꿉니다</h1>
+  <p>2028 수능부터 문과 학생도 통합과학, 이과 학생도 통합사회를 봅니다. 등급 하나 차이가 대학별 환산점수에서 얼마나 벌어지는지 계산해 보았습니다. <a href="../">← 설명회 페이지</a></p>
+</div></header>
+
+<section class="band w"><div class="in">
+  <div class="head"><span class="num">01</span><h2>계산 원리</h2>
+    <p class="lead">대학은 수능 과목마다 반영 비율을 정해 총점(여기서는 1000점)으로 환산합니다.</p></div>
+  <div class="formula">탐구 환산점수 = <b>1000점</b> × <b>대학의 반영 비율</b> × <b>내 백분위 ÷ 100</b>
+    <small>이해를 돕기 위해 단순화한 식입니다. 실제 대학은 변환표준점수를 쓰고 대학마다 총점이 다릅니다.</small></div>
+  <h3 style="margin-top:28px">등급을 백분위로 바꿀 때 쓴 값 (각 등급 구간의 가운데)</h3>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>등급</th><th>1등급</th><th>2등급</th><th>3등급</th><th>4등급</th><th>5등급</th></tr></thead>
+    <tbody><tr><td>누적 비율</td><td>상위 4%</td><td>4 ~ 11%</td><td>11 ~ 23%</td><td>23 ~ 40%</td><td>40 ~ 60%</td></tr>
+    <tr><td>계산에 쓴 백분위</td><td>98</td><td>92.5</td><td>83</td><td>68.5</td><td>50</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="head"><span class="num">02</span><h2>예시 ① 인문계 학생: “과학은 포기해도 되겠지?”</h2>
+    <p class="lead">국어·수학·영어·통합사회 성적이 똑같은 두 학생입니다. 다른 점은 통합과학뿐입니다.</p></div>
+  <div class="vs">
+    <div class="stu"><b class="nm">학생 A</b><ul><li>통합사회 1등급</li><li>통합과학 <b>1등급</b> (꾸준히 공부)</li></ul></div>
+    <div class="stu b"><b class="nm">학생 B</b><ul><li>통합사회 1등급</li><li>통합과학 <b>4등급</b> (과학은 손 놓음)</li></ul></div>
+  </div>
+  <h3>A와 B의 환산점수 차이 (1000점 만점 기준)</h3>
+  <div class="gap" id="exA"></div>
+  <div class="callout"><b>읽는 법</b> · 인문계 학과인데도 대부분 대학에서 <b>30 ~ 44점</b> 차이가 납니다. 상위권 대학 정시는 1000점 만점에서 몇 점 차이로 합격과 불합격이 갈리는 경우가 많습니다. 통합사회만 반영하는 “상위 1과목” 방식(경희대 인문 등)은 선발 인원이 적어 기대기 어렵습니다.</div>
+</div></section>
+
+<section class="band w"><div class="in">
+  <div class="head"><span class="num">03</span><h2>예시 ② 자연계 학생: “사회는 신경 안 써도 되겠지?”</h2>
+    <p class="lead">이번엔 반대입니다. 통합과학은 둘 다 1등급이고, 통합사회만 다릅니다.</p></div>
+  <div class="vs">
+    <div class="stu"><b class="nm">학생 C</b><ul><li>통합과학 1등급</li><li>통합사회 <b>2등급</b></li></ul></div>
+    <div class="stu b"><b class="nm">학생 D</b><ul><li>통합과학 1등급</li><li>통합사회 <b>4등급</b></li></ul></div>
+  </div>
+  <h3>C와 D의 환산점수 차이 (1000점 만점 기준)</h3>
+  <div class="gap" id="exB"></div>
+  <div class="callout t"><b>읽는 법</b> · 두 과목을 평균으로 반영하는 고려대·성균관대 자연계는 통합사회 등급도 결과를 바꿉니다. 다만 자연계는 대부분 <b>통합과학 반영 비율이 더 높으므로</b>, 통합과학 1등급을 지키는 것이 먼저입니다.</div>
+</div></section>
+
+<section class="band" id="calc"><div class="in">
+  <div class="head"><span class="num">04</span><h2>우리 아이 등급으로 계산해 보기</h2>
+    <p class="lead">등급을 고르면 대학별 탐구 환산점수와 “두 과목 모두 1등급일 때”와의 차이를 보여 드립니다.</p></div>
+  <div class="calc">
+    <div class="ctl">
+      <label>계열<span class="seg" role="group" aria-label="계열"><button type="button" data-k="h" aria-pressed="true">인문계</button><button type="button" data-k="n" aria-pressed="false">자연계</button></span></label>
+      <label>통합사회 등급<select id="soc"></select></label>
+      <label>통합과학 등급<select id="sci"></select></label>
+    </div>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>대학 · 전형</th><th class="r">통합사회 반영</th><th class="r">통합과학 반영</th><th class="r">탐구 환산점수</th><th class="r">1등급 대비</th></tr></thead>
+      <tbody id="out"></tbody>
+    </table></div>
+    <p class="muted" style="margin:12px 0 0">“—”은 해당 과목 반영 비율을 확인하지 못한 경우로, 계산에서 뺐습니다. 반영 비율은 대학 모집요강에서 꼭 확인하세요.</p>
+  </div>
+</div></section>
+
+<section class="band w"><div class="in">
+  <div class="head"><span class="num">05</span><h2>학부모님께 드리는 세 가지</h2></div>
+  <div class="scroll"><table class="tbl">
+    <tbody>
+      <tr><td style="width:44px;font-family:var(--head);font-size:22px;color:var(--amber)">1</td><td><b>과학을 버리는 선택지는 사라졌습니다.</b> 인문계를 희망해도 통합과학은 정시 점수의 일부입니다. 고1 통합과학을 놓치면 고3에서 되돌리기 어렵습니다.</td></tr>
+      <tr><td style="font-family:var(--head);font-size:22px;color:var(--amber)">2</td><td><b>대학마다 계산법이 다릅니다.</b> 각각 반영, 평균 반영, 상위 1과목 반영에 따라 유리한 대학이 달라집니다. 아이의 두 과목 성적 균형을 보고 지원 대학을 고르는 시대입니다.</td></tr>
+      <tr><td style="font-family:var(--head);font-size:22px;color:var(--amber)">3</td><td><b>내신도 함께 갑니다.</b> 통합과학은 고1 내신(5등급제)과 수능에 모두 쓰입니다. 한 번 제대로 배우면 두 번 쓰이는 과목입니다.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="in note">
+  <h3>계산의 한계와 출처</h3>
+  <ol>
+    <li>2028학년도 통합과학은 아직 실제 시험이 없어 표준점수 분포를 알 수 없습니다. 이 페이지는 <b>백분위에 비례한다고 가정한 단순 계산</b>이며 합격 가능성을 예측하지 않습니다.</li>
+    <li>반영 비율은 2028학년도 대입전형 시행계획을 정리한 종로학원 분석(<a href="https://sgsg.hankyung.com/article/202612040131m">생글생글, 2026. 12. 4.</a>)과 <a href="https://www.metroseoul.co.kr/article/20261206500126">메트로신문(2026. 12. 6.)</a>을 따랐습니다. “두 과목 평균” 대학은 반영 비율을 두 과목에 반씩 나누었고, 성균관대는 높은 과목 70%·낮은 과목 30%를 적용했습니다.</li>
+    <li>서울대는 2단계 비율, 중앙대는 A·B 유형을 따로 보였습니다. 실제로는 유리한 유형이 자동 적용됩니다.</li>
+    <li>최종 내용은 각 대학의 2028학년도 정시 모집요강을 반드시 확인하세요.</li>
+  </ol>
+</div></section>
+
+<footer><div class="in"><span>임효선과학 · 통합과학 학습전략 설명회 · 상담 <a href="tel:01025200801">010-2520-0801</a></span><a href="../">설명회 페이지로 ›</a></div></footer>
+
+<script>
+// 백분위 대표값(등급 구간 가운데)
+const P={1:98,2:92.5,3:83,4:68.5,5:50};
+// 반영 비율(%) — s: 통합사회, c: 통합과학, null: 확인 못 함. mode 'sk': 성균관대 높은 과목 70% / 낮은 과목 30%
+const U={
+ h:[
+  {n:"서울대 일반 (2단계)",s:16.7,c:10.0},
+  {n:"연세대 일반",s:22.2,c:11.1},
+  {n:"고려대 (두 과목 평균 28.6%)",s:14.3,c:14.3},
+  {n:"중앙대 인문 A유형",s:15,c:15},
+  {n:"중앙대 인문 B유형",s:25,c:10},
+  {n:"성균관대 (두 과목 40%)",mode:"sk",t:40}
+ ],
+ n:[
+  {n:"연세대 일반",s:null,c:22.2},
+  {n:"고려대 자연 (두 과목 평균 31.3%)",s:15.65,c:15.65},
+  {n:"성균관대 자연과학계열 (40%)",mode:"sk",t:40},
+  {n:"중앙대 수능 자연과학대",s:null,c:20},
+  {n:"경희대 자연 일반수능",s:null,c:20},
+  {n:"서강대 (두 과목 평균 13.3%)",s:6.65,c:6.65}
+ ]
+};
+function score(u,ps,pc){
+  if(u.mode==="sk"){const hi=Math.max(ps,pc),lo=Math.min(ps,pc);return 1000*u.t/100*(0.7*hi+0.3*lo)/100}
+  return 1000*((u.s||0)*ps+(u.c||0)*pc)/10000;
+}
+const f=x=>x.toFixed(1);
+// 예시 막대
+function bars(el,list,a,b){
+  const rows=list.map(u=>({n:u.n,d:score(u,a[0],a[1])-score(u,b[0],b[1])}));
+  const mx=Math.max(...rows.map(r=>r.d),1);
+  document.getElementById(el).innerHTML=rows.map(r=>`<div class="g${r.d<.05?' z':''}"><span>${r.n}</span><i style="width:${Math.max(r.d/mx*100,1)}%"></i><b>${f(r.d)}점</b></div>`).join("");
+}
+bars("exA",U.h,[P[1],P[1]],[P[1],P[4]]);
+bars("exB",U.n.filter(u=>u.s!==null||u.mode),[P[2],P[1]],[P[4],P[1]]);
+// 계산기
+let K="h";
+const soc=document.getElementById("soc"),sci=document.getElementById("sci");
+[soc,sci].forEach(s=>{for(let g=1;g<=5;g++)s.add(new Option(g+"등급",g));});
+sci.value="3";
+function pct(u,k){if(u.mode)return u.t+"% 중";const v=u[k];return v===null?"—":v+"%"}
+function run(){
+  const ps=P[soc.value],pc=P[sci.value];
+  document.getElementById("out").innerHTML=U[K].map(u=>{
+    const me=score(u,ps,pc),top=score(u,P[1],P[1]),d=top-me;
+    return `<tr><td>${u.n}</td><td class="r">${u.mode?"높은 과목 70%":pct(u,"s")}</td><td class="r">${u.mode?"낮은 과목 30%":pct(u,"c")}</td><td class="r">${f(me)}점</td><td class="r ${d>.05?'loss':''}">${d>.05?"−"+f(d)+"점":"0"}</td></tr>`;
+  }).join("");
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{K=b.dataset.k;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));run();});
+soc.onchange=sci.onchange=run;run();
+</script>
+</body>
+</html>
