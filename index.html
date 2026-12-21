@@ -4,103 +4,409 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>임효선과학</title>
-<meta name="description" content="임효선과학의 프로그램 안내: 2027년 겨울특강, 코스모스 탐험대, 독수공방 겨울방학 윈터스쿨, 밤의 자습실.">
+<meta name="description" content="인천 부평구 삼산동 대경프라자 10층 임효선과학(임효선 과학교습소). 중등 과학, 고등 통합과학 내신과 입시 대비. 겨울특강, 코스모스 탐험대, 독수공방, 통합과학 학습전략 설명회.">
 <meta property="og:title" content="임효선과학">
-<meta property="og:description" content="지금 모집 중: 2027년 겨울특강 · 코스모스 탐험대 · 독수공방 4기">
-<meta property="og:image" content="https://hslim7811.github.io/cosmos/img/cover.jpg">
-<meta name="theme-color" content="#f6f4ef">
+<meta property="og:description" content="지금 모집 중: 2027년 겨울특강 · 코스모스 탐험대 · 독수공방 4기 · 통합과학 설명회">
+<meta property="og:image" content="https://hslim7811.github.io/winter/img/cover.jpg">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-/* VOICE: 학원의 현관. 차분하고 믿음 가는 첫인상, 각 프로그램은 자기 색으로 문을 연다.
-   IDEA: 임효선과학이라는 한 집에 프로그램마다 방 하나. 새 프로그램과 관리 공간은 아래로 계속 붙는다.
-   PICTURE: 첫 화면은 학원 이름과 한 줄 소개, 그 아래 지금 모집 중인 프로그램 카드들.
-   COLOUR and TYPE: 따뜻한 종이색 바탕, 짙은 남색 글자. 카드만 각 프로그램의 색(겨울특강 남색·금색, 코스모스 밤하늘, 독수공방 크림·남색·금색, 통합과학 설명회 짙은 청록·금색).
-   LAYOUT: 학원 이름 → 프로그램 → 함께 쓰는 공간 → 문의. */
+/* 밝은 버전: 기기 다크 모드와 상관없이 늘 밝게. 사진 없이 글씨와 색으로만. */
+:root,:root[data-theme=dark]{color-scheme:light;--ink:#0f2a2e;--dim:#4d6366;--line:rgba(15,42,46,.13);--teal:#0f2a2e;--green:#1f7a74;--gold:#f2c879;--copper:#a8681a;--mint:#f1f6f5}
 *{box-sizing:border-box;min-width:0}
-:root{--paper:#f6f4ef;--ink:#16213d;--dim:#5b6480;--line:rgba(22,33,61,.12)}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;padding:clamp(36px,6vw,72px) max(5vw,16px)}
-main{max-width:900px;margin:0 auto;display:grid;gap:18px}
-header{margin-bottom:18px}
-h1{font:900 clamp(40px,7vw,64px)/1.1 "Noto Serif KR",serif;margin:0;color:var(--ink)}
-.lead{color:var(--dim);margin:10px 0 0;font-size:17px}
-h2{font-size:15px;color:var(--dim);font-weight:600;margin:22px 0 0;letter-spacing:.04em}
-a.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(22,33,61,.08)}
-a.card .pic{aspect-ratio:1;width:100%;height:100%}
-a.card img.pic{object-fit:cover;display:block}
-a.card .txt{padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:10px;justify-content:center}
-a.card b{font-size:clamp(26px,4vw,36px);line-height:1.15}
-a.card p{margin:0}
-.pill{align-self:flex-start;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
-.go{font-weight:700}
-/* 코스모스 */
-a.card.cosmos{background:#0c1630;color:#e9edf5;border:1px solid rgba(236,195,106,.5)}
-.cosmos b{font-family:"Noto Serif KR",serif;font-weight:900;color:#fff}
-.cosmos .pill{background:#0e3f45;color:#f7e0a3}
-.cosmos .go{color:#f7e0a3}
-/* 독수공방 */
-a.card.doksu{background:#0f1a30;color:#c9cdd8;border:1px solid rgba(207,174,114,.5)}
-.doksu .pic{display:grid;place-content:center;gap:10px;background:radial-gradient(70% 60% at 50% 0%,#1e2c4a,rgba(30,44,74,0) 70%),#0f1a30;color:#f6f1e7;text-align:center;aspect-ratio:1;outline:1px solid rgba(230,211,168,.3);outline-offset:-12px}
-.doksu .pic b{font:900 clamp(34px,6vw,52px)/1 "Noto Serif KR",serif;color:#f6f1e7;letter-spacing:.02em}
-.doksu .pic span{font:600 13px/1 "Noto Serif KR",serif;letter-spacing:.32em;color:#cfae72}
-.doksu b{font-family:"Noto Serif KR",serif;font-weight:900;color:#f6f1e7}
-.doksu .pill{background:#cfae72;color:#0f1a30}
-.doksu .go{color:#e6d3a8}
-/* 겨울특강 */
-a.card.winter{background:#141d33;color:#e6e9f0;border:1px solid rgba(214,178,106,.55)}
-.winter b{font-family:"Noto Serif KR",serif;font-weight:900;color:#e8cf9a}
-.winter .pill{background:#d6b26a;color:#141d33}
-.winter .go{color:#e8cf9a}
-/* 통합과학 설명회 */
-a.card.tonggwa{background:#0f2a2e;color:#cfe0de;border:1px solid rgba(242,200,121,.5)}
-.tonggwa .pic{display:grid;place-content:center;gap:12px;background:radial-gradient(80% 70% at 80% 0%,#1f5a5a,rgba(31,90,90,0) 70%),#0f2a2e;color:#fff;text-align:center;aspect-ratio:1;outline:1px solid rgba(242,200,121,.3);outline-offset:-12px}
-.tonggwa .pic span{font:600 13px/1 "Noto Serif KR",serif;letter-spacing:.32em;color:#f2c879}
-.tonggwa .pic b{font:900 clamp(34px,6vw,52px)/1.15 "Noto Serif KR",serif;color:#fff}
-.tonggwa .pic small{font-size:15px;color:#cfe0de}
-.tonggwa b{font-family:"Noto Serif KR",serif;font-weight:900;color:#fff}
-.tonggwa .pill{background:#f2c879;color:#0f2a2e}
-.tonggwa .go{color:#f2c879}
-a.small{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-radius:14px;background:#fff;border:1px solid var(--line);color:inherit;text-decoration:none;min-height:64px}
-a.small span{color:var(--dim);font-size:14px}
-footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-footer b{color:var(--ink)}
-footer a{color:var(--ink);font-weight:600}
-a:focus-visible{outline:3px solid #4f86d0;outline-offset:3px}
-@media(max-width:620px){a.card{grid-template-columns:minmax(0,1fr)}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3,.logo{font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,3.8vw,38px)}
+.sec{padding-block:clamp(48px,6vw,88px)}
+.mint{background:var(--mint)}
+p.sub{color:var(--dim);margin:10px 0 30px;max-width:60ch}
+
+/* 상단 메뉴 */
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:8px 20px;min-height:62px;flex-wrap:wrap}
+.logo{font-size:22px;text-decoration:none;color:var(--teal);margin-right:auto}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav ul a{display:block;padding:10px;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap;color:#33494c}
+nav ul a:hover{color:var(--green)}
+.call{background:var(--teal);color:#fff;text-decoration:none;font-weight:700;padding:9px 18px;border-radius:999px;white-space:nowrap}
+@media(max-width:760px){nav ul{order:3;width:100%;margin-inline:-10px}nav .wrap{padding-block:6px}}
+
+/* 첫 화면: 글씨 중심 */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(48px,7vw,96px)}
+.where{font-weight:700;color:var(--green);margin:0 0 16px;font-size:16px}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.08;color:var(--teal)}
+.hero .lead{font-size:18px;color:var(--dim);margin:22px 0 30px;max-width:32ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px}
+.btn.main{background:var(--teal);color:#fff}
+.btn.line{border:1.5px solid var(--teal);color:var(--teal)}
+.say{background:var(--teal);color:#fff;border-radius:28px;padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:22px;min-height:100%}
+.say q{font:900 clamp(26px,3.3vw,38px)/1.35 "Noto Serif KR",serif;quotes:none}
+.say q::before{content:"“";display:block;font-size:2.2em;line-height:.6;color:var(--gold);margin-bottom:10px}
+.say small{color:#b9d0cd;font-size:15px;border-top:1px solid rgba(242,200,121,.35);padding-top:16px}
+.say small b{color:var(--gold)}
+.subjects{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.subjects li{border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:600;background:var(--mint)}
+@media(max-width:800px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* 지금 모집 중: 같은 모양 카드 */
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:26px}
+.head p{margin:0;color:var(--dim);font-size:15px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+a.it{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.it:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,42,46,.1)}
+.d{background:var(--teal);color:#fff;padding:20px 22px 18px;display:grid;gap:2px}
+.d .k{font-size:14px;font-weight:700;color:var(--gold)}
+.d b{font:900 44px/1.05 "Noto Serif KR",serif;letter-spacing:-.01em}
+.d small{font-size:15px;color:#cfe0de}
+.it .t{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.it .t b{font:900 20px/1.3 "Noto Serif KR",serif}
+.it .t span{color:var(--dim);font-size:15px}
+.it .t em{font-style:normal;font-weight:700;color:var(--green);margin-top:auto;padding-top:8px}
+
+/* 상자 */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.box{background:#fff;border-radius:20px;padding:clamp(24px,3vw,34px);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.box h3{font-size:25px}
+.kind{font-size:14px;font-weight:700;color:var(--copper)}
+.box p{margin:0;color:var(--dim)}
+.box ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.box li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding-top:9px}
+.box li span{color:var(--dim);font-size:15px}
+.more{font-weight:700;color:var(--green);text-decoration:none;margin-top:auto;padding-top:6px}
+
+/* 선생님 */
+.teacher{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.teacher h2{font-size:clamp(32px,4.4vw,46px)}
+.teacher .intro{font-size:18px;color:var(--dim);margin:16px 0 0}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:h}
+.how li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:baseline}
+.how b{font:900 21px "Noto Serif KR",serif;color:var(--green)}
+.how span{color:var(--dim);grid-column:2}
+@media(max-width:760px){.teacher{grid-template-columns:minmax(0,1fr)}}
+
+/* 자료실 */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tools a{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:18px;background:var(--mint);border:1px solid var(--line);text-decoration:none;min-height:160px}
+.tools a:hover{border-color:var(--green)}
+.tools b{font:900 21px "Noto Serif KR",serif;color:var(--teal)}
+.tools span{color:var(--dim);font-size:15px}
+.tools em{font-style:normal;font-weight:700;color:var(--green);margin-top:auto}
+
+/* 공지 */
+.news{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.news li{border-bottom:1px solid var(--line)}
+.news a{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:12px;padding:18px 4px;text-decoration:none;align-items:center}
+.news time{color:var(--dim);font-size:15px}
+.news b{font-weight:600}
+.news i{font-style:normal;color:var(--green);font-weight:700}
+.sub a{color:var(--green);font-weight:700}
+@media(max-width:560px){.news a{grid-template-columns:minmax(0,1fr);gap:2px}.news i{display:none}}
+
+/* 상담 신청 */
+.apply{background:#e2efeb}
+.apgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tel{font-size:18px;margin:0 0 8px}.tel a{color:var(--green);font-weight:700;font-size:26px;margin-left:6px;text-decoration:none}
+.fine{font-size:14px;color:var(--dim);margin:0}
+form{background:#fff;border-radius:22px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,42,46,.08)}
+form>label,legend{font-weight:700;font-size:15px;margin-top:6px}
+input,select,textarea{font:16px "IBM Plex Sans KR",sans-serif;color:var(--ink);background:#f7faf9;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+fieldset{border:0;padding:0;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px}
+.chips input{width:18px;height:18px;min-height:0;accent-color:var(--green)}
+.chips label:has(input:checked){border-color:var(--green);background:#e3f1ee}
+form button[type=submit]{margin-top:10px;min-height:52px;border:0;border-radius:999px;background:var(--teal);color:#fff;font:700 17px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.err{color:#c0392b;font-weight:600;margin:0}.err:empty{display:none}
+.out{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.out p{margin:0 0 8px;font-size:15px}
+.out pre{white-space:pre-wrap;background:#f7faf9;border-radius:10px;padding:12px;margin:0 0 12px;font:15px/1.6 "IBM Plex Sans KR",sans-serif}
+.btn.line2{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+@media(max-width:760px){.apgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* 오시는 길 */
+footer{background:var(--teal);color:#b9d0cd;padding-block:52px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px}
+footer .logo{font-size:26px;display:block;margin-bottom:8px;color:#fff}
+footer h3{font:700 15px "IBM Plex Sans KR",sans-serif;color:var(--gold);margin-bottom:8px}
+footer p{margin:0 0 6px}
+footer a{color:#fff;font-weight:700}
+/* 브랜드 스토리 띠: 메인에서 유일한 밤 장면 */
+.story{position:relative;overflow:hidden;background:#000c0e;color:#fff;text-decoration:none;display:block}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 60%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.story::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,12,14,.92) 0%,rgba(0,12,14,.7) 45%,rgba(0,12,14,.05) 80%)}
+.story .wrap{position:relative;z-index:2;padding-block:clamp(56px,8vw,104px)}
+.story .k{display:block;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:12px}
+.story h2{font-size:clamp(30px,4.6vw,50px);color:#fff;max-width:11em}
+.story p{color:#cfdedb;margin:14px 0 26px;max-width:30em;font-size:17px}
+.story .go{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;background:var(--gold);color:var(--teal);font-weight:700}
+.story:hover img{transform:scale(1.04)}
+.story:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+@media(max-width:760px){.story::before{background:linear-gradient(180deg,rgba(0,12,14,.55),rgba(0,12,14,.9) 70%)}}
+nav ul a.st{color:var(--green)}
+.intro a{color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}a.it{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>임효선과학</h1>
-    <p class="lead">과학을 깊이 읽고, 스스로 공부하는 힘을 기르는 곳이에요.</p>
-  </header>
 
-  <h2>프로그램</h2>
-  <a class="card winter" href="winter/">
-    <img class="pic" src="winter/img/cover.jpg?v=20261219" alt="임효선과학 2027년 1·2월 겨울특강: 예비 중1 · 중2 · 중3 · 예비 고2" width="1080" height="1080">
-    <div class="txt"><span class="pill">지금 모집 중</span><b>2027년 1·2월 겨울특강</b><p>예비 중1 · 중2 · 중3, 예비 고2 물리학 · 화학 · 생명과학, 통합과학Ⅰ 8회 완성 특강 · 신청 12월 19일 ~ 31일</p><span class="go">시간표 보기 ›</span></div>
-  </a>
-  <a class="card cosmos" href="cosmos/">
-    <img class="pic" src="cosmos/img/cover.jpg" alt="코스모스 탐험대 포스터" width="1080" height="1080">
-    <div class="txt"><span class="pill">지금 모집 중</span><b>코스모스 탐험대</b><p>중1~고2 겨울 8주 완독 과학 독서 · 2027년 1월 3일 시작 · 매주 일요일 · 8명</p><span class="go">자세히 보기 ›</span></div>
-  </a>
-  <a class="card doksu" href="doksu/">
-    <img class="pic" src="doksu/img/cover.jpg?v=20261221" alt="독수공방 4기 포스터" width="1080" height="1080">
-    <div class="txt"><span class="pill">지금 모집 중</span><b>독수공방 4기</b><p>겨울, 성장을 설계하는 공간 · 2027년 1월 4일 시작 · 09:30 등원 / 22:00 하원 · 하루 집중학습 9시간 · 정원 10명</p><span class="go">자세히 보기 ›</span></div>
-  </a>
-  <a class="card tonggwa" href="tonggwa/">
-    <img class="pic" src="tonggwa/img/cover.jpg?v=20261220b" alt="2028 통합과학 학습전략 설명회 포스터" width="1080" height="1080">
-    <div class="txt"><span class="pill">설명회 12. 28.(월) 오후 8시</span><b>통합과학 학습전략 설명회</b><p>2028학년도 첫 통합형 수능, 통합과학은 무엇이 바뀌나 · 시험 구조 · 예시문항 분석 · 대학별 반영 · 학년별 학습전략</p><span class="go">자세히 보기 ›</span></div>
-  </a>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">임효선과학</a>
+    <ul>
+      <li><a class="st" href="story/">학원 소개</a></li>
+      <li><a href="#class">수업 안내</a></li>
+      <li><a href="#program">프로그램</a></li>
+      <li><a href="#about">선생님 소개</a></li>
+      <li><a href="#lib">자료실</a></li>
+      <li><a href="#news">공지</a></li>
+      <li><a href="#visit">오시는 길</a></li>
+    </ul>
+    <a class="call" href="#apply">상담 신청</a>
+  </div>
+</nav>
 
-  <h2>함께 쓰는 공간</h2>
-  <a class="small" href="jaseup/"><b>밤의 자습실</b><span>코스모스 탐험대원이 함께 읽는 공간 ›</span></a>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="where">인천 부평구 삼산동 · 대경프라자 10층</p>
+      <h1>과학을 깊이 읽고,<br>스스로 공부하는 힘을</h1>
+      <p class="lead">중등 과학부터 고등 내신과 입시까지, 이해할 때까지 함께합니다.</p>
+      <div class="btns">
+        <a class="btn main" href="#apply">상담 신청</a>
+        <a class="btn line" href="#now">지금 모집 중</a>
+      </div>
+      <ul class="subjects">
+        <li>중등 과학</li><li>통합과학</li><li>물리학</li><li>화학</li><li>생명과학</li>
+      </ul>
+    </div>
+    <figure class="say" style="margin:0">
+      <q>이해할 때까지 반복하고, 될 때까지 시킵니다.</q>
+      <small><b>임효선 선생님</b> · 책임감 강하고 열정 넘치는 임쌤</small>
+    </figure>
+  </div>
+</header>
 
-  <footer>
-    <b>임효선과학 · 삼산동</b>
-    <span>문의 <a href="tel:01025200801">010-2520-0801</a></span>
-  </footer>
-</main>
+<section class="sec mint" id="now">
+  <div class="wrap">
+    <div class="head"><h2>지금 모집 중</h2><p>날짜가 가까운 순서예요. 기간이 지나면 저절로 내려가요.</p></div>
+    <div class="row" id="nowRow">
+      <a class="it" href="tonggwa/" data-end="2026-12-28T21:00">
+        <div class="d"><span class="k">설명회</span><b>12.28</b><small>월요일 오후 8시</small></div>
+        <div class="t"><b>통합과학 학습전략 설명회</b><span>2028학년도 첫 통합형 수능, 시험 구조와 학년별 전략</span><em>자세히 보기 ›</em></div>
+      </a>
+      <a class="it" href="winter/" data-end="2026-12-31T23:59">
+        <div class="d"><span class="k">겨울특강</span><b>~12.31</b><small>신청 마감</small></div>
+        <div class="t"><b>2027년 1·2월 겨울특강</b><span>예비 중1 · 중2 · 중3 · 예비 고2, 통합과학Ⅰ 8회</span><em>시간표 보기 ›</em></div>
+      </a>
+      <a class="it" href="cosmos/" data-end="2027-01-03T23:59">
+        <div class="d"><span class="k">과학 독서</span><b>1.3</b><small>일요일 시작</small></div>
+        <div class="t"><b>코스모스 탐험대</b><span>중1~고2 겨울 8주 완독 · 매주 일요일 · 8명</span><em>자세히 보기 ›</em></div>
+      </a>
+      <a class="it" href="doksu/" data-end="2027-01-04T23:59">
+        <div class="d"><span class="k">관리형 자습</span><b>1.4</b><small>월요일 시작</small></div>
+        <div class="t"><b>독수공방 4기</b><span>09:30~22:00 · 하루 집중학습 9시간 · 정원 10명</span><em>자세히 보기 ›</em></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<a class="story" href="story/" aria-label="임효선과학 이야기 보기: 보이지 않던 것이 보일 때까지">
+  <img src="story/img/hero.jpg?v=20261221" alt="" loading="lazy">
+  <div class="wrap">
+    <span class="k">임효선과학 이야기 · 관측</span>
+    <h2>보이지 않던 것이<br>보일 때까지</h2>
+    <p>망원경을 하늘로 향한다고 별이 바로 보이지는 않습니다. 임효선과학이 과학을 가르치는 방법을 15초 장면으로 담았습니다.</p>
+    <span class="go">이야기 보기 ›</span>
+  </div>
+</a>
+
+<section class="sec" id="class">
+  <div class="wrap">
+    <h2>수업 안내</h2>
+    <p class="sub">학기 중에는 정규 수업, 방학에는 특강을 열어요.</p>
+    <div class="grid2">
+      <div class="box">
+        <span class="kind">정규 수업</span>
+        <h3>내신과 입시 대비</h3>
+        <ul>
+          <li>중등 <span>중1 · 중2 · 중3 과학</span></li>
+          <li>고등 <span>통합과학 · 물리학 · 화학 · 생명과학</span></li>
+        </ul>
+        <p>반 편성과 시간표는 전화나 문자로 문의해 주세요.</p>
+        <a class="more" href="#apply">상담 신청 ›</a>
+      </div>
+      <div class="box">
+        <span class="kind">방학 특강</span>
+        <h3>2027년 1·2월 겨울특강</h3>
+        <ul>
+          <li>예비 중1 <span>8회 특강</span></li>
+          <li>중2 · 중3 <span>학년별 과학</span></li>
+          <li>예비 고2 <span>물리학 · 화학 · 생명과학</span></li>
+          <li>통합과학Ⅰ <span>8회 완성</span></li>
+        </ul>
+        <a class="more" href="winter/">시간표 보기 ›</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec mint" id="program">
+  <div class="wrap">
+    <h2>프로그램</h2>
+    <p class="sub">기수가 바뀌어도 이어지는 임효선과학만의 프로그램이에요.</p>
+    <div class="grid2">
+      <div class="box">
+        <span class="kind">과학 독서</span>
+        <h3>코스모스 탐험대</h3>
+        <p>과학책을 함께 끝까지 읽는 방학 과학 독서 프로그램이에요.</p>
+        <ul>
+          <li>중1~고2 겨울 8주 <span>매주 일요일</span></li>
+          <li>예비 고1 겨울 4주 <span>과학 탐구 독서</span></li>
+          <li>밤의 자습실 <span>탐험대원 전용 공간</span></li>
+        </ul>
+        <a class="more" href="cosmos/">코스모스 탐험대 보기 ›</a>
+      </div>
+      <div class="box">
+        <span class="kind">관리형 자습</span>
+        <h3>독수공방</h3>
+        <p>겨울, 성장을 설계하는 공간. 방학 동안 하루 9시간 집중해서 공부하는 관리형 자습실이에요.</p>
+        <ul>
+          <li>4기 · 2027년 1월 4일 시작 <span>정원 10명</span></li>
+          <li>등원 09:30 · 하원 22:00 <span>집중학습 9시간</span></li>
+        </ul>
+        <a class="more" href="doksu/">독수공방 보기 ›</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="wrap teacher">
+    <div>
+      <span class="kind">선생님 소개</span>
+      <h2 style="margin-top:8px">임효선 선생님</h2>
+      <p class="intro">중등 과학부터 고등 통합과학, 물리학, 화학, 생명과학까지 가르칩니다. 이해할 때까지 반복하고, 될 때까지 시킵니다. <a href="story/">임효선과학 이야기 ›</a></p>
+    </div>
+    <ol class="how">
+      <li><b>깊이 읽기</b><span>코스모스 탐험대에서 과학책 한 권을 끝까지 함께 읽어요.</span></li>
+      <li><b>스스로 공부</b><span>독수공방에서 하루 9시간, 혼자 공부하는 습관을 만들어요.</span></li>
+      <li><b>정확한 진단</b><span>진단평가와 예시문항 해설로 지금 어디쯤인지 확인해요.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec mint" id="lib">
+  <div class="wrap">
+    <h2>자료실</h2>
+    <p class="sub">통합과학을 준비하는 학생과 학부모가 바로 쓸 수 있는 자료예요.</p>
+    <div class="tools">
+      <a href="tonggwa/haeseol/" style="background:#fff"><b>예시문항 해설집</b><span>평가원 통합과학 예시문항 37문항 풀이</span><em>해설 보기 ›</em></a>
+      <a href="tonggwa/jindan/" style="background:#fff"><b>통합과학 진단평가</b><span>지금 내 실력이 어디쯤인지 확인</span><em>진단 시작 ›</em></a>
+      <a href="tonggwa/gyesan/" style="background:#fff"><b>대학 반영 계산</b><span>학부모용 · 대학별 반영 방식 계산</span><em>계산해 보기 ›</em></a>
+      <a href="tonggwa/" style="background:#fff"><b>설명회 자료</b><span>2028 통합과학 학습전략 설명회</span><em>자료 보기 ›</em></a>
+      <a href="jaseup/" style="background:#fff"><b>밤의 자습실</b><span>코스모스 탐험대원이 함께 읽는 공간</span><em>들어가기 ›</em></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="news">
+  <div class="wrap">
+    <h2>공지</h2>
+    <p class="sub">블로그와 문자로 안내한 소식을 모아 둬요. 지난 글은 <a href="https://blog.naver.com/hslimscience">네이버 블로그</a>에서 볼 수 있어요.</p>
+    <ul class="news">
+      <li><a href="tonggwa/"><time>2026. 12. 20.</time><b>2028 통합과학 학습전략 설명회 안내</b><i>›</i></a></li>
+      <li><a href="winter/m1/"><time>2026. 12. 20.</time><b>예비 중1 겨울 8회 특강 모집</b><i>›</i></a></li>
+      <li><a href="doksu/"><time>2026. 12. 20.</time><b>독수공방 4기 모집</b><i>›</i></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec apply" id="apply">
+  <div class="wrap apgrid">
+    <div>
+      <h2>상담 신청</h2>
+      <p class="sub">아래 칸을 채우고 버튼을 누르면 휴대폰 문자 앱에 신청 내용이 써져요. 보내기만 누르시면 보내신 번호로 연락드려요.</p>
+      <p class="tel">바로 통화 <a href="tel:01025200801">010-2520-0801</a></p>
+      <p class="fine">입력한 내용은 이 사이트에 저장되지 않고, 문자로만 전달돼요.</p>
+    </div>
+    <form id="form" novalidate>
+      <label for="f-name">학생 이름</label>
+      <input id="f-name" name="name" autocomplete="off" required placeholder="예: 김과학">
+      <label for="f-grade">학년 (2027년 기준)</label>
+      <select id="f-grade" name="grade" required>
+        <option value="">선택해 주세요</option>
+        <option>예비 중1</option><option>중1</option><option>중2</option><option>중3</option>
+        <option>예비 고1</option><option>고1</option><option>고2</option><option>고3</option><option>기타</option>
+      </select>
+      <fieldset>
+        <legend>관심 있는 수업 (여러 개 선택 가능)</legend>
+        <div class="chips">
+          <label><input type="checkbox" id="c-reg" value="정규 수업"> 정규 수업</label>
+          <label><input type="checkbox" id="c-win" value="겨울특강"> 겨울특강</label>
+          <label><input type="checkbox" id="c-cos" value="코스모스 탐험대"> 코스모스 탐험대</label>
+          <label><input type="checkbox" id="c-dok" value="독수공방"> 독수공방</label>
+          <label><input type="checkbox" id="c-ton" value="통합과학 설명회"> 통합과학 설명회</label>
+        </div>
+      </fieldset>
+      <label for="f-time">연락받기 편한 시간 (선택)</label>
+      <select id="f-time" name="time">
+        <option value="">언제든 괜찮아요</option><option>오전</option><option>오후</option><option>저녁 6시 이후</option>
+      </select>
+      <label for="f-msg">궁금한 점 (선택)</label>
+      <textarea id="f-msg" name="msg" rows="3" placeholder="예: 지금 성적과 겨울 시간표가 궁금해요"></textarea>
+      <p class="err" id="err" role="alert"></p>
+      <button type="submit">문자로 상담 신청하기</button>
+      <div class="out" id="out" hidden>
+        <p>문자 앱이 열리지 않으면, 아래 내용을 복사해서 <b>010-2520-0801</b>로 보내 주세요.</p>
+        <pre id="msgText"></pre>
+        <div class="btns"><a class="btn main" id="smsLink" href="#">문자 앱 다시 열기</a><button type="button" class="btn line2" id="copy">내용 복사</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer id="visit">
+  <div class="wrap">
+    <div><span class="logo">임효선과학</span><p>임효선 과학교습소</p><p>과학 내신 · 입시 대비</p><p><a href="https://blog.naver.com/hslimscience">네이버 블로그 ›</a></p></div>
+    <div><h3>상담 · 문의</h3><p><a href="tel:01025200801">010-2520-0801</a></p><p>전화 또는 문자로 편하게 연락 주세요.</p></div>
+    <div><h3>오시는 길</h3><p>인천광역시 부평구 체육관로 18<br>대경프라자 10층 1002호</p><p>1층 맘스터치 건물</p><p><a href="https://map.naver.com/p/search/%EC%9D%B8%EC%B2%9C%20%EB%B6%80%ED%8F%89%EA%B5%AC%20%EC%B2%B4%EC%9C%A1%EA%B4%80%EB%A1%9C%2018">네이버 지도에서 보기 ›</a></p></div>
+  </div>
+</footer>
+
+<script>
+{
+  const row=document.getElementById('nowRow'), now=Date.now();
+  const items=[...row.children].filter(a=>{if(new Date(a.dataset.end).getTime()<now){a.remove();return false}return true});
+  items.sort((a,b)=>new Date(a.dataset.end)-new Date(b.dataset.end)).forEach(a=>row.appendChild(a));
+  if(!items.length)document.getElementById('now').hidden=true;
+
+  const $=id=>document.getElementById(id), form=$('form');
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('f-name').value.trim(), grade=$('f-grade').value;
+    const picks=[...form.querySelectorAll('.chips input:checked')].map(c=>c.value);
+    if(!name||!grade){$('err').textContent='학생 이름과 학년을 적어 주세요.';(name?$('f-grade'):$('f-name')).focus();return}
+    $('err').textContent='';
+    const lines=['[임효선과학 상담 신청]','학생: '+name,'학년: '+grade,'관심 수업: '+(picks.join(', ')||'상담 후 결정')];
+    if($('f-time').value)lines.push('연락 시간: '+$('f-time').value);
+    const msg=$('f-msg').value.trim(); if(msg)lines.push('문의: '+msg);
+    const text=lines.join('\n'), url='sms:01025200801?&body='+encodeURIComponent(text);
+    $('msgText').textContent=text; $('smsLink').href=url; $('out').hidden=false;
+    location.href=url;
+  });
+  $('copy').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText($('msgText').textContent);$('copy').textContent='복사했어요'}
+    catch{$('copy').textContent='길게 눌러 복사해 주세요'}
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
