@@ -8,7 +8,8 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-/* 선생님 전용 모음 (2026-12-22). 관리 화면 주소만 모아 둔다. 각 화면은 선생님코드로 열린다. 비밀번호·코드는 여기에 쓰지 않는다. */
+/* 선생님 전용 모음 (2026-12-22). 선생님코드를 넣어야 목록이 나온다(코드는 독수공방·설명회 Apps Script에 물어 확인, 이 파일에는 코드를 쓰지 않는다).
+   목록은 화면·소스에 바로 안 보이게 base64로만 담았다. 각 관리 화면은 따로 코드를 확인한다. 항목을 바꿀 때는 ITEMS를 다시 만든다. */
 :root{color-scheme:light;--ink:#0f2a2e;--dim:#4d6366;--line:rgba(15,42,46,.13);--teal:#0f2a2e;--green:#1f7a74;--gold:#f2c879;--mint:#f1f6f5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--mint);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
@@ -32,43 +33,71 @@ h2{font:700 14px "IBM Plex Sans KR",sans-serif;color:var(--green);letter-spacing
 .tip{margin-top:32px;padding:16px 18px;background:#fff;border-radius:16px;border:1px dashed var(--line);color:var(--dim);font-size:14px}
 .tip b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.list a{transition:none}.list a:hover{transform:none}}
+.login{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+.login label{display:block;font-weight:700;margin-bottom:8px}
+.login .row{display:flex;gap:8px}
+.login input{flex:1;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.login input:focus{outline:none;border-color:var(--green)}
+.login button{font:inherit;font-weight:700;padding:0 20px;border:0;border-radius:12px;background:var(--teal);color:#fff;cursor:pointer}
+.login button:disabled{opacity:.6;cursor:wait}
+.err{color:#b3261e;font-size:14px;margin:8px 0 0;min-height:1.4em}
+.out{font:inherit;font-size:13px;margin-left:6px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--dim);cursor:pointer}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><span class="logo">임효선과학</span><a href="../">홈으로 ›</a></div>
   <h1>선생님 전용</h1>
-  <p class="sub">관리 화면을 모아 둔 곳이에요. 각 화면은 선생님코드를 넣어야 열려요.</p>
+  <p class="sub" id="sub">선생님코드를 넣어 주세요.</p>
 
-  <h2>관리 화면</h2>
-  <div class="list">
-    <a href="../doksu/chulgyeol/">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2.5 2.5L16 13"/></svg></span>
-      <span><b>독수공방 관리</b><span>등원·하원, 교시 체크, 주간 리포트, 시상 현황</span></span><em>›</em>
-    </a>
-    <a href="../tonggwa/apply/list/">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
-      <span><b>설명회 신청 명단</b><span>신청자 보기, 줌 주소 문자 보내기 (12/28 설명회)</span></span><em>›</em>
-    </a>
-  </div>
+  <form id="login" class="login" autocomplete="off">
+    <label for="code">선생님코드</label>
+    <div class="row"><input id="code" type="password" inputmode="text" autocomplete="current-password" required><button type="submit" id="go">열기</button></div>
+    <p class="err" id="err" role="alert"></p>
+  </form>
 
-  <h2>자주 쓰는 바로가기</h2>
-  <div class="list sub2">
-    <a href="../tonggwa/apply/">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
-      <span><b>설명회 신청서 (홈페이지)</b><span>학부모님이 보시는 화면 확인용</span></span><em>›</em>
-    </a>
-    <a href="https://forms.gle/wpnQeQthBytyqUkT7" target="_blank" rel="noopener">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-      <span><b>설명회 신청서 (블로그용 구글 설문지)</b><span>블로그에 넣은 신청서 · 새 창으로 열려요</span></span><em>›</em>
-    </a>
-    <a href="https://blog.naver.com/hslimscience" target="_blank" rel="noopener">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-      <span><b>네이버 블로그</b><span>hslimscience · 새 창으로 열려요</span></span><em>›</em>
-    </a>
-  </div>
-
-  <p class="tip"><b>휴대폰에서 더 편하게:</b> 이 페이지를 연 채로 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 아이콘이 생겨요. 홈페이지 맨 아래 "선생님 전용"으로도 언제든 들어올 수 있어요.</p>
-</div>
+  <div id="app" hidden></div>
+  <p class="tip" id="foot" hidden><b>휴대폰에서 더 편하게:</b> 이 페이지를 연 채로 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 아이콘이 생겨요. <button type="button" id="out" class="out">이 기기에서 코드 지우기</button></p></div>
+<script>
+{
+  const DOKSU="https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";
+  const APPLY="https://script.google.com/macros/s/AKfycbzWhRu7QudkUxZ2WnWeFo_Vs9TiTag7A3S09kkG2GvV1OEypF41PYqtsG2Pv_361gj2/exec";
+  const KEY="teacher.code", KEYS={doksu:"doksu.attendance.code",apply:"tonggwa.apply.code"};
+  const ITEMS="W3siZyI6Iuq0gOumrCDtmZTrqbQiLCJoIjoiLi4vZG9rc3UvY2h1bGd5ZW9sLyIsInQiOiLrj4XsiJjqs7XrsKkg6rSA66asIiwiZCI6IuuTseybkMK37ZWY7JuQLCDqtZDsi5wg7LK07YGsLCDso7zqsIQg66as7Y+s7Yq4LCDsi5zsg4Eg7ZiE7ZmpIiwiaSI6ImNhbCJ9LHsiZyI6Iuq0gOumrCDtmZTrqbQiLCJoIjoiLi4vdG9uZ2d3YS9hcHBseS9saXN0LyIsInQiOiLshKTrqoXtmowg7Iug7LKtIOuqheuLqCIsImQiOiLsi6Dssq3snpAg67O06riwLCDspIwg7KO87IaMIOusuOyekCDrs7TrgrTquLAgKDEyLzI4IOyEpOuqhe2ajCkiLCJpIjoibGlzdCJ9LHsiZyI6IuyekOyjvCDsk7DripQg67CU66Gc6rCA6riwIiwiaCI6Ii4uL3Rvbmdnd2EvYXBwbHkvIiwidCI6IuyEpOuqhe2ajCDsi6Dssq3shJwgKO2ZiO2OmOydtOyngCkiLCJkIjoi7ZWZ67aA66qo64uY7J20IOuztOyLnOuKlCDtmZTrqbQg7ZmV7J247JqpIiwiaSI6ImRvYyJ9LHsiZyI6IuyekOyjvCDsk7DripQg67CU66Gc6rCA6riwIiwiaCI6Imh0dHBzOi8vZm9ybXMuZ2xlL3dwblFlUXRoQnl0eXFVa1Q3IiwidCI6IuyEpOuqhe2ajCDsi6Dssq3shJwgKOu4lOuhnOq3uOyaqSDqtazquIAg7ISk66y47KeAKSIsImQiOiLruJTroZzqt7jsl5Ag64Sj7J2AIOyLoOyyreyEnCDCtyDsg4gg7LC97Jy866GcIOyXtOugpOyalCIsImkiOiJjaGVjayJ9LHsiZyI6IuyekOyjvCDsk7DripQg67CU66Gc6rCA6riwIiwiaCI6Imh0dHBzOi8vYmxvZy5uYXZlci5jb20vaHNsaW1zY2llbmNlIiwidCI6IuuEpOydtOuyhCDruJTroZzqt7giLCJkIjoiaHNsaW1zY2llbmNlIMK3IOyDiCDssL3snLzroZwg7Je066Ck7JqUIiwiaSI6InBlbiJ9XQ==";
+  const ICON={cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2.5 2.5L16 13"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'};
+  const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // 코드 확인: 없는 동작("ping")을 보내면 코드가 맞을 때는 "action" 오류, 틀리면 "code" 오류가 온다. 시트에는 아무것도 쓰지 않는다.
+  async function ask(url,code){
+    try{ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",body:JSON.stringify({action:"ping",code})}); const j=await r.json();
+      return j.err==="code"?"no":j.err==="locked"?"locked":j.err==="setup"?"no":"yes"; }catch(e){ return "net"; }
+  }
+  function show(){
+    const list=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(ITEMS),c=>c.charCodeAt(0))));
+    let html="", g="";
+    list.forEach(x=>{ if(x.g!==g){ if(g)html+="</div>"; g=x.g; html+='<h2>'+esc(g)+'</h2><div class="list'+(g==="관리 화면"?"":" sub2")+'">'; }
+      const ext=/^https?:/.test(x.h);
+      html+='<a href="'+esc(x.h)+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[x.i]+'</svg></span><span><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span></span><em>›</em></a>'; });
+    $("app").innerHTML=html+"</div>"; $("app").hidden=false; $("foot").hidden=false; $("login").hidden=true;
+    $("sub").textContent="관리 화면을 모아 둔 곳이에요. 각 화면도 선생님코드로 열려요.";
+  }
+  async function check(code,quiet){
+    $("go").disabled=true; $("err").textContent=quiet?"":"확인하고 있어요…";
+    const [d,a]=await Promise.all([ask(DOKSU,code),ask(APPLY,code)]);
+    $("go").disabled=false;
+    if(d==="yes"||a==="yes"){ localStorage.setItem(KEY,code); if(d==="yes")localStorage.setItem(KEYS.doksu,code); if(a==="yes")localStorage.setItem(KEYS.apply,code); show(); return; }
+    if(quiet){ localStorage.removeItem(KEY); $("err").textContent=""; return; }
+    $("err").textContent= d==="net"&&a==="net" ? "인터넷 연결을 확인하고 다시 눌러 주세요."
+      : d==="locked"||a==="locked" ? "여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요."
+      : "선생님코드가 맞지 않아요.";
+    $("code").select();
+  }
+  $("login").addEventListener("submit",e=>{ e.preventDefault(); const c=$("code").value.trim(); if(c)check(c,false); });
+  $("out").addEventListener("click",()=>{ localStorage.removeItem(KEY); location.reload(); });
+  // 독수공방·명단 화면에서 이미 넣은 코드가 있으면 다시 묻지 않음
+  const saved=localStorage.getItem(KEY)||localStorage.getItem(KEYS.doksu)||localStorage.getItem(KEYS.apply);
+  if(saved)check(saved,true); else $("code").focus();
+}
+</script>
 </body>
 </html>
