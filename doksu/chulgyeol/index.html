@@ -112,6 +112,26 @@ textarea{min-height:64px;resize:vertical}
 .weeknav button{flex:0 0 auto}
 .rep{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
 .rep pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}
+/* 진도 버튼 · 한마디 문구 */
+.prog{display:grid;gap:6px}
+.prog .ttl{font-size:13px;color:var(--dim)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.pr .bk{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .bk i{font-style:normal;color:var(--gold);margin-right:4px}
+.seg{display:flex;gap:4px}
+.seg button{min-height:38px;padding:4px 9px;font-size:13px;border-color:var(--line);color:var(--dim);font-weight:500}
+.seg button.ok{background:var(--gold2);border-color:var(--gold2);color:var(--ink);font-weight:600}
+.seg button.near{background:var(--stone);border-color:var(--dim);color:var(--ink);font-weight:600}
+.seg button.late{background:#fff;border:1.5px solid var(--red);color:var(--red);font-weight:600}
+.bkedit{background:transparent;border:0}
+.bkedit summary{padding:2px 0;font:500 13px/1.6 var(--sans);color:var(--dim)}
+.bkedit .bks{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 0}
+.bkedit input{padding:7px 9px;font-size:15px}
+.phr{display:flex;flex-wrap:wrap;gap:5px}
+.phr button{min-height:34px;padding:3px 10px;font-size:13px;font-weight:500;border-color:var(--line);color:var(--text);background:#fff;border-radius:16px;text-align:left}
+.phr button:active{background:var(--gold3)}
+.hint{font-size:12px;color:var(--dim)}
+@media (max-width:420px){.pr{grid-template-columns:1fr}.seg button{flex:1}}
 .aw{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
 .aw th,.aw td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .aw th{background:var(--stone);color:var(--ink);font-weight:600;font-size:13px}
@@ -223,7 +243,15 @@ textarea{min-height:64px;resize:vertical}
   <!-- 주간 리포트 -->
   <section id="weekView" hidden style="display:grid;gap:12px">
     <div class="weeknav"><button type="button" class="ghost" id="wPrev" aria-label="지난주">‹ 지난주</button><b id="wLabel"></b><button type="button" class="ghost" id="wNext" aria-label="다음 주">다음 주 ›</button></div>
-    <p class="dim">매주 금요일 21:40 플래너 제출 뒤 보냅니다. 한마디를 적고 <b>문자 열기</b>를 누르면 학부모 번호와 내용이 채워진 문자 앱이 열립니다. 한마디는 이 기기에 저장됩니다.</p>
+    <p class="dim">매주 금요일 21:40 플래너 제출 뒤 보냅니다. 진도 사다리를 보고 책마다 버튼을 누르고, 한마디 문구를 고른 뒤 <b>문자 열기</b>를 누르세요. 문자 앱이 열리면 <b>나의 방학 밤하늘</b> 사진을 붙여 보내면 됩니다. 책 이름·진도·한마디는 이 기기에 저장됩니다.</p>
+    <details>
+      <summary>자주 쓰는 한마디 문구 고치기</summary>
+      <div class="box">
+        <p class="dim">한 줄에 문구 하나씩 적습니다. 학생 카드에서 문구를 누르면 한마디 칸에 이어 붙습니다.</p>
+        <textarea id="phrEdit" rows="9"></textarea>
+        <div class="acts"><button type="button" class="out" id="phrSave">문구 저장</button><button type="button" class="ghost" id="phrReset">처음 문구로</button></div>
+      </div>
+    </details>
     <div class="list" id="reps"><div class="empty">불러오는 중…</div></div>
   </section>
 
@@ -239,7 +267,7 @@ textarea{min-height:64px;resize:vertical}
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1221-1</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1222-1</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -571,41 +599,107 @@ function monday(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(
 $("wPrev").onclick = () => { wMon.setDate(wMon.getDate()-7); renderWeek(); };
 $("wNext").onclick = () => { wMon.setDate(wMon.getDate()+7); renderWeek(); };
 const MEMO_KEY = "doksu.report.memo", SENT_KEY = "doksu.report.sent";
-function weekText(stu, st, from, to, memo){
+// 진도 버튼: 책 이름은 학생마다 한 번(BOOK_KEY), 진도는 주마다(PROG_KEY "월요일|학생"), 둘 다 이 기기에 저장
+const BOOK_KEY = "doksu.report.books", PROG_KEY = "doksu.report.prog", PHR_KEY = "doksu.report.phrases";
+const ABCD = ["A","B","C","D"];
+const PROG = [["ok","도착"],["near","조금 못 미침"],["late","밀림"]];
+const PROG_TXT = {ok:"도착 ✓", near:"조금 못 미침", late:"밀림 (다음 주 다시 나눔)"};
+const DEF_PHR = [
+  "이번 주 계획을 모두 지켰습니다.",
+  "진도 사다리를 계획대로 따라가고 있습니다.",
+  "오전 집중이 특히 좋았습니다.",
+  "다른 학원에 다녀온 뒤 바로 자리에 앉는 연습을 하고 있습니다.",
+  "졸음이 있어 쉬는 시간 관리를 함께 보고 있습니다.",
+  "다음 주는 분량을 조금 줄여 매일 끝내는 경험을 쌓겠습니다.",
+  "밀린 분량은 다음 주에 나눠서 채우겠습니다.",
+  "지각 없이 매일 같은 시간에 왔습니다.",
+  "집에서도 칭찬 한마디 부탁드립니다."
+];
+function phrases(){ const p = getJ(PHR_KEY); return Array.isArray(p) && p.length ? p : DEF_PHR; }
+function booksOf(id){ const b = getJ(BOOK_KEY)[id]; return Array.isArray(b) ? b : ["","","",""]; }
+function weekText(stu, st, from, to, memo, prog){
+  const bs = booksOf(stu.id), pl = [];
+  bs.forEach((b, i) => { if(b && prog && prog[i]) pl.push(b+" "+PROG_TXT[prog[i]]); });
   return "[독수공방] "+stu.name+" 학생 주간 리포트 ("+md(from)+"~"+md(to)+")\n"+
     "· 출석 "+st.att+"/"+st.op+"일"+(st.late ? " (지각 "+st.late+"번)" : "")+"\n"+
     "· 순공부 "+hmin(st.total)+(st.att ? " (하루 평균 "+hmin(st.avg)+")" : "")+"\n"+
     "· 플래너 제출 "+st.plan+"/"+st.att+"일"+
+    (pl.length ? "\n· 진도: "+pl.join(" / ") : "")+
     (memo ? "\n· 선생님 한마디: "+memo : "")+"\n임효선과학 독수공방";
+}
+function weekDays(){ return [0,1,2,3,4].map(i => { const x = new Date(wMon); x.setDate(x.getDate()+i); return dkey(x); }); }
+function refreshRep(id){
+  const days = weekDays(), op = opDays(days), wk = days[0], s = H.students.find(x => x.id===id);
+  if(!s || !op.length) return;
+  const memo = getJ(MEMO_KEY)[wk+"|"+id] || "", prog = getJ(PROG_KEY)[wk+"|"+id] || [];
+  document.querySelector('[data-pre="'+id+'"]').textContent = weekText(s, stats(s, op), wk, op[op.length-1], memo, prog);
+}
+function rowsHtml(s, prog){
+  const rows = booksOf(s.id).map((b, i) => !b ? "" :
+    '<div class="pr"><span class="bk"><i>'+ABCD[i]+'</i>'+esc(b)+'</span><div class="seg">'+
+    PROG.map(p => '<button type="button" data-prog="'+s.id+'|'+i+'|'+p[0]+'" class="'+(prog[i]===p[0]?p[0]:'')+'" aria-pressed="'+(prog[i]===p[0])+'">'+p[1]+'</button>').join("")+
+    '</div></div>').join("");
+  return rows || '<p class="hint">아래 <b>책 이름</b>을 열어 방학 지도의 책 A~D를 한 번 넣어 두세요.</p>';
+}
+function progHtml(s, prog){
+  const bs = booksOf(s.id), has = bs.some(Boolean);
+  return '<div class="prog"><span class="ttl">진도 (진도 사다리의 이번 주 칸)</span>'+
+    '<div class="prows" style="display:grid;gap:6px">'+rowsHtml(s, prog)+'</div>'+
+    '<details class="bkedit"'+(has?'':' open')+'><summary>책 이름 '+(has?'고치기':'넣기')+'</summary><div class="bks">'+
+    bs.map((b, i) => '<input data-book="'+s.id+'|'+i+'" value="'+esc(b)+'" maxlength="20" placeholder="'+ABCD[i]+' 예: 수학 개념서" aria-label="'+esc(s.name)+' 책 '+ABCD[i]+'">').join("")+
+    '</div></details></div>';
 }
 function renderWeek(){
   if(!H) return;
   if(!wMon) wMon = monday(new Date());
-  const days = [0,1,2,3,4].map(i => { const x = new Date(wMon); x.setDate(x.getDate()+i); return dkey(x); });
+  const days = weekDays();
   $("wLabel").textContent = md(days[0])+" ~ "+md(days[4])+" 주";
-  const op = opDays(days), memos = getJ(MEMO_KEY), sent = getJ(SENT_KEY), wk = days[0];
+  const op = opDays(days), memos = getJ(MEMO_KEY), sent = getJ(SENT_KEY), progs = getJ(PROG_KEY), wk = days[0];
   if(!op.length){ $("reps").innerHTML = '<div class="empty">이 주에는 등원 기록이 없습니다.</div>'; return; }
-  const to = op[op.length-1];
+  const to = op[op.length-1], ph = phrases();
   $("reps").innerHTML = H.students.map(s => {
-    const st = stats(s, op), k = wk+"|"+s.id, memo = memos[k] || "";
+    const st = stats(s, op), k = wk+"|"+s.id, memo = memos[k] || "", prog = progs[k] || [];
     return '<article class="rep" data-id="'+s.id+'"><div class="top"><span class="name">'+esc(s.name)+'</span>'+(sent[k]?'<span class="tag sms">보냄 '+esc(sent[k])+'</span>':'')+'</div>'+
-      '<label>선생님 한마디<textarea data-memo="'+s.id+'" rows="2" placeholder="예: 수학 개념서 2단원을 계획대로 끝냈습니다.">'+esc(memo)+'</textarea></label>'+
-      '<pre data-pre="'+s.id+'">'+esc(weekText(s, st, days[0], to, memo))+'</pre>'+
-      '<div class="acts"><button type="button" class="out" data-send="'+s.id+'">문자 열기</button></div></article>';
+      progHtml(s, prog)+
+      '<label>선생님 한마디<textarea data-memo="'+s.id+'" rows="2" placeholder="아래 문구를 누르거나 직접 적으세요.">'+esc(memo)+'</textarea></label>'+
+      '<div class="phr">'+ph.map((p, i) => '<button type="button" data-phr="'+s.id+'|'+i+'">'+esc(p)+'</button>').join("")+'</div>'+
+      '<pre data-pre="'+s.id+'">'+esc(weekText(s, st, days[0], to, memo, prog))+'</pre>'+
+      '<div class="acts"><button type="button" class="out" data-send="'+s.id+'">문자 열기</button></div>'+
+      '<p class="hint">문자 앱이 열리면 밤하늘 사진을 붙여 보내세요.</p></article>';
   }).join("");
 }
+function saveMemo(id, v){ const memos = getJ(MEMO_KEY); memos[weekDays()[0]+"|"+id] = v.trim(); setJ(MEMO_KEY, memos); refreshRep(id); }
 $("reps").addEventListener("input", e => {
-  const id = e.target.dataset.memo; if(!id) return;
-  const days = [0,1,2,3,4].map(i => { const x = new Date(wMon); x.setDate(x.getDate()+i); return dkey(x); }), op = opDays(days);
-  const memos = getJ(MEMO_KEY); memos[days[0]+"|"+id] = e.target.value.trim(); setJ(MEMO_KEY, memos);
-  const s = H.students.find(x => x.id===id);
-  document.querySelector('[data-pre="'+id+'"]').textContent = weekText(s, stats(s, op), days[0], op[op.length-1], e.target.value.trim());
+  const id = e.target.dataset.memo; if(id) saveMemo(id, e.target.value);
+});
+$("reps").addEventListener("change", e => {
+  const b = e.target.dataset.book; if(!b) return;
+  const [id, i] = b.split("|"), all = getJ(BOOK_KEY), bs = booksOf(id).slice();
+  bs[+i] = e.target.value.trim(); all[id] = bs; setJ(BOOK_KEY, all);
+  const s = H.students.find(x => x.id===id), prog = getJ(PROG_KEY)[weekDays()[0]+"|"+id] || [];
+  e.target.closest(".prog").querySelector(".prows").innerHTML = rowsHtml(s, prog);
+  refreshRep(id);
 });
 $("reps").addEventListener("click", e => {
-  const id = e.target.dataset && e.target.dataset.send; if(!id) return;
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.prog){
+    const [id, i, v] = t.dataset.prog.split("|"), wk = weekDays()[0], all = getJ(PROG_KEY), p = (all[wk+"|"+id] || []).slice();
+    p[+i] = p[+i]===v ? "" : v; all[wk+"|"+id] = p; setJ(PROG_KEY, all);
+    t.parentNode.querySelectorAll("button").forEach(x => { const on = x===t && p[+i]===v; x.className = on ? v : ""; x.setAttribute("aria-pressed", on); });
+    refreshRep(id); return;
+  }
+  if(t.dataset.phr){
+    const [id, i] = t.dataset.phr.split("|"), ta = document.querySelector('[data-memo="'+id+'"]'), p = phrases()[+i];
+    if(ta.value.indexOf(p) >= 0) return;
+    ta.value = (ta.value.trim() ? ta.value.trim()+" " : "")+p; saveMemo(id, ta.value); return;
+  }
+  const id = t.dataset.send; if(!id) return;
   const s = H.students.find(x => x.id===id), wk = dkey(wMon);
   openText(s, document.querySelector('[data-pre="'+id+'"]').textContent, () => { const sent = getJ(SENT_KEY); sent[wk+"|"+id] = (new Date().getMonth()+1)+"/"+new Date().getDate()+" "+hm(); setJ(SENT_KEY, sent); });
 });
+$("phrEdit").value = phrases().join("\n");
+$("phrSave").onclick = () => { const l = $("phrEdit").value.split("\n").map(x => x.trim()).filter(Boolean); setJ(PHR_KEY, l); $("phrEdit").value = phrases().join("\n"); renderWeek(); toast("한마디 문구를 저장했습니다."); };
+$("phrReset").onclick = () => { setJ(PHR_KEY, []); $("phrEdit").value = DEF_PHR.join("\n"); renderWeek(); toast("처음 문구로 되돌렸습니다."); };
 
 /* 시상 현황 */
 function renderAward(){
