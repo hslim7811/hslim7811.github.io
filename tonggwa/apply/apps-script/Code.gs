@@ -12,7 +12,13 @@
  *   TEACHER_CODE  선생님 화면 코드 (필수)
  *   NOTIFY_EMAIL  새 신청이 오면 알림 메일을 받을 주소 (없으면 메일 안 보냄)
  *   SHEET_ID      시트 밖(script.google.com)에서 만든 경우만
+ *   FORM_ID       makeForm()이 만든 구글 설문지 id (저절로 들어감)
  * 코드나 메일 주소는 이 파일에 쓰지 않습니다 (공개 저장소에 백업됨).
+ *
+ * 블로그용 구글 설문지 (2026-12-22): 블로그에는 홈페이지 주소를 넣지 않으므로, makeForm()을 한 번 실행해
+ * 같은 질문의 구글 설문지를 만든다. 설문지 답은 onFormSubmit 트리거가 "신청" 탭에 같은 모양으로 옮기므로
+ * 홈페이지 신청서와 설문지 신청이 한 명단에 모이고, 명단 화면·줌 문자도 그대로 쓴다.
+ * 설명회 시작 시각(CLOSE)에 설문지 응답 받기가 저절로 닫힌다.
  */
 
 const TZ = "Asia/Seoul";
@@ -34,6 +40,65 @@ function setup() {
 }
 
 function doGet() { return json({ ok: true, open: Date.now() < new Date(CLOSE).getTime() }); }
+
+/* ---------- 블로그용 구글 설문지 ---------- */
+const Q = {
+  name: "학생 이름", grade: "학년 (2027년 기준)", school: "학교", who: "신청하시는 분",
+  phone: "줌 주소를 받을 휴대폰 번호", question: "설명회에서 듣고 싶은 내용이나 궁금한 점",
+  agree: "개인정보 수집·이용 동의", ads: "수업·특강 안내 문자"
+};
+
+/** 한 번 실행: 구글 설문지를 만들고, 답이 "신청" 탭으로 들어오게 연결한다. 실행 로그에 설문지 주소가 나온다. */
+function makeForm() {
+  const props = PropertiesService.getScriptProperties();
+  const old = props.getProperty("FORM_ID");
+  if (old) { const f = FormApp.openById(old); Logger.log("이미 만든 설문지: " + f.shortenFormUrl(f.getPublishedUrl())); return; }
+  setup();
+  if (!props.getProperty("SHEET_ID")) props.setProperty("SHEET_ID", book().getId());   // 설문지 트리거에서도 같은 시트를 찾게
+  const f = FormApp.create("2028 통합과학 학습전략 설명회 신청");
+  f.setDescription("일시: 2026년 12월 28일(월) 오후 8시\n장소: 온라인 (줌 Zoom)\n대상: 예비 고3 · 예비 고2 · 예비 고1 학생과 학부모님\n\n" +
+    "줌 접속 주소는 설명회 전날(12/27)과 당일(12/28)에 적어 주신 번호로 문자로 보내 드립니다.\n문의 010-2520-0801 (임효선과학)");
+  f.setCollectEmail(false);
+  f.setAllowResponseEdits(false);
+  f.setShowLinkToRespondAgain(false);
+  f.setConfirmationMessage("신청되었습니다. 12월 27일(일)과 28일(월)에 적어 주신 번호로 줌 접속 주소를 문자로 보내 드립니다. 문자가 오지 않으면 010-2520-0801로 전화 주세요.");
+  f.addTextItem().setTitle(Q.name).setRequired(true);
+  f.addMultipleChoiceItem().setTitle(Q.grade).setChoiceValues(GRADES).setRequired(true);
+  f.addTextItem().setTitle(Q.school).setHelpText("선택 · 예: ○○고 / ○○중");
+  f.addMultipleChoiceItem().setTitle(Q.who).setChoiceValues(WHO).setRequired(true);
+  f.addTextItem().setTitle(Q.phone).setHelpText("예: 010-1234-5678").setRequired(true)
+    .setValidation(FormApp.createTextValidation().setHelpText("휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678")
+      .requireTextMatchesPattern("^\\s*01[016789][-\\s]?\\d{3,4}[-\\s]?\\d{4}\\s*$").build());
+  f.addParagraphTextItem().setTitle(Q.question).setHelpText("선택 · 예: 예비 고1인데 겨울방학에 통합과학을 어디까지 해야 할까요?");
+  f.addCheckboxItem().setTitle(Q.agree)
+    .setHelpText("항목: 학생 이름, 학년, 학교, 휴대폰 번호, 궁금한 점\n목적: 설명회 신청 확인과 줌 접속 주소 안내\n보관: 설명회가 끝나고 한 달 뒤(2027년 1월 31일) 지웁니다\n동의하지 않으시면 줌 주소를 보내 드릴 수 없습니다.")
+    .setChoiceValues(["동의합니다"]).setRequired(true);
+  f.addCheckboxItem().setTitle(Q.ads)
+    .setHelpText("선택 · 동의하시면 그만 받겠다고 하실 때까지 번호를 보관합니다.")
+    .setChoiceValues(["임효선과학 수업·특강 안내 문자도 받겠습니다"]);
+  f.setDestination(FormApp.DestinationType.SPREADSHEET, book().getId());   // 설문지 원본 답도 시트의 새 탭에 남음(백업)
+  ScriptApp.getProjectTriggers().forEach(t => { if (["onForm", "closeForm"].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("onForm").forForm(f).onFormSubmit().create();
+  ScriptApp.newTrigger("closeForm").timeBased().at(new Date(CLOSE)).create();
+  props.setProperty("FORM_ID", f.getId());
+  Logger.log("블로그에 넣을 신청서 주소: " + f.shortenFormUrl(f.getPublishedUrl()));
+}
+
+/** 설문지 답 → "신청" 탭 (홈페이지 신청서와 같은 규칙: 같은 번호 + 같은 이름이면 그 줄을 고침, 알림 메일) */
+function onForm(e) {
+  const a = {};
+  e.response.getItemResponses().forEach(r => { a[r.getItem().getTitle()] = r.getResponse(); });
+  const has = v => Array.isArray(v) ? v.length > 0 : !!v;
+  apply({ name: a[Q.name], grade: a[Q.grade], school: a[Q.school], who: a[Q.who], phone: a[Q.phone],
+          question: a[Q.question], agree: has(a[Q.agree]), ads: has(a[Q.ads]), via: "설문지" });
+}
+
+/** 설명회 시작 시각에 설문지 응답 받기를 닫는다 (트리거) */
+function closeForm() {
+  const id = PropertiesService.getScriptProperties().getProperty("FORM_ID");
+  if (id) FormApp.openById(id).setAcceptingResponses(false)
+    .setCustomClosedFormMessage("설명회 신청이 마감되었습니다. 문의 010-2520-0801");
+}
 
 function doPost(e) {
   let out;

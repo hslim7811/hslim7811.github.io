@@ -37,6 +37,7 @@
 
 - 설명회: **2026-12-28(월) 오후 8시**, **온라인(줌)** (2026-12-22 학원 → 줌으로 바꿈), 신청은 신청서 또는 010-2520-0801.
 - 신청서(2026-12-22): `tonggwa/apply/`(누구나, 이름·학년·학교·신청자·번호·궁금한 점·개인정보 동의·수업 안내 동의 선택) → 별도 구글 시트 "통합과학 설명회 신청"의 Apps Script(`tonggwa/apply/apps-script/Code.gs`, `설정방법.txt`). 명단 화면 `tonggwa/apply/list/`(선생님코드, noindex): 줌 주소·암호는 그 기기 localStorage에만, 사람마다 줌 안내 문자 열기 → 시트 "문자 보냄"에 시각. 줌 주소는 전날·당일 문자로만 보낸다(사이트에 올리지 않음). 두 페이지의 `const API`는 사용자가 배포한 웹 앱 주소를 넣어야 동작(비어 있으면 "준비 중, 전화로").
+- 블로그용 신청(2026-12-22 원장님 결정: 블로그에 홈페이지 주소를 넣지 않음): 구글 설문지 https://forms.gle/wpnQeQthBytyqUkT7 (Code.gs `makeForm()`으로 만듦, 답은 onFormSubmit 트리거로 같은 '신청' 탭에 모임, 12/28 20:00 자동 마감). 홈페이지 신청서도 그대로 둔다(두 곳 → 한 명단).
 - 안내 이미지 06/info.jpg의 장소·신청 줄은 System.Drawing으로 고쳐 그렸다(Noto Sans KR Bold 23pt, 바탕 #F1EADC, 글자 #182D39).
 - 페이지: `tonggwa/`(설명회), `tonggwa/haeseol/`(평가원 예시문항 37문항 해설집), `tonggwa/jindan/`(진단평가), `tonggwa/gyesan/`(학부모용 대학 반영 계산).
 - 이미지: ChatGPT로 만든 6장. 원본 PNG `tonggwa/img/01_cover.png ~ 06_seminar_info.png`는 블로그용. 홈 카드·링크 미리보기·자료실(#files)은 JPG 사본 `cover/why/exam/study/winter/info.jpg` 사용.
