@@ -261,13 +261,13 @@ textarea{min-height:64px;resize:vertical}
     <div class="note" style="gap:4px;font-size:14px">
       <p><b>꾸준함</b> 출석률 95% 이상, 지각 3번 이하</p>
       <p><b>몰입</b> 하루 평균 순공부 7시간 이상 (출석한 날 기준)</p>
-      <p><b>성장</b> 방학 목표 3개 중 2개 이상 달성 (상담에서 확인해 아래에서 고르기)</p>
+      <p><b>성장</b> 방학 지도에서 고른 책(A~D)의 절반 이상을 끝까지 마침 (아래에서 끝낸 책 수 고르기. 책 이름은 주간 리포트 탭에서 넣은 것을 씀)</p>
     </div>
     <div id="awards"><div class="empty">불러오는 중…</div></div>
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1222-1</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1222-2</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -701,7 +701,8 @@ $("phrEdit").value = phrases().join("\n");
 $("phrSave").onclick = () => { const l = $("phrEdit").value.split("\n").map(x => x.trim()).filter(Boolean); setJ(PHR_KEY, l); $("phrEdit").value = phrases().join("\n"); renderWeek(); toast("한마디 문구를 저장했습니다."); };
 $("phrReset").onclick = () => { setJ(PHR_KEY, []); $("phrEdit").value = DEF_PHR.join("\n"); renderWeek(); toast("처음 문구로 되돌렸습니다."); };
 
-/* 시상 현황 */
+/* 시상 현황. 성장 = 고른 책의 절반 이상 끝냄. 끝낸 책 수는 책 이름처럼 이 기기에 저장(시트 목표달성 열은 4기부터 쓰지 않음) */
+const DONE_KEY = "doksu.award.done";
 function renderAward(){
   if(!H) return;
   const op = opDays(H.dates);
@@ -710,17 +711,19 @@ function renderAward(){
   $("awards").innerHTML = '<p class="dim" style="margin-bottom:8px">운영한 날 '+op.length+'일 ('+md(op[0])+'~'+md(op[op.length-1])+') 기준</p>'+
     '<table class="aw"><thead><tr><th>학생</th><th>꾸준함</th><th>몰입</th><th>성장</th></tr></thead><tbody>'+
     H.students.map(s => {
-      const st = stats(s, op), rate = st.op ? st.att/st.op : 0, g = s.goal==="" || s.goal==null ? "" : String(s.goal);
+      const st = stats(s, op), rate = st.op ? st.att/st.op : 0, nb = booksOf(s.id).filter(Boolean).length, g = getJ(DONE_KEY)[s.id], gs = g==null ? "" : String(g);
       return '<tr><td>'+esc(s.name)+'</td>'+
         '<td>'+Math.round(rate*100)+'%<small>출석 '+st.att+'/'+st.op+' · 지각 '+st.late+'</small>'+ok(rate>=0.95 && st.late<=3)+'</td>'+
         '<td>'+hmin(st.avg)+'<small>하루 평균</small>'+ok(st.att && st.avg>=DAILY_GOAL)+'</td>'+
-        '<td><select data-goal="'+s.id+'" aria-label="'+esc(s.name)+' 목표 달성 수"><option value="">-</option>'+[0,1,2,3].map(n=>'<option value="'+n+'"'+(g===String(n)?" selected":"")+'>'+n+'/3</option>').join("")+'</select>'+ok(Number(g)>=2 && g!=="")+'</td></tr>';
+        '<td>'+(!nb ? '<small>책 이름 먼저<br>(주간 리포트 탭)</small>' :
+          '<select data-goal="'+s.id+'" aria-label="'+esc(s.name)+' 끝낸 책 수"><option value="">-</option>'+Array.from({length:nb+1},(_,n)=>'<option value="'+n+'"'+(gs===String(n)?" selected":"")+'>'+n+'/'+nb+'</option>').join("")+'</select><small>끝낸 책</small>'+ok(gs!=="" && Number(gs)*2>=nb))+'</td></tr>';
     }).join("")+'</tbody></table>';
 }
 $("awards").addEventListener("change", async e => {
   const id = e.target.dataset.goal; if(!id) return;
-  const s = H.students.find(x => x.id===id); s.goal = e.target.value; renderAward();
-  if(await run("goal", {id, goal:e.target.value}, s.name+" 목표 달성 "+(e.target.value||"-")+"/3")) loadHistory();
+  const s = H.students.find(x => x.id===id), d = getJ(DONE_KEY);
+  if(e.target.value==="") delete d[id]; else d[id] = Number(e.target.value);
+  setJ(DONE_KEY, d); renderAward(); toast(s.name+" 끝낸 책 "+(e.target.value||"-")+"/"+booksOf(id).filter(Boolean).length);
 });
 
 $("csvBtn").onclick = async () => {
