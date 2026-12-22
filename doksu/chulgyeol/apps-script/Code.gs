@@ -2,10 +2,13 @@
  * 독수공방 출결·학습 관리 — 구글 시트 저장용 Apps Script
  * 페이지: https://hslim7811.github.io/doksu/chulgyeol/
  *
- * 시트 탭 3개를 씁니다 (setup 실행 시 자동 생성, 예전 시트는 머리글만 늘어남).
- *   학생: id | 이름 | 번호1 | 번호2 | 학원시간표 | 목표달성     (행 순서 = 화면 순서)
+ * 시트 탭 4개를 씁니다 (setup 실행 시 자동 생성, 예전 시트는 load 때 머리글이 늘어나고 없는 탭은 만들어짐).
+ *   학생: id | 이름 | 번호1 | 번호2 | 학원시간표 | 목표달성 | 책 | 끝낸책 | 열쇠     (행 순서 = 화면 순서)
  *         학원시간표 예: "월34,수5" = 월요일 3·4교시, 수요일 5교시는 다른 학원
- *         목표달성: 방학 목표 3개 중 달성한 수 (0~3)
+ *         목표달성: 3기까지 쓰던 칸 (4기부터 쓰지 않음)
+ *         책: 방학 지도의 책 A~D 이름을 " / "로 이은 것. 끝낸책: 끝까지 마친 책 수 (시상 "성장")
+ *         열쇠: 학부모 리포트 주소(/doksu/report/?k=열쇠)의 비밀 열쇠. 새로 만들면 예전 주소는 열리지 않음
+ *   주간: 주 | id | 진도 | 한마디     (주 = 그 주 월요일 "2027-01-04", 진도 = "ok,near,late," 책 A~D 순서)
  *   출결: 날짜 | id | 이름 | 등원 | 하원 | 미등원 | 휴대폰 | 교시 | 플래너 | 외출 | 결석연락 | 메모
  *         교시: 7글자. O 자리에 있음 · H 다른 학원(시간표) · X 자리에 없음 · - 아직 체크 안 함
  *         외출: "14:10-15:30,16:00-" (끝 시각이 없으면 지금 외출 중)
@@ -22,10 +25,12 @@ const DEF = {
 };
 const OLD_OUT = "[독수공방] {이름} 학생 {시각} 하원했습니다. 오늘 플래너 확인을 마쳤습니다.";
 const HEAD = {
-  "학생": ["id", "이름", "번호1", "번호2", "학원시간표", "목표달성"],
+  "학생": ["id", "이름", "번호1", "번호2", "학원시간표", "목표달성", "책", "끝낸책", "열쇠"],
   "출결": ["날짜", "id", "이름", "등원", "하원", "미등원", "휴대폰", "교시", "플래너", "외출", "결석연락", "메모"],
-  "설정": ["이름", "값"]
+  "설정": ["이름", "값"],
+  "주간": ["주", "id", "진도", "한마디"]
 };
+const SCOL = { books: 7, done: 8, key: 9 };   // 학생 탭 칸 번호
 const NC = HEAD["출결"].length;   // 12
 const FIELD = { phone: 7, per: 8, plan: 9, outing: 10, exc: 11, memo: 12 };
 
@@ -52,9 +57,10 @@ function setup() {
 /** 예전 시트를 새 모양으로: 머리글 늘리기, 예전 하원 문구 바꾸기. setup을 다시 안 돌려도 load 때 저절로 한다. */
 function upgrade() {
   const ss = book();
-  ["학생", "출결"].forEach(n => {
-    const sh = ss.getSheetByName(n);
-    if (sh && sh.getLastColumn() < HEAD[n].length) {
+  Object.keys(HEAD).forEach(n => {
+    let sh = ss.getSheetByName(n);
+    if (!sh) { sh = ss.insertSheet(n); sh.getRange("A:Z").setNumberFormat("@"); sh.setFrozenRows(1); sh.getRange(1, 1, 1, HEAD[n].length).setValues([HEAD[n]]); return; }
+    if (sh.getLastColumn() < HEAD[n].length) {
       sh.getRange(1, 1, 1, HEAD[n].length).setValues([HEAD[n]]);
       sh.getRange(1, 1, sh.getMaxRows(), HEAD[n].length).setNumberFormat("@");
     }
@@ -68,6 +74,7 @@ function doPost(e) {
   let out;
   try {
     const q = JSON.parse(e.postData.contents);
+    if (q.action === "report") return json(report(q));                     // 학부모 리포트: 선생님코드 대신 학생 열쇠
     const code = PropertiesService.getScriptProperties().getProperty("TEACHER_CODE");
     if (!code) return json({ ok: false, err: "setup" });
     const cache = CacheService.getScriptCache();
@@ -117,8 +124,43 @@ function cleanSched(s) {   // "월34,수5" 모양만 남긴다
 }
 function students() {
   return rows(sheet("학생"), HEAD["학생"].length).filter(r => r[0]).map(r => ({
-    id: r[0], name: r[1], phones: [r[2], r[3]].filter(Boolean), sched: r[4] || "", goal: r[5] || ""
+    id: r[0], name: r[1], phones: [r[2], r[3]].filter(Boolean), sched: r[4] || "", goal: r[5] || "",
+    books: splitBooks(r[6]), done: r[7] === "" || r[7] == null ? "" : String(r[7]), key: r[8] || ""
   }));
+}
+function splitBooks(s) { const b = String(s || "").split(" / "); while (b.length < 4) b.push(""); return b.slice(0, 4); }
+function setStudentCell(id, col, v) {
+  const r = findStudentRow(id); if (r < 0) throw new Error("학생을 찾지 못했습니다.");
+  const c = sheet("학생").getRange(r, col); c.setNumberFormat("@"); c.setValue(v);
+}
+const PROG_OK = { ok: 1, near: 1, late: 1 };
+function weekRows() { return rows(sheet("주간"), HEAD["주간"].length).filter(r => r[0] && r[1]); }
+function setWeek(wk, id, prog, memo) {      // 그 주·그 학생 줄을 찾아 고치고, 없으면 만든다. 값이 undefined면 그 칸은 그대로
+  const sh = sheet("주간"), r = weekRows(); let row = -1;
+  for (let i = 0; i < r.length; i++) if (r[i][0] === wk && r[i][1] === id) { row = i + 2; break; }
+  if (row < 0) { row = sh.getLastRow() + 1; const nr = sh.getRange(row, 1, 1, 4); nr.setNumberFormat("@"); nr.setValues([[wk, id, "", ""]]); }
+  if (prog !== undefined) sh.getRange(row, 3).setValue(prog);
+  if (memo !== undefined) sh.getRange(row, 4).setValue(memo);
+}
+
+/** 학부모 리포트: 열쇠가 맞는 학생 한 명의 기록만 돌려준다. 번호·학원시간표·메모는 보내지 않는다. */
+function report(q) {
+  const k = String(q.k || "");
+  const cache = CacheService.getScriptCache(), bad = Number(cache.get("rfails") || 0);
+  if (bad >= 30) return { ok: false, err: "locked" };                    // 틀린 열쇠가 10분에 30번 넘으면 잠시 잠금
+  const stu = /^[0-9a-f]{32}$/.test(k) ? students().find(s => s.key === k) : null;
+  if (!stu) { cache.put("rfails", String(bad + 1), 600); return { ok: false, err: "key" }; }
+  const all = rows(sheet("출결"), NC), opDates = new Set(), mine = {};
+  all.forEach(r => { if (r[0] && r[3]) opDates.add(r[0]); if (r[1] === stu.id) { const x = rec(r), c = mine[r[0]]; if (!c) mine[r[0]] = x; else Object.keys(x).forEach(f => { if (!c[f]) c[f] = x[f]; }); } });
+  const days = {};
+  opDates.forEach(d => {
+    const x = mine[d];
+    if (x && x.in) days[d] = { in: x.in, out: x.out, per: x.per, plan: x.plan ? 1 : 0 };
+    else days[d] = { abs: x && x.exc ? "결석 (보호자 연락 받음)" : "결석" };
+  });
+  const prog = {}, memos = {};
+  weekRows().forEach(r => { if (r[1] !== stu.id) return; if (r[2]) prog[r[0]] = String(r[2]).split(",").map(v => PROG_OK[v] ? v : ""); if (r[3]) memos[r[0]] = r[3]; });
+  return { ok: true, name: stu.name, asOf: today(), days, books: stu.books, prog, memos, done: Number(stu.done) || 0 };
 }
 function findStudentRow(id) { const r = rows(sheet("학생")); for (let i = 0; i < r.length; i++) if (r[i][0] === id) return i + 2; return -1; }
 
@@ -254,7 +296,24 @@ function handle(q) {
 
   if (a === "opt") { setKV("sms_inout", q.smsInOut ? "1" : "0"); return state(); }
 
-  if (a === "history") return { students: students(), rows: rows(sheet("출결"), NC).map(r => r.slice(0, NC)) };
+  if (a === "history") return { students: students(), rows: rows(sheet("출결"), NC).map(r => r.slice(0, NC)), weeks: weekRows().map(r => r.slice(0, 4)) };
+
+  // 주간 리포트·시상 (4기): 책 이름, 끝낸 책 수, 주별 진도·한마디, 학부모 리포트 열쇠
+  if (a === "books") { setStudentCell(q.id, SCOL.books, (q.books || []).slice(0, 4).map(b => clean(b, 20).replace(/\//g, "·")).join(" / ").replace(/( \/ )+$/, "")); return {}; }
+  if (a === "done") { const n = String(q.done); setStudentCell(q.id, SCOL.done, /^[0-4]$/.test(n) ? n : ""); return {}; }
+  if (a === "week") {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(q.wk))) throw new Error("주");
+    if (findStudentRow(q.id) < 0) throw new Error("학생을 찾지 못했습니다.");
+    const prog = q.prog === undefined ? undefined : (q.prog || []).slice(0, 4).map(v => PROG_OK[v] ? v : "").join(",");
+    setWeek(String(q.wk), q.id, prog, q.memo === undefined ? undefined : clean(q.memo, 300));
+    return {};
+  }
+  if (a === "key") {                          // 리포트 열쇠 만들기(없을 때) · 새로 바꾸기(renew)
+    const s = students().find(x => x.id === q.id); if (!s) throw new Error("학생을 찾지 못했습니다.");
+    let k = s.key;
+    if (!k || q.renew) { k = Utilities.getUuid().replace(/-/g, ""); setStudentCell(q.id, SCOL.key, k); }
+    return { key: k };
+  }
 
   if (a === "import") {                       // 이 기기에만 저장돼 있던 학생을 시트로 옮기기 (같은 이름은 건너뜀)
     const have = new Set(students().map(s => s.name));

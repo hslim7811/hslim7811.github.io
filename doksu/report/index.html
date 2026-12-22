@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>독수공방 학습 리포트</title>
+<meta name="theme-color" content="#fbf8f2">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 독수공방 학습 리포트 (학부모용). 학생마다 비밀 열쇠가 붙은 주소(?k=…)로 열고, 기록은 구글 시트(Apps Script)에서 그 학생 것만 받아 온다.
+   이 파일에는 학생 기록을 넣지 않는다. 열쇠 없이 열면 가상의 학생으로 만든 예시 화면을 보여 준다. */
+:root{--ink:#0f1a30;--ink2:#22304d;--ivory:#f6f1e7;--paper:#fbf8f2;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;--mute:#8a90a0;
+  --teal:#1f7a74;--teal2:#2d948d;--gold:#b08a4a;--gold2:#cfae72;--gold3:#efe2c4;--red:#a8463b;--line:rgba(15,26,48,.12);
+  --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ivory);color:var(--text)}
+body{font:15px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+/* 머리 */
+.hd{background:var(--paper);color:var(--ink);padding:22px 0 18px;border-bottom:1px solid var(--line);border-top:4px solid var(--gold2)}
+.hd .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.brand{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600}
+.hd h1{font-family:var(--serif);font-size:26px;margin:4px 0 2px;font-weight:700}
+.hd h1 small{font:500 15px var(--sans);color:var(--dim);margin-left:6px}
+.asof{font-size:13px;color:var(--dim);text-align:right}
+.asof b{color:var(--gold);font-weight:600}
+.course{margin-top:16px}
+.course .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:5px}
+.course .bar{height:8px;background:var(--stone);border-radius:4px;overflow:hidden;display:flex;gap:2px}
+.course .bar i{flex:1;background:var(--stone);display:block}
+.course .bar i.done{background:var(--gold2)}
+.course .bar i.now{background:linear-gradient(90deg,var(--gold2) 0 var(--p,50%),var(--stone) var(--p,50%))}
+.demo{background:var(--gold3);color:var(--ink);font-size:13px;text-align:center;padding:7px 12px}
+/* 주 고르기 */
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.weeks button{flex:none;font:600 14px var(--sans);min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--dim);cursor:pointer}
+.weeks button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.weeks button small{font-weight:400;font-size:11px;margin-left:4px;opacity:.75}
+section.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;margin-top:14px}
+.card h2{font-family:var(--serif);font-size:18px;margin:0;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card h2 small{font:400 13px var(--sans);color:var(--mute)}
+.card .sub{font-size:13px;color:var(--dim);margin:2px 0 12px}
+/* 숫자 4칸 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:grid;gap:2px;align-content:start}
+.kpi .k{font-size:13px;color:var(--dim)}
+.kpi .v{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--ink);line-height:1.2}
+.kpi .v small{font:500 14px var(--sans);color:var(--dim);margin-left:2px}
+.kpi .d{font-size:12px;color:var(--mute)}
+.kpi .d b{font-weight:600;color:var(--ink2)}
+.kpi .meter{height:5px;background:var(--stone);border-radius:3px;margin-top:6px;overflow:hidden}
+.kpi .meter i{display:block;height:100%;background:var(--gold2);border-radius:3px}
+/* 막대 */
+.bars{display:grid;gap:6px;align-items:end;height:210px;padding:26px 0 0;position:relative;border-bottom:1px solid var(--line)}
+.bcol{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default;outline:none}
+.track{width:min(46px,72%);background:var(--stone);border-radius:4px 4px 0 0;position:relative;display:flex;align-items:flex-end}
+.fill{width:100%;background:var(--teal);border-radius:4px 4px 0 0}
+.bval{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink2);white-space:nowrap;padding-bottom:3px;font-weight:600}
+.bcol.abs .track{background:repeating-linear-gradient(135deg,#f1ece2 0 4px,#fff 4px 8px);height:100%!important;border:1px dashed #d9cfbd}
+.bcol.abs .bval{color:var(--red)}
+.bcol:hover .fill,.bcol:focus .fill{background:var(--teal2)}
+.bcol:hover .track,.bcol:focus .track{box-shadow:0 0 0 2px var(--gold2)}
+.xl{display:grid;gap:6px;font-size:12px;color:var(--dim);text-align:center;margin-top:5px}
+.xl b{display:block;color:var(--text);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--ivory);font-size:13px;line-height:1.5;padding:8px 10px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.2);max-width:240px}
+.tip b{color:var(--gold2)}
+/* 밤하늘 */
+.sky{display:grid;grid-template-columns:48px repeat(5,1fr);gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:640px;margin:0 auto}
+.sky .hh{color:var(--dim);font-size:12px;text-align:center;padding-bottom:2px}
+.sky .wk{color:var(--gold);font-size:12px;font-weight:600;display:grid;place-items:center;line-height:1.2;text-align:center}
+.sky .wk small{display:block;color:var(--mute);font-weight:400;font-size:10px}
+.sky .dd{background:#fff;border:1px solid #ece5d6;border-radius:6px;position:relative;aspect-ratio:2/1.05;display:grid;place-items:center}
+.sky .dd.cur{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2)}
+.sky .dd.future{opacity:.45}
+.sky .dd span{position:absolute;left:5px;top:2px;font-size:9px;color:var(--mute)}
+.sky .dd svg{width:88%;height:auto;margin-top:6px}
+.sky .dd.off::after{content:"결석";position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-size:12px;font-weight:600;background:rgba(251,248,242,.85);border-radius:6px}
+#skyMore{display:none}
+.skyleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:10px}
+.skyleg span{display:inline-flex;align-items:center;gap:5px}
+.skyleg svg{width:16px;height:16px;background:#fff;border:1px solid #ece5d6;border-radius:3px;padding:1px}
+/* 진도 */
+.ptable{width:100%;border-collapse:separate;border-spacing:3px 6px;font-size:14px;table-layout:fixed}
+.ptable col.c0{width:132px}
+.ptable th{font-weight:500;color:var(--dim);font-size:12px;text-align:center;padding:0 2px}
+.ptable th:first-child{text-align:left}
+.ptable td{text-align:center;padding:0 2px}
+.ptable td.bk{text-align:left;font-weight:600;color:var(--ink);white-space:nowrap;padding-right:10px}
+.ptable td.bk i{font-style:normal;color:var(--gold);margin-right:5px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:100%;height:30px;border-radius:6px;font-size:12px;font-weight:600;padding:0 4px}
+.chip.ok{background:var(--gold3);color:var(--ink)}
+.chip.near{background:var(--stone);color:var(--ink2)}
+.chip.late{background:#fff;border:1.5px solid var(--red);color:var(--red)}
+.chip.none{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:400}
+.pscroll{overflow-x:auto}
+/* 한마디 */
+.memos{display:grid;gap:10px}
+.memo{border-left:3px solid var(--gold2);padding:4px 0 4px 12px}
+.memo .w{font-size:12px;color:var(--mute)}
+.memo p{margin:2px 0 0}
+/* 시상 */
+.awards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.aw{border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start;background:var(--paper)}
+.aw .t{display:flex;justify-content:space-between;align-items:center}
+.aw .t b{font-family:var(--serif);font-size:17px;color:var(--ink)}
+.aw .st{font-size:12px;font-weight:600;border-radius:10px;padding:1px 9px}
+.aw .st.on{background:var(--teal);color:#fff}
+.aw .st.go{background:var(--stone);color:var(--dim)}
+.aw .rule{font-size:12px;color:var(--dim)}
+.aw .now{font-size:14px;color:var(--text)}
+.aw .now b{font-weight:600}
+.gauge{height:8px;background:var(--stone);border-radius:4px;position:relative}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--gold2);border-radius:4px}
+.gauge u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.foot{margin:22px 0 40px;font-size:13px;color:var(--dim);display:grid;gap:6px;text-align:center}
+.foot a{color:var(--ink);font-weight:600}
+.foot .warn{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+details.tbl{margin-top:10px;font-size:13px}
+details.tbl summary{cursor:pointer;color:var(--dim)}
+details.tbl table{border-collapse:collapse;margin-top:6px;width:100%}
+details.tbl td,details.tbl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+.msg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:30px 20px;margin-top:20px;text-align:center;color:var(--dim)}
+@media (max-width:720px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .awards{grid-template-columns:1fr}
+  .hd h1{font-size:22px}
+  .kpi .v{font-size:24px}
+  .sky{grid-template-columns:30px repeat(5,1fr);padding:6px;gap:3px}
+  .sky .dd span{display:none}
+  .sky .dd{aspect-ratio:1/.8}
+  .sky .dd svg{width:100%;margin-top:0}
+  .sky .later{display:none}
+  #skyMore{display:block!important}
+  .asof{text-align:left}
+  .ptable col.c0{width:104px}
+  .ptable td.bk{position:sticky;left:0;background:#fff;z-index:1;font-size:13px}
+  .chip{font-size:11px;line-height:1.2}
+  .bars{height:180px}
+}
+@media print{.weeks,.tip{display:none}section.card,.kpi{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="wrap">
+    <div class="top">
+      <div><div class="brand">IM HYO SUN SCIENCE · 독수공방 4기</div><h1 id="who">학습 리포트</h1></div>
+      <p class="asof" id="asof"></p>
+    </div>
+    <div class="course"><div class="lab"><span>1/4 시작</span><span id="courseTxt"></span><span>2/26 수료</span></div><div class="bar" id="courseBar"></div></div>
+  </div>
+</header>
+<div class="demo" id="demo" hidden>예시 화면입니다. 가상의 학생 기록으로 만들었습니다. 실제 리포트는 학생마다 보내 드리는 주소로 열립니다.</div>
+
+<main class="wrap" id="main">
+  <nav class="weeks" id="weeks" aria-label="주 고르기"></nav>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>요일별 순공부 시간 <small id="barSub"></small></h2>
+    <p class="sub">선생님이 교시마다 자리를 확인해 계산합니다. 연한 막대는 그날 공부할 수 있었던 시간(다른 학원 시간 제외)입니다.</p>
+    <div class="bars" id="bars"></div>
+    <div class="xl" id="xl"></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>자리를 지킨 시간</span><span><i style="background:var(--stone)"></i>공부할 수 있었던 시간</span></div>
+    <details class="tbl"><summary>표로 보기</summary><table id="barTbl"></table></details>
+  </section>
+
+  <section class="card">
+    <h2>나의 방학 밤하늘 <small>교시 하나 = 별 하나, 하루 = 북두칠성</small></h2>
+    <p class="sub">자리를 지킨 교시마다 별이 칠해집니다. 학생이 플래너에 직접 칠하는 밤하늘과 같은 모양입니다.</p>
+    <div class="sky" id="sky"></div>
+    <p class="sub" id="skyMore" style="margin:8px 0 0;text-align:center"></p>
+    <div class="skyleg">
+      <span><svg viewBox="-5 -5 10 10" data-s="f"></svg>자리를 지킨 교시</span>
+      <span><svg viewBox="-5 -5 10 10" data-s="x"></svg>자리에 없던 교시</span>
+      <span><svg viewBox="-5 -5 10 10" data-s="a"></svg>다른 학원</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>진도 사다리 <small>방학 동안 끝낼 책, 주마다 어디까지 갔는지</small></h2>
+    <p class="sub">첫날 선생님과 함께 정한 주별 목표에 도착했는지 금요일마다 확인합니다.</p>
+    <div class="pscroll"><table class="ptable" id="ptable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>선생님 한마디</h2>
+    <p class="sub">매주 금요일에 적습니다.</p>
+    <div class="memos" id="memos"></div>
+  </section>
+
+  <section class="card">
+    <h2>시상 진행 상황 <small id="awSub"></small></h2>
+    <p class="sub">기준을 넘으면 모두 수상합니다. 학생끼리 경쟁하지 않습니다. 방학 마지막 날 확정합니다.</p>
+    <div class="awards" id="awards"></div>
+  </section>
+
+  <div class="foot">
+    <p class="warn">이 주소는 보호자님께만 보내 드린 것입니다. 다른 분께 전달하지 말아 주세요.</p>
+    <p>궁금하신 점은 언제든지 문의해 주세요. 📞 <a href="tel:010-2520-0801">010-2520-0801</a></p>
+    <p><a href="../../">임효선과학 홈으로</a></p>
+  </div>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";   // 관리 화면과 같은 Apps Script
+const PER = [["10:00","11:20",80],["11:30","12:30",60],["13:30","14:50",80],["15:00","16:20",80],["16:30","18:00",90],["19:00","20:20",80],["20:30","21:40",70]];
+const NUM = ["①","②","③","④","⑤","⑥","⑦"], DOW = ["월","화","수","목","금"];
+const START = new Date(2027,0,4), WEEKS = 8, LATE = "09:40", DAILY_GOAL = 420;
+const ABCD = ["A","B","C","D"], PTXT = {ok:"도착 ✓", near:"조금 못 미침", late:"밀림"};
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const md = s => { const [y,m,d] = s.split("-").map(Number); return m+"/"+d; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hmin(m){ m = Math.round(m); const h = Math.floor(m/60), r = m%60; return ((h ? h+"시간" : "")+(h && r ? " " : "")+(r ? r+"분" : "")) || "0분"; }
+function hm2(m){ m = Math.round(m); return Math.floor(m/60)+":"+pad(m%60); }
+const dayOf = (w, i) => { const x = new Date(START); x.setDate(x.getDate()+w*7+i); return dkey(x); };
+
+/* 예시(가상의 학생). 실제 주소(?k=…)는 Apps Script가 같은 모양으로 돌려준다:
+   {name, asOf, days:{날짜:{in, per:"7글자 O/X/H/-", plan, abs}}, books:[A~D], prog:{월요일:[상태×4]}, memos:{월요일:글}, done} */
+const DEMO = {
+  name:"예시 학생", asOf:"2027-01-22",
+  days:{
+    "2027-01-04":{in:"09:28",per:"OOOOOOO",plan:1}, "2027-01-05":{in:"09:31",per:"OOHHOOO",plan:1}, "2027-01-06":{in:"09:42",per:"OOOOOXO",plan:1},
+    "2027-01-07":{in:"09:25",per:"OOHHOOO",plan:1}, "2027-01-08":{in:"09:30",per:"OOOOOOO",plan:1},
+    "2027-01-11":{in:"09:27",per:"OOOOOOO",plan:1}, "2027-01-12":{in:"09:33",per:"OOHHOOX",plan:1}, "2027-01-13":{in:"09:29",per:"OOOOOOO",plan:1},
+    "2027-01-14":{in:"09:30",per:"OOHHOOO",plan:1}, "2027-01-15":{in:"09:26",per:"OXOOOOO",plan:0},
+    "2027-01-18":{in:"09:24",per:"OOOOOOO",plan:1}, "2027-01-19":{in:"09:30",per:"OOHHOOO",plan:1}, "2027-01-20":{abs:"병원 진료 (보호자 연락)"},
+    "2027-01-21":{in:"09:28",per:"OOHHOOO",plan:1}, "2027-01-22":{in:"09:27",per:"OOOOOOO",plan:1}
+  },
+  books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"],
+  prog:{"2027-01-04":["ok","ok","near","ok"],"2027-01-11":["ok","ok","ok","near"],"2027-01-18":["ok","near","ok","ok"]},
+  memos:{
+    "2027-01-04":"첫 주부터 진도 사다리를 계획대로 따라가고 있습니다. 다른 학원에 다녀온 뒤 바로 자리에 앉는 연습을 하고 있습니다.",
+    "2027-01-11":"통합과학 1단원 문제를 다 풀었습니다. 금요일 오전에 졸음이 있어 쉬는 시간 관리를 함께 보고 있습니다.",
+    "2027-01-18":"수요일 병원 진료로 하루 쉬었지만, 나머지 날은 모두 자리를 지켰습니다. 영어 단어는 다음 주에 나눠서 채우겠습니다."
+  },
+  done:0
+};
+
+let D = null, sel = null, nowW = 0;
+function perStr(r){ return ((r && r.per) || "").padEnd(7,"-").slice(0,7); }
+function dayStat(r){
+  const p = perStr(r); let seat = 0, poss = 0, cap = 0;
+  for(let i=0;i<7;i++){ if(p[i]==="H") continue; cap += PER[i][2]; if(p[i]==="-") continue; poss++; if(p[i]==="O"){ seat++; } }
+  let m = 0; for(let i=0;i<7;i++) if(p[i]==="O") m += PER[i][2];
+  return {m, cap, seat, poss};
+}
+function statsFor(keys){
+  let op = 0, att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0;
+  keys.forEach(k => { const r = D.days[k]; if(!r) return; op++; if(r.abs || !r.in) return; att++; if(r.in > LATE) late++; if(r.plan) plan++;
+    const s = dayStat(r); total += s.m; seat += s.seat; poss += s.poss; });
+  return {op, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
+}
+function weekKeys(w){ return [0,1,2,3,4].map(i => dayOf(w,i)).filter(k => k <= D.asOf); }
+function allKeys(){ const a = []; for(let w=0; w<=nowW; w++) a.push(...weekKeys(w)); return a; }
+
+function render(){
+  $("who").innerHTML = esc(D.name)+"<small>학습 리포트</small>";
+  const a = D.asOf.split("-").map(Number), asD = new Date(a[0],a[1]-1,a[2]);
+  nowW = Math.min(WEEKS-1, Math.floor((asD-START)/864e5/7));
+  $("asof").innerHTML = (a[1])+"월 "+a[2]+"일 ("+"일월화수목금토"[asD.getDay()]+") 기준<br><b>"+(nowW+1)+"주차</b> / 8주";
+  const dayIdx = (asD.getDay()+6)%7;
+  $("courseBar").innerHTML = Array.from({length:WEEKS},(_,w)=>'<i class="'+(w<nowW?"done":w===nowW?"now":"")+'" style="--p:'+Math.round((dayIdx+1)/5*100)+'%"></i>').join("");
+  $("courseTxt").textContent = "수료까지 "+(WEEKS-nowW-1)+"주 남음";
+  if(sel===null) sel = nowW;
+  $("weeks").innerHTML = Array.from({length:nowW+1},(_,w)=>w).map(w => '<button type="button" data-w="'+w+'" aria-pressed="'+(sel===w)+'">'+(w+1)+'주<small>'+md(dayOf(w,0))+'~</small></button>').join("")+
+    '<button type="button" data-w="all" aria-pressed="'+(sel==="all")+'">전체<small>누적</small></button>';
+  renderKpis(); renderBars(); renderSky(); renderProg(); renderMemos(); renderAwards();
+}
+$("weeks").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; sel = b.dataset.w==="all" ? "all" : +b.dataset.w; render(); });
+
+function renderKpis(){
+  const keys = sel==="all" ? allKeys() : weekKeys(sel), s = statsFor(keys);
+  let prev = sel!=="all" && sel>0 ? statsFor(weekKeys(sel-1)) : null;
+  if(prev && !prev.att) prev = null;   // 지난주 출석 기록이 없으면 비교하지 않음
+  const pct = s.poss ? Math.round(s.seat/s.poss*100) : 0;
+  const delta = (cur, old, unit) => { if(old==null) return ""; const d = cur-old; if(!d) return '지난주와 같음'; return '지난주보다 <b>'+(d>0?"+":"−")+unit(Math.abs(d))+'</b>'; };
+  const pp = prev && prev.poss ? Math.round(prev.seat/prev.poss*100) : null;
+  $("kpis").innerHTML = [
+    ['출석', s.att+'<small>/ '+s.op+'일</small>', s.late ? '지각 '+s.late+'번' : '지각 없음', s.op ? s.att/s.op : 0],
+    ['순공부', hmin(s.total).replace(/(\d+)(시간|분)/g,'$1<small>$2</small>'), '하루 평균 '+hmin(s.avg)+(prev ? ' · '+delta(s.avg, prev.avg, hmin) : ''), Math.min(1, s.avg/DAILY_GOAL)],
+    ['자리를 지킨 교시', pct+'<small>%</small>', s.seat+' / '+s.poss+'교시'+(pp!=null ? ' · '+delta(pct, pp, x=>x+'%p') : ''), pct/100],
+    ['플래너 제출', s.plan+'<small>/ '+s.att+'일</small>', '21:40 제출하고 하원', s.att ? s.plan/s.att : 0]
+  ].map(k => '<div class="kpi"><span class="k">'+k[0]+'</span><span class="v">'+k[1]+'</span><span class="d">'+k[2]+'</span><div class="meter"><i style="width:'+Math.round(k[3]*100)+'%"></i></div></div>').join("");
+}
+
+function renderBars(){
+  const keys = sel==="all" ? allKeys() : [0,1,2,3,4].map(i => dayOf(sel,i));
+  const max = 540, n = keys.length;
+  $("barSub").textContent = sel==="all" ? "1주 ~ "+(nowW+1)+"주" : (sel+1)+"주 ("+md(keys[0])+"~"+md(keys[4])+")";
+  $("bars").style.gridTemplateColumns = $("xl").style.gridTemplateColumns = "repeat("+n+",1fr)";
+  const dense = n > 10;
+  let rows = '<tr><th>날짜</th><th>자리를 지킨 시간</th><th>공부할 수 있던 시간</th></tr>';
+  $("bars").innerHTML = keys.map(k => {
+    const r = D.days[k], future = k > D.asOf;
+    if(!r || future) return '<div class="bcol"></div>';
+    if(r.abs || !r.in){ rows += '<tr><td>'+md(k)+'</td><td colspan="2">결석</td></tr>';
+      return '<div class="bcol abs" tabindex="0" data-tip="<b>'+md(k)+'</b> 결석<br>'+esc(r.abs||"")+'"><div class="track"><span class="bval">결석</span></div></div>'; }
+    const s = dayStat(r);
+    rows += '<tr><td>'+md(k)+'</td><td>'+hmin(s.m)+'</td><td>'+hmin(s.cap)+'</td></tr>';
+    const tip = '<b>'+md(k)+'</b> 자리를 지킨 시간 '+hmin(s.m)+'<br>공부할 수 있던 시간 '+hmin(s.cap)+'<br>'+perStr(r).split("").map((c,i)=>NUM[i]+(c==="O"?"○":c==="H"?"학원":c==="X"?"✕":"·")).join(" ");
+    return '<div class="bcol" tabindex="0" data-tip="'+esc(tip)+'"><div class="track" style="height:'+(s.cap/max*100)+'%"><div class="fill" style="height:'+(s.cap ? s.m/s.cap*100 : 0)+'%"></div>'+(dense?'':'<span class="bval">'+hm2(s.m)+'</span>')+'</div></div>';
+  }).join("");
+  $("xl").innerHTML = keys.map(k => { const [y,m,d] = k.split("-").map(Number), w = DOW[(new Date(y,m-1,d).getDay()+6)%7];
+    return dense ? '<span>'+(w==="월"?m+"/"+d:"")+'</span>' : '<span><b>'+w+'</b>'+m+'/'+d+'</span>'; }).join("");
+  $("barTbl").innerHTML = rows;
+}
+// 막대 말풍선
+(function(){
+  const tip = $("tip");
+  function show(el, x, y){ tip.innerHTML = el.dataset.tip; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth-w-8, x-w/2))+"px"; tip.style.top = Math.max(8, y-h-12)+"px"; }
+  document.addEventListener("pointermove", e => { const el = e.target.closest("[data-tip]"); if(el) show(el, e.clientX, el.getBoundingClientRect().top+ (e.pointerType==="touch"?0:20)); else tip.hidden = true; });
+  document.addEventListener("focusin", e => { const el = e.target.closest("[data-tip]"); if(el){ const r = el.getBoundingClientRect(); show(el, r.left+r.width/2, r.top+20); } });
+  document.addEventListener("focusout", () => tip.hidden = true);
+  document.addEventListener("pointerdown", e => { const el = e.target.closest("[data-tip]"); if(el){ const r = el.getBoundingClientRect(); show(el, r.left+r.width/2, r.top+20); } else tip.hidden = true; });
+})();
+
+/* 밤하늘 */
+const NS = "http://www.w3.org/2000/svg";
+function starPts(cx,cy,r){ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.48:r; p.push((cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2)); } return p.join(" "); }
+function star(svg,cx,cy,r,s){
+  const g = document.createElementNS(NS,"polygon"); g.setAttribute("points",starPts(cx,cy,r));
+  g.setAttribute("fill", s==="f" ? "#d9aa4f" : "#fff"); g.setAttribute("stroke", s==="f" ? "#b08a4a" : s==="x" ? "#8a90a0" : "#c9c1b0");
+  g.setAttribute("stroke-width", r/7); g.setAttribute("stroke-linejoin","round"); svg.appendChild(g);
+  if(s==="a"){ const l = document.createElementNS(NS,"line"); l.setAttribute("x1",cx-r*.85); l.setAttribute("y1",cy+r*.85); l.setAttribute("x2",cx+r*.85); l.setAttribute("y2",cy-r*.85); l.setAttribute("stroke","#8a90a0"); l.setAttribute("stroke-width",r/5); svg.appendChild(l); }
+}
+const P = [[4,9],[15,5],[26,8],[36,14],[55,6],[56,23],[39,26]], L = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
+function dipper(st){
+  const svg = document.createElementNS(NS,"svg"); svg.setAttribute("viewBox","-1 -1 62 32");
+  L.forEach(e => { const l = document.createElementNS(NS,"line"); l.setAttribute("x1",P[e[0]][0]); l.setAttribute("y1",P[e[0]][1]); l.setAttribute("x2",P[e[1]][0]); l.setAttribute("y2",P[e[1]][1]); l.setAttribute("stroke","#ddd5c4"); l.setAttribute("stroke-width",.6); svg.appendChild(l); });
+  P.forEach((p,i) => star(svg,p[0],p[1],4.8,st[i]||"")); return svg;
+}
+document.querySelectorAll(".skyleg svg").forEach(s => star(s,0,.3,4.2,s.dataset.s));
+function renderSky(){
+  const sky = $("sky"); sky.innerHTML = '<div></div>'+DOW.map(d => '<div class="hh">'+d+'</div>').join("");
+  for(let w=0; w<WEEKS; w++){
+    const later = w > nowW+1 ? " later" : "";
+    const wk = document.createElement("div"); wk.className = "wk"+later; wk.innerHTML = (w+1)+"주<small>"+md(dayOf(w,0))+"</small>"; sky.appendChild(wk);
+    for(let i=0;i<5;i++){
+      const k = dayOf(w,i), r = D.days[k], c = document.createElement("div");
+      c.className = "dd"+later+(k > D.asOf ? " future" : "")+(sel===w ? " cur" : "")+(r && (r.abs || !r.in) ? " off" : "");
+      c.innerHTML = '<span>'+md(k)+'</span>';
+      const p = perStr(r), st = r && r.in ? p.split("").map(ch => ch==="O"?"f":ch==="H"?"a":ch==="X"?"x":"") : [];
+      c.appendChild(dipper(st)); sky.appendChild(c);
+    }
+  }
+}
+
+function renderProg(){
+  const bs = D.books.map((b,i)=>[b,i]).filter(x => x[0]);
+  let h = '<colgroup><col class="c0">'+'<col>'.repeat(WEEKS)+'</colgroup><tr><th>책</th>'+Array.from({length:WEEKS},(_,w)=>'<th>'+(w+1)+'주</th>').join("")+'</tr>';
+  h += bs.map(([b,i]) => '<tr><td class="bk"><i>'+ABCD[i]+'</i>'+esc(b)+'</td>'+Array.from({length:WEEKS},(_,w)=>{
+    const p = (D.prog[dayOf(w,0)]||[])[i];
+    return '<td>'+(p ? '<span class="chip '+p+'">'+PTXT[p]+'</span>' : '<span class="chip none">'+(w<=nowW?"확인 전":"")+'</span>')+'</td>';
+  }).join("")+'</tr>').join("");
+  $("ptable").innerHTML = h;
+  $("ptable").style.minWidth = "700px";
+  $("skyMore").textContent = nowW+2 < WEEKS ? "휴대폰에서는 다음 주까지만 보입니다. 컴퓨터에서는 8주 전체가 보입니다." : "";
+}
+function renderMemos(){
+  const ks = Object.keys(D.memos).sort().reverse();
+  $("memos").innerHTML = ks.length ? ks.map(k => { const w = Math.round((new Date(...k.split("-").map((v,i)=>i===1?v-1:+v))-START)/864e5/7);
+    return '<div class="memo"><div class="w">'+(w+1)+'주 ('+md(k)+'~'+md(dayOf(w,4))+')</div><p>'+esc(D.memos[k])+'</p></div>'; }).join("") : '<p class="sub">아직 적은 한마디가 없습니다.</p>';
+}
+function renderAwards(){
+  const s = statsFor(allKeys()), rate = s.op ? s.att/s.op : 0, nb = D.books.filter(Boolean).length, need = Math.ceil(nb/2);
+  $("awSub").textContent = "1주 ~ "+(nowW+1)+"주 기록 기준";
+  const card = (name, on, rule, now, val, mark) => '<div class="aw"><div class="t"><b>'+name+'</b><span class="st '+(on?"on":"go")+'">'+(on?"기준 넘음":"진행 중")+'</span></div>'+
+    '<span class="rule">'+rule+'</span><span class="now">'+now+'</span><div class="gauge"><i style="width:'+Math.min(100,val*100)+'%"></i><u style="left:calc('+mark*100+'% - 1px)"></u></div></div>';
+  $("awards").innerHTML =
+    card("꾸준함", rate>=.95 && s.late<=3, "출석률 95% 이상, 지각 3번 이하", "출석률 <b>"+Math.round(rate*100)+"%</b> · 지각 <b>"+s.late+"</b>번", rate, .95)+
+    card("몰입", s.avg>=DAILY_GOAL, "하루 평균 순공부 7시간 이상", "하루 평균 <b>"+hmin(s.avg)+"</b>", s.avg/540, DAILY_GOAL/540)+
+    card("성장", nb && D.done>=need, "고른 책 "+nb+"권 중 "+need+"권 이상 끝까지", "끝낸 책 <b>"+D.done+"</b> / "+nb+"권", nb ? D.done/nb : 0, nb ? need/nb : .5);
+}
+
+/* 시작: 열쇠가 없으면 예시 화면 */
+(function(){
+  const k = new URLSearchParams(location.search).get("k");
+  if(!k){ D = DEMO; $("demo").hidden = false; render(); return; }
+  const stop = msg => { $("main").innerHTML = '<div class="msg">'+msg+'<br><br>문의 <a href="tel:010-2520-0801">010-2520-0801</a></div>'; };
+  $("main").insertAdjacentHTML("afterbegin", '<div class="msg" id="loading">리포트를 불러오는 중입니다…</div>');
+  fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"report", k:k.trim().toLowerCase()})})
+    .then(r => r.json()).then(j => {
+      const l = $("loading"); if(l) l.remove();
+      if(!j.ok){ stop(j.err==="key" ? "주소가 맞지 않거나 새 주소로 바뀌었습니다.<br>학원에서 보내 드린 최근 문자의 주소로 열어 주세요." : j.err==="locked" ? "잠시 뒤에 다시 열어 주세요." : "리포트를 불러오지 못했습니다."); return; }
+      if(j.asOf < dkey(START)){ $("who").innerHTML = esc(j.name)+"<small>학습 리포트</small>"; stop("독수공방 4기는 2027년 1월 4일(월)에 시작합니다.<br>시작하면 이 주소에서 매일의 기록을 보실 수 있습니다."); return; }
+      const last = dayOf(WEEKS-1, 4); if(j.asOf > last) j.asOf = last;
+      j.books = Array.isArray(j.books) ? j.books : []; j.prog = j.prog || {}; j.memos = j.memos || {}; j.days = j.days || {};
+      D = j; render();
+    })
+    .catch(() => stop("인터넷 연결을 확인한 뒤 다시 열어 주세요."));
+})();
+</script>
+</body>
+</html>
