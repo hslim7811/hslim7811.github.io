@@ -89,6 +89,19 @@ nav .logo{font-family:var(--head);font-weight:900;color:#f2c879;margin-right:8px
 .bar.s i{background:#9fb4b2}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 
+.grade{margin-top:40px;max-width:900px}
+.grade .row{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:start;margin-top:14px}
+.grade .lab{font-weight:700;color:var(--deep);font-size:15px;line-height:44px}
+.gband{display:flex;gap:2px;height:44px;border-radius:8px;overflow:hidden}
+.gband span{display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--deep);min-width:0;overflow:hidden}
+.gband .a{background:var(--amber);color:#fff}
+.gband .d1{background:#1f7a74;color:#fff}.gband .d2{background:#3a8c86;color:#fff}.gband .d3{background:#5a9f99;color:#fff}
+.gband .d4{background:#7cb2ad}.gband .d5{background:#9cc5c1}.gband .d6{background:#b8d6d3}.gband .d7{background:#d0e4e2}.gband .d8{background:#e3efee}
+.ticks{position:relative;height:22px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.span2{position:relative;height:30px}
+.span2 i{position:absolute;top:0;height:8px;border:2px solid var(--amber);border-top:0;border-radius:0 0 4px 4px}
+.span2 b{position:absolute;top:10px;font-size:14px;color:var(--amber);white-space:nowrap}
 .steps{display:grid;gap:18px}
 .step{display:grid;grid-template-columns:150px 1fr;gap:22px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px}
 .step .who{font-family:var(--head);font-weight:900;font-size:22px;color:var(--deep)}
@@ -131,6 +144,9 @@ footer .in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   .units{grid-template-columns:1fr}
   .step{grid-template-columns:1fr;gap:10px}
   .bar{grid-template-columns:96px 1fr 48px}
+  .grade .row{grid-template-columns:1fr;gap:4px}
+  .grade .lab{line-height:1.4}
+  .gband span{font-size:11px;letter-spacing:-.03em}
   .tbl{font-size:14px}
   .tbl th,.tbl td{padding:10px}
 }
@@ -184,6 +200,21 @@ footer .in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <tr><th>고교 내신</th><td>9등급 상대평가 (1등급 4%)</td><td class="new">5등급 상대평가 (1등급 10%)</td></tr>
     </tbody>
   </table></div>
+
+  <div class="grade" role="img" aria-label="내신 등급 비율 비교. 9등급제는 1등급 상위 4%, 2등급 11%까지, 3등급 23%, 4등급 40%까지. 5등급제는 1등급 상위 10%, 2등급 34%, 3등급 66%, 4등급 90%, 5등급 100%까지. 5등급제에서는 상위 11%부터 34%까지가 모두 같은 2등급입니다.">
+    <h3>내신 등급, 이렇게 바뀝니다 <small style="font-family:var(--body);font-weight:400">· 상위 몇 %까지가 그 등급인지</small></h3>
+    <div class="row"><div class="lab">9등급제</div><div>
+      <div class="gband"><span class="a" style="flex:4">1</span><span class="d1" style="flex:7">2</span><span class="d2" style="flex:12">3</span><span class="d3" style="flex:17">4</span><span class="d4" style="flex:20">5</span><span class="d5" style="flex:17">6</span><span class="d6" style="flex:12">7</span><span class="d7" style="flex:7">8</span><span class="d8" style="flex:4">9</span></div>
+      <div class="ticks"><span style="left:4%">4%</span><span style="left:23%">23%</span><span style="left:40%">40%</span></div>
+    </div></div>
+    <div class="row"><div class="lab">5등급제</div><div>
+      <div class="gband"><span class="a" style="flex:10">1등급</span><span class="d1" style="flex:24">2등급</span><span class="d3" style="flex:32">3등급</span><span class="d5" style="flex:24">4등급</span><span class="d7" style="flex:10">5등급</span></div>
+      <div class="ticks"><span style="left:10%">10%</span><span style="left:34%">34%</span><span style="left:66%">66%</span><span style="left:90%">90%</span></div>
+      <div class="span2"><i style="left:10%;width:24%"></i><b style="left:10%">상위 11%도 34%도 같은 2등급</b></div>
+    </div></div>
+  </div>
+  <div class="callout t" style="margin-top:12px"><b>1등급은 넓어졌지만, 놓치면 더 멀어집니다</b> · 1등급은 상위 4%에서 10%로 넓어졌습니다. 하지만 1등급을 놓치면 상위 11% 학생이든 34% 학생이든 똑같이 2등급입니다. 9등급제였다면 2등급부터 4등급까지로 나뉘던 학생들이 한 등급으로 묶이므로, <b>1등급 안에 드는 것</b>이 훨씬 중요해집니다.</div>
+
   <div class="callout"><b>핵심 의미</b> · 인문계 학생도 통합과학을, 자연계 학생도 통합사회를 봅니다. 과학을 “선택하지 않는” 길이 없어졌고, 수능 과학 점수가 문·이과 모두의 정시 결과에 들어갑니다.</div>
 </div></section>
 
