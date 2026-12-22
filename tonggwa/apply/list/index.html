@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>설명회 신청 명단 · 선생님</title>
+<meta name="theme-color" content="#0f2a2e">
+<link rel="icon" href="../../../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f6f4ee;--paper:#fff;--ink:#1b2426;--dim:#5b6669;--line:#e2ded3;--deep:#0f2a2e;--teal:#1f7a74;--teal2:#e3f1ef;--amber:#c8832a;--gold:#f2c879;--red:#b4452f;--head:"Noto Serif KR",serif;--body:"IBM Plex Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;word-break:keep-all}
+.in{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--deep);color:#fff;padding:18px 0}
+header small{color:var(--gold);letter-spacing:.08em;font-size:12px;font-weight:700}
+header h1{font-family:var(--head);font-size:22px;margin:2px 0 0}
+main{padding:18px 0 60px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-family:var(--head);font-size:18px;color:var(--deep);margin:0 0 10px}
+label{display:block;font-weight:600;font-size:14px;color:var(--deep);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfcabd;border-radius:10px;background:#fff}
+textarea{min-height:120px}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:10px 14px;border:1px solid var(--deep);background:var(--deep);color:#fff;font-weight:600;min-height:44px}
+button.ghost{background:#fff;color:var(--deep)}
+button.sent{background:var(--teal2);border-color:var(--teal);color:var(--teal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.sum span{background:var(--teal2);color:var(--deep);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.sum span.all{background:var(--deep);color:#fff}
+.p{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.p:first-child{border-top:0}
+.p .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.p b{font-size:17px}
+.p .dim,.dim{color:var(--dim);font-size:14px}
+.p .q{background:#faf8f3;border-radius:8px;padding:8px 10px;font-size:14px}
+.tag{font-size:12px;border-radius:99px;padding:1px 8px;background:#f3ede0;color:var(--amber);font-weight:700}
+.tag.ok{background:var(--teal2);color:var(--teal)}
+pre{white-space:pre-wrap;background:#faf8f3;border:1px dashed var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:14px;margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;z-index:9}
+[hidden]{display:none!important}
+#app{display:grid;gap:16px}
+.ver{text-align:center;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="in"><small>TONGGWA · SEMINAR</small><h1>설명회 신청 명단</h1></div></header>
+<main><div class="in" style="display:grid;gap:16px">
+
+  <section class="card" id="login">
+    <h2>선생님코드</h2>
+    <input type="password" id="code" autocomplete="current-password" placeholder="선생님코드">
+    <div class="row"><button id="loginBtn" type="button">명단 열기</button></div>
+    <p class="dim" id="loginMsg"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>신청 현황</h2>
+      <div class="sum" id="sum"></div>
+      <div class="row"><button class="ghost" id="reload" type="button">새로 불러오기</button><button class="ghost" id="copyNums" type="button">번호 모두 복사</button></div>
+    </section>
+
+    <section class="card">
+      <h2>줌 주소 문자</h2>
+      <p class="dim">줌 주소와 암호는 이 기기에만 저장되고 시트나 사이트에는 올라가지 않습니다. 휴대폰에서 <b>문자 열기</b>를 누르면 그 분 번호로 문자 앱이 열립니다.</p>
+      <label for="zoom">줌 회의 주소</label>
+      <input type="url" id="zoom" placeholder="https://us06web.zoom.us/j/...">
+      <label for="pw">회의 암호 (있으면)</label>
+      <input type="text" id="pw">
+      <label for="tpl">문자 내용 <span class="dim">({이름} {주소} {암호} 가 바뀝니다)</span></label>
+      <textarea id="tpl"></textarea>
+      <div class="row"><button class="ghost" id="tplReset" type="button">처음 문구로</button></div>
+      <pre id="preview"></pre>
+    </section>
+
+    <section class="card">
+      <h2>명단 <span class="dim" id="cnt"></span></h2>
+      <div id="list"></div>
+    </section>
+  </div>
+  <p class="ver">화면 버전 1222-1</p>
+</div></main>
+<div id="toast" hidden></div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzWhRu7QudkUxZ2WnWeFo_Vs9TiTag7A3S09kkG2GvV1OEypF41PYqtsG2Pv_361gj2/exec";   // 설명회 신청 Apps Script 웹 앱 주소 (신청 페이지와 같은 주소)
+const CODE_KEY = "tonggwa.apply.code", ZOOM_KEY = "tonggwa.apply.zoom";
+const DEF_TPL = "[임효선과학] {이름} 학생 보호자님, 통합과학 학습전략 설명회 신청 감사합니다.\n\n12월 28일(월) 오후 8시, 줌으로 진행합니다.\n접속: {주소}\n암호: {암호}\n\n7시 50분부터 들어오실 수 있습니다. 문의 010-2520-0801";
+const $ = id => document.getElementById(id);
+const ua = navigator.userAgent, isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1), isMobile = isIOS || /Android/i.test(ua);
+const digits = s => String(s||"").replace(/\D/g, "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", setup:"Apps Script에 TEACHER_CODE를 넣어 주세요."};
+let code = localStorage.getItem(CODE_KEY) || "", rows = [];
+function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3000); }
+async function call(action, data={}){
+  if(!API) throw Object.assign(new Error("신청서 Apps Script 주소가 아직 없습니다."), {kind:"api"});
+  const r = await fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, code})});
+  const j = await r.json();
+  if(!j.ok){ const e = new Error(ERR[j.err] || j.err || "오류"); e.kind = j.err; throw e; }
+  return j;
+}
+function zoomCfg(){ try{ return JSON.parse(localStorage.getItem(ZOOM_KEY)) || {}; }catch(e){ return {}; } }
+function saveZoom(){ localStorage.setItem(ZOOM_KEY, JSON.stringify({zoom:$("zoom").value.trim(), pw:$("pw").value.trim(), tpl:$("tpl").value})); preview(); }
+function text(p){
+  const z = zoomCfg();
+  let t = (z.tpl || DEF_TPL).replaceAll("{이름}", p.name).replaceAll("{주소}", z.zoom || "(줌 주소를 넣어 주세요)").replaceAll("{암호}", z.pw || "");
+  if(!z.pw) t = t.replace(/\n?암호: *\n/, "\n");
+  if(p.who === "학생") t = t.replace(p.name+" 학생 보호자님", p.name+" 학생");
+  return t;
+}
+function preview(){ $("preview").textContent = text(rows[0] || {name:"홍길동", who:"학부모"}); }
+function render(){
+  const by = {}; rows.forEach(r => by[r.grade] = (by[r.grade]||0)+1);
+  $("sum").innerHTML = '<span class="all">전체 '+rows.length+'명</span>'+Object.keys(by).map(g => '<span>'+esc(g)+' '+by[g]+'</span>').join("")+
+    '<span>문자 보냄 '+rows.filter(r => r.sent).length+'</span>';
+  $("cnt").textContent = rows.length ? "(신청 순서)" : "";
+  $("list").innerHTML = rows.length ? rows.map((r, i) =>
+    '<div class="p"><div class="top"><b>'+(i+1)+'. '+esc(r.name)+'</b><span class="tag">'+esc(r.grade)+'</span>'+(r.school?'<span class="dim">'+esc(r.school)+'</span>':'')+
+    (r.ads?'<span class="tag ok">수업 안내 동의</span>':'')+'</div>'+
+    '<div class="dim">'+esc(r.who||"")+' · <a href="tel:'+digits(r.phone)+'">'+esc(r.phone)+'</a> · 신청 '+esc(r.at)+'</div>'+
+    (r.question?'<div class="q">'+esc(r.question)+'</div>':'')+
+    '<div class="row"><button type="button" class="'+(r.sent?'sent':'')+'" data-sms="'+i+'">'+(r.sent?'문자 다시 열기 · 보냄 '+esc(r.sent):'문자 열기')+'</button></div></div>').join("")
+    : '<p class="dim">아직 신청이 없습니다.</p>';
+  preview();
+}
+async function load(){
+  try{ const j = await call("list"); rows = j.rows; localStorage.setItem(CODE_KEY, code); $("login").hidden = true; $("app").hidden = false; render(); }
+  catch(e){ $("login").hidden = false; $("app").hidden = true; $("loginMsg").textContent = e.message; }
+}
+$("loginBtn").onclick = () => { code = $("code").value.trim(); if(code) load(); };
+$("code").addEventListener("keydown", e => { if(e.key==="Enter") $("loginBtn").click(); });
+$("reload").onclick = () => load().then(() => toast("명단을 새로 불러왔습니다."));
+$("copyNums").onclick = async () => {
+  const s = rows.map(r => digits(r.phone)).filter(Boolean).join(", ");
+  try{ await navigator.clipboard.writeText(s); toast(rows.length+"명 번호를 복사했습니다."); }catch(e){ prompt("번호를 복사하세요", s); }
+};
+["zoom","pw","tpl"].forEach(id => $(id).addEventListener("input", saveZoom));
+$("tplReset").onclick = () => { $("tpl").value = DEF_TPL; saveZoom(); };
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-sms]"); if(!b) return;
+  const r = rows[+b.dataset.sms];
+  if(!zoomCfg().zoom){ toast("먼저 줌 회의 주소를 넣어 주세요."); $("zoom").focus(); return; }
+  const body = text(r), num = digits(r.phone);
+  try{ const j = await call("sent", {row:r.row}); r.sent = j.sent; render(); }catch(err){ toast("보냄 표시를 저장하지 못했습니다: "+err.message); }
+  if(isMobile) location.href = isIOS ? "sms:"+num+"&body="+encodeURIComponent(body) : "sms:"+num+"?body="+encodeURIComponent(body);
+  else { try{ await navigator.clipboard.writeText(body); toast("문자 내용을 복사했습니다. 받는 사람: "+r.phone); }catch(err){ prompt("받는 사람 "+r.phone, body); } }
+});
+const z = zoomCfg(); $("zoom").value = z.zoom || ""; $("pw").value = z.pw || ""; $("tpl").value = z.tpl || DEF_TPL;
+if(code) load(); else preview();
+</script>
+</body>
+</html>
