@@ -162,6 +162,19 @@ function report(q) {
   if (!stu) { cache.put("rfails", String(bad + 1), 600); return { ok: false, err: "key" }; }
   return { ok: true, name: stu.name, asOf: today(), ...record(stu) };
 }
+const LATE = "09:40";
+/** 그날 그 학생이 다른 학원에 가는 교시면 true (p = 0~6). 학원시간표 "월34,수5" 기준 */
+function schedHas(stu, date, p) {
+  const day = "일월화수목금토"[new Date(date + "T00:00:00Z").getUTCDay()];
+  return stu.sched.split(",").some(x => x[0] === day && x.slice(1).indexOf(String(p + 1)) >= 0);
+}
+/** 지각: 09:40을 넘겨 등원. 첫 교시에 다른 학원이 있는 날은 지각으로 세지 않는다 (2026-12-24) */
+function isLate(stu, date, x) { return !!x.in && x.in > LATE && !schedHas(stu, date, 0) && String(x.per || "")[0] !== "H"; }
+/** 등원하기 전에 지나간 다른 학원 교시(빈칸)를 H로 채운다. 마지막으로 체크한 교시보다 앞만 */
+function fillPer(stu, date, per) {
+  const p = (String(per || "") + "-------").slice(0, 7), last = p.replace(/-+$/, "").length;
+  return p.split("").map((c, i) => c === "-" && i < last && schedHas(stu, date, i) ? "H" : c).join("");
+}
 /** 학생 한 명의 날짜별 기록, 책, 진도, 한마디 (학부모 리포트와 태블릿이 함께 쓴다) */
 function record(stu) {
   const all = rows(sheet("출결"), NC), opDates = new Set(), mine = {};
@@ -169,7 +182,7 @@ function record(stu) {
   const days = {};
   opDates.forEach(d => {
     const x = mine[d];
-    if (x && x.in) days[d] = { in: x.in, out: x.out, per: x.per, plan: x.plan ? 1 : 0 };
+    if (x && x.in) days[d] = { in: x.in, out: x.out, per: fillPer(stu, d, x.per), plan: x.plan ? 1 : 0, late: isLate(stu, d, x) ? 1 : 0 };
     else days[d] = { abs: x && x.exc ? "결석 (보호자 연락 받음)" : "결석" };
   });
   const prog = {}, memos = {};

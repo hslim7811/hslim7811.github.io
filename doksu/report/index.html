@@ -257,7 +257,7 @@ function dayStat(r){
 }
 function statsFor(keys){
   let op = 0, att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0;
-  keys.forEach(k => { const r = D.days[k]; if(!r) return; op++; if(r.abs || !r.in) return; att++; if(r.in > LATE) late++; if(r.plan) plan++;
+  keys.forEach(k => { const r = D.days[k]; if(!r) return; op++; if(r.abs || !r.in) return; att++; if(r.late==null ? r.in > LATE : r.late) late++; if(r.plan) plan++;
     const s = dayStat(r); total += s.m; seat += s.seat; poss += s.poss; });
   return {op, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
 }

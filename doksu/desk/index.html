@@ -325,7 +325,7 @@ function render(){
   bk.forEach(([b,p])=>row(B,b,{ok:"도착",near:"거의 다 왔어요",late:"다음 주에 나눠 가요"}[p]||"가는 중",p==="ok"));
   if(!bk.length)row(B,"첫날 선생님과 책을 정하면 보여요","");
   /* 시상: 끝난 날만으로 계산 (오늘은 아직 진행 중). 기준은 학부모 리포트와 같다 */
-  const A=$("aw"),done=Object.keys(D).filter(k=>k<T),att=done.filter(k=>D[k].in),late=Object.keys(D).filter(k=>D[k].in&&D[k].in>LATE).length;A.textContent="";
+  const A=$("aw"),done=Object.keys(D).filter(k=>k<T),att=done.filter(k=>D[k].in),late=Object.keys(D).filter(k=>D[k].in&&(D[k].late==null?D[k].in>LATE:D[k].late)).length;A.textContent="";
   if(!att.length){row(A,"꾸준함","첫날부터 쌓여요");row(A,"몰입","첫날부터 쌓여요")}
   else{const rate=att.length/done.length,avg=Math.round(att.reduce((a,k)=>a+mins(per(D[k])),0)/att.length),good=rate>=.95&&late<=3;
     row(A,"꾸준함","출석 "+Math.round(rate*100)+"%, 지각 "+late+"번"+(good?" · 기준 안":rate<.95?" · 95%까지 이어 가기":""),good);

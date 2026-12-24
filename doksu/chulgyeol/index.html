@@ -271,7 +271,7 @@ textarea{min-height:64px;resize:vertical}
   <section id="awardView" hidden style="display:grid;gap:12px">
     <p class="dim">기준을 넘으면 모두 수상합니다. 오늘까지의 기록으로 계산하고, 방학 마지막 날 확정합니다.</p>
     <div class="note" style="gap:4px;font-size:14px">
-      <p><b>꾸준함</b> 출석률 95% 이상, 지각 3번 이하</p>
+      <p><b>꾸준함</b> 출석률 95% 이상, 지각 3번 이하 (첫 교시에 다른 학원이 있는 날은 지각으로 세지 않음)</p>
       <p><b>몰입</b> 하루 평균 순공부 7시간 이상 (출석한 날 기준)</p>
       <p><b>성장</b> 방학 지도에서 고른 책(A~D)의 절반 이상을 끝까지 마침 (아래에서 끝낸 책 수 고르기. 책 이름은 주간 리포트 탭에서 넣은 것을 씀. 학부모 리포트에도 보임)</p>
     </div>
@@ -279,7 +279,7 @@ textarea{min-height:64px;resize:vertical}
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1224-1</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1224-2</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -314,10 +314,14 @@ function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false
 function hmin(m){ m = Math.round(m); const h = Math.floor(m/60), r = m%60; return ((h ? h+"시간" : "")+(h && r ? " " : "")+(r ? r+"분" : "")) || "0분"; }
 function perStr(r){ return ((r && r.per) || "").padEnd(7,"-").slice(0,7); }
 function mins(r){ const p = perStr(r); let m = 0; for(let i=0;i<7;i++) if(p[i]==="O") m += PER[i][2]; return m; }
-function isLate(r){ return !!(r && r.in && r.in > LATE); }
+
 function outNow(r){ return !!(r && /-$/.test(r.outing||"")); }
 function present(r){ return !!(r && r.in && !r.out); }
 function schedHas(stu, dow, p){ const d = DAYS[dow-1]; if(!d) return false; return (stu.sched||"").split(",").some(x => x[0]===d && x.slice(1).includes(String(p+1))); }
+// 지각: 09:40을 넘겨 등원. 첫 교시에 다른 학원이 있는 날은 지각으로 세지 않는다 (Code.gs isLate와 같게)
+function isLate(stu, date, r){ return !!(r && r.in && r.in > LATE && !schedHas(stu, parseD(date).getDay(), 0) && perStr(r)[0] !== "H"); }
+// 등원하기 전에 지나간 다른 학원 교시(빈칸)는 '학'으로 본다. 마지막으로 체크한 교시보다 앞만
+function perFill(stu, date, r){ const p = perStr(r), last = p.replace(/-+$/,"").length, w = parseD(date).getDay(); return [...p].map((c,i) => c==="-" && i<last && schedHas(stu, w, i) ? "H" : c).join(""); }
 function dkey(d=dayNow()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function parseD(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
 function md(s){ const d = parseD(s); return (d.getMonth()+1)+"/"+d.getDate(); }
@@ -491,8 +495,9 @@ function render(){
 
   // 알림
   const al = [], wk = now.getDay()>=1 && now.getDay()<=5;
-  if(wk && T >= ABS_AT){ const miss = S.students.filter(s => { const r = t[s.id]||{}; return !r.in && !r.abs && !r.exc; }); if(miss.length) al.push('<b>연락 없이 아직 안 온 학생</b> '+miss.map(s=>esc(s.name)).join(", ")+' <span class="dim">— 카드의 미등원 문자로 보호자님께 확인</span>'); }
-  const late3 = S.students.filter(s => Object.values(S.week).filter(d => isLate(d[s.id])).length >= 3);
+  if(wk && T >= ABS_AT){ const miss = S.students.filter(s => { const r = t[s.id]||{}; let f = 0; while(f<7 && schedHas(s, now.getDay(), f)) f++;      // 오전에 다른 학원이면 그 뒤 첫 교시가 시작될 때부터
+    return !r.in && !r.abs && !r.exc && f<7 && (!f || T >= PER[f][0]); }); if(miss.length) al.push('<b>연락 없이 아직 안 온 학생</b> '+miss.map(s=>esc(s.name)).join(", ")+' <span class="dim">— 카드의 미등원 문자로 보호자님께 확인</span>'); }
+  const late3 = S.students.filter(s => Object.entries(S.week).filter(([d, x]) => isLate(s, d, x[s.id])).length >= 3);
   if(late3.length) al.push('<b>이번 주 지각 3번</b> '+late3.map(s=>esc(s.name)).join(", ")+' <span class="dim">— 학생·보호자님과 짧게 상담</span>');
   if(T >= PLAN_AT){ const np = S.students.filter(s => present(t[s.id]) && !t[s.id].plan); if(np.length) al.push('<b>플래너 아직</b> '+np.map(s=>esc(s.name)).join(", ")); }
   $("alerts").innerHTML = al.map(a => '<div class="alert">'+a+'</div>').join("");
@@ -504,7 +509,7 @@ function render(){
     const r = t[s.id] || {};
     let cls = "", st = '<span>기록 없음</span>', btns = "", body = "";
     const m = k => (isPending(s.id, k) ? ' <span class="wait">시트 저장 중…</span>' : '') + (smsSent(s.id, k) ? ' <span class="tag sms">문자 ✓</span>' : '');
-    const late = isLate(r) ? ' <span class="tag late">지각</span>' : '';
+    const late = isLate(s, S.date, r) ? ' <span class="tag late">지각</span>' : '';
     const away = outNow(r) ? ' <span class="tag away">외출 중 '+esc(r.outing.split(",").pop().slice(0,5))+'</span>' : '';
     const reIn = S.opt.smsInOut ? '<button type="button" class="ghost" data-a="re" data-k="in" data-id="'+s.id+'">등원 문자 다시</button>' : '';
     if(r.in){
@@ -615,9 +620,9 @@ async function loadHistory(){
 function opDays(dates){ return dates.filter(d => H.byDate[d] && Object.values(H.byDate[d]).some(r => r.in)); }   // 누군가 등원한 날 = 운영한 날
 function stats(stu, days){
   let att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0;
-  days.forEach(d => { const day = H.byDate[d]||{}, r = day[stu.id]; if(r && r.in){ att++; if(isLate(r)) late++; total += mins(r); if(r.plan) plan++;
+  days.forEach(d => { const day = H.byDate[d]||{}, r = day[stu.id]; if(r && r.in){ att++; if(isLate(stu, d, r)) late++; total += mins(r); if(r.plan) plan++;
     // 착석: 그날 선생님이 체크한 교시(누구든 빈칸이 아닌 교시) 중 다른 학원(H)을 뺀 교시가 분모, ○가 분자
-    const p = perStr(r), all = Object.values(day).map(perStr);
+    const p = perFill(stu, d, r), all = Object.values(day).map(perStr);
     for(let i=0;i<7;i++){ if(p[i]==="H" || !all.some(x => x[i]!=="-")) continue; poss++; if(p[i]==="O") seat++; } } });
   return {op:days.length, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
 }
