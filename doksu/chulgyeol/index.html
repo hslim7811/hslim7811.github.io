@@ -205,7 +205,9 @@ textarea{min-height:64px;resize:vertical}
             <label>학생 이름<input id="fName" required maxlength="20"></label>
             <label>학부모 번호<input id="fP1" inputmode="tel" required placeholder="010-0000-0000"></label>
             <label>두 번째 번호(선택)<input id="fP2" inputmode="tel" placeholder="비워 두어도 됩니다"></label>
+            <label>태블릿 번호 네 자리<input id="fPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="학생이 정한 번호"></label>
           </div>
+          <p class="dim">태블릿 번호는 학생이 자습실 태블릿에서 자기 책상을 열 때 씁니다. 전화번호 뒷자리나 생일은 피해 주세요.</p>
           <div>
             <p class="dim" style="margin-bottom:4px">다른 학원에 가는 교시를 표시하세요. 교시 체크 때 저절로 '학'이 됩니다.</p>
             <table class="sched" id="schedGrid"></table>
@@ -213,6 +215,15 @@ textarea{min-height:64px;resize:vertical}
           <div class="acts"><button type="submit" class="out" id="fSubmit">추가</button><button type="button" class="ghost" id="fCancel" hidden>취소</button></div>
         </form>
         <div class="slist" id="slist"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>자습실 태블릿</summary>
+      <div class="box">
+        <p class="dim">학생이 자기 책상을 눌러 등원·학원·하원을 직접 누르는 화면입니다. 태블릿에서 <b>hslim7811.github.io/doksu/desk/</b> 를 열고 선생님코드를 한 번 넣으면 등록됩니다. 책상 순서는 위 학생 관리의 순서와 같습니다.</p>
+        <p class="dim">학생이 누르면 문자는 가지 않고 시트에 기록만 남습니다. 누르는 것을 잊은 학생은 이 화면에서 대신 눌러 주세요.</p>
+        <div class="acts"><button type="button" class="ghost" id="deskOff">등록한 태블릿 모두 끊기</button></div>
       </div>
     </details>
 
@@ -268,7 +279,7 @@ textarea{min-height:64px;resize:vertical}
   </section>
 </main>
 
-<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1222-4</p>
+<p class="dim" style="text-align:center;margin:24px 0 0">화면 버전 1224-1</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -293,7 +304,9 @@ let S = {date:"", students:[], log:{}, week:{}, tpl:{...DEF}, opt:{smsInOut:true
 let code = localStorage.getItem(CODE_KEY) || "";
 
 const pad = n => String(n).padStart(2,"0");
-function hm(d=new Date()){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+// 하루는 새벽 6시에 시작한다(시트·태블릿과 같게): 자정~6시는 전날 날짜, 시각은 24:10처럼
+function dayNow(){ return new Date(Date.now()-6*3600000); }
+function hm(d=new Date()){ const h = d.getHours(); return pad(h<6 ? h+24 : h)+":"+pad(d.getMinutes()); }
 function digits(s){ return String(s||"").replace(/\D/g,""); }
 function fmtTel(s){ const d = digits(s); return d.length===11 ? d.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3") : d.length===10 ? d.replace(/(\d{3})(\d{3})(\d{4})/,"$1-$2-$3") : d; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -305,7 +318,7 @@ function isLate(r){ return !!(r && r.in && r.in > LATE); }
 function outNow(r){ return !!(r && /-$/.test(r.outing||"")); }
 function present(r){ return !!(r && r.in && !r.out); }
 function schedHas(stu, dow, p){ const d = DAYS[dow-1]; if(!d) return false; return (stu.sched||"").split(",").some(x => x[0]===d && x.slice(1).includes(String(p+1))); }
-function dkey(d=new Date()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function dkey(d=dayNow()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function parseD(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
 function md(s){ const d = parseD(s); return (d.getMonth()+1)+"/"+d.getDate(); }
 
@@ -451,24 +464,26 @@ function renderBar(){
   $("pick").innerHTML = PER.map((x,i) => '<button type="button" data-p="'+i+'" class="'+(i===p?"sel":"")+'" aria-label="'+(i+1)+'교시 '+x[0]+'">'+NUM[i]+'</button>').join("");
   const here = S.students.filter(s => present(S.log[s.id])).length;
   $("perGo").textContent = NUM[p]+" "+(p+1)+"교시 ("+PER[p][0]+"~"+PER[p][1]+") 착석 체크 · 재실 "+here+"명";
-  $("perGo").dataset.p = p; $("perGo").disabled = !here;
+  $("perGo").dataset.p = p; $("perGo").disabled = !S.students.length;
 }
 $("pick").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if(b){ selP = Number(b.dataset.p); renderBar(); } });
-$("perGo").onclick = () => {
-  const p = Number($("perGo").dataset.p), dow = new Date().getDay(), marks = {}; let o = 0, h = 0, x = 0;
+$("perGo").onclick = async () => {
+  $("perGo").disabled = true; await refresh(); renderBar();      // 학생이 태블릿에서 방금 누른 등원·학원·복귀를 먼저 받아 온다
+  const p = selP==null ? curPer() : selP, dow = dayNow().getDay(), marks = {}; let o = 0, h = 0, x = 0;
   S.students.forEach(s => {
     const r = S.log[s.id]; if(!present(r) || perStr(r)[p] !== "-") return;
     const m = schedHas(s, dow, p) ? "H" : outNow(r) ? "X" : "O";
     marks[s.id] = m; if(m==="O") o++; else if(m==="H") h++; else x++;
     r.per = perStr(r).slice(0,p)+m+perStr(r).slice(p+1);
   });
+  if(!S.students.some(s => present(S.log[s.id]))){ toast("지금 재실 학생이 없습니다."); return; }
   if(!Object.keys(marks).length){ toast((p+1)+"교시는 이미 모두 체크했습니다. 바꿀 학생만 칸을 눌러 주세요."); return; }
   render();
   run("per", {p, marks}, (p+1)+"교시: ○ "+o+"명"+(h?" · 학원 "+h+"명":"")+(x?" · 외출 ✕ "+x+"명":"")+". 자리에 없는 학생은 칸을 눌러 ✕로 바꾸세요.");
 };
 
 function render(){
-  const now = new Date(), days = ["일","월","화","수","목","금","토"], t = S.log, n = S.students.length, T = hm(now);
+  const now = dayNow(), days = ["일","월","화","수","목","금","토"], t = S.log, n = S.students.length, T = hm();
   const cIn = S.students.filter(s => present(t[s.id])).length;
   const cOut = S.students.filter(s => t[s.id] && t[s.id].out).length;
   const cAbs = S.students.filter(s => t[s.id] && (t[s.id].abs || t[s.id].exc) && !t[s.id].in).length;
@@ -519,7 +534,7 @@ function render(){
   }).join("");
 
   $("slist").innerHTML = S.students.map((s,i) =>
-    '<div class="sitem"><span>'+esc(s.name)+'<small>'+(s.phones||[]).map(fmtTel).join(" · ")+(s.sched?' · 학원 '+esc(s.sched):'')+'</small></span>'+
+    '<div class="sitem"><span>'+esc(s.name)+'<small>'+(s.phones||[]).map(fmtTel).join(" · ")+(s.sched?' · 학원 '+esc(s.sched):'')+(s.pin?' · 태블릿 번호 있음':' · <b>태블릿 번호 없음</b>')+'</small></span>'+
     '<span class="acts" style="flex:0 0 auto">'+(i?'<button type="button" class="ghost" data-s="up" data-id="'+s.id+'" aria-label="'+esc(s.name)+' 위로">↑</button>':'')+
     '<button type="button" class="ghost" data-s="edit" data-id="'+s.id+'">고치기</button>'+
     '<button type="button" class="ghost" data-s="del" data-id="'+s.id+'">삭제</button></span></div>').join("") || '<p class="dim">등록된 학생이 없습니다.</p>';
@@ -548,13 +563,14 @@ function writeSched(s){ document.querySelectorAll("#schedGrid input").forEach(x 
 let editing = null, delAsk = null;
 $("addForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const name = $("fName").value.trim(), phones = [$("fP1").value, $("fP2").value].map(digits).filter(Boolean), sched = readSched();
+  const name = $("fName").value.trim(), phones = [$("fP1").value, $("fP2").value].map(digits).filter(Boolean), sched = readSched(), pin = $("fPin").value.trim();
   if(!name || !phones.length) return;
   if(phones.some(p => p.length<10 || p.length>11)){ toast("번호를 다시 확인해 주세요. (10~11자리)"); return; }
+  if(pin && !/^\d{4}$/.test(pin)){ toast("태블릿 번호는 숫자 네 자리로 넣어 주세요."); return; }
   $("fSubmit").disabled = true;
   const old = editing && S.students.find(s => s.id===editing);
-  const ok = editing ? await run("edit", {id:editing, name, phones, sched, goal:(old && old.goal)||""}, name+" 학생 정보를 고쳤습니다.")
-                     : await run("add", {name, phones, sched, goal:""}, name+" 학생을 추가했습니다.");
+  const ok = editing ? await run("edit", {id:editing, name, phones, sched, pin, goal:(old && old.goal)||""}, name+" 학생 정보를 고쳤습니다.")
+                     : await run("add", {name, phones, sched, pin, goal:""}, name+" 학생을 추가했습니다.");
   $("fSubmit").disabled = false;
   if(ok) resetForm();
 });
@@ -564,7 +580,7 @@ $("slist").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]"); if(!b) return;
   const id = b.dataset.id, s = S.students.find(x => x.id===id); if(!s) return;
   if(b.dataset.s==="up") run("up", {id});
-  if(b.dataset.s==="edit"){ editing = id; $("fName").value = s.name; $("fP1").value = fmtTel(s.phones[0]||""); $("fP2").value = fmtTel(s.phones[1]||""); writeSched(s.sched); $("fSubmit").textContent = "저장"; $("fCancel").hidden = false; $("fName").focus(); }
+  if(b.dataset.s==="edit"){ editing = id; $("fName").value = s.name; $("fP1").value = fmtTel(s.phones[0]||""); $("fP2").value = fmtTel(s.phones[1]||""); $("fPin").value = s.pin||""; writeSched(s.sched); $("fSubmit").textContent = "저장"; $("fCancel").hidden = false; $("fName").focus(); }
   if(b.dataset.s==="del"){
     if(delAsk===id){ delAsk = null; if(editing===id) resetForm(); run("del", {id}, s.name+" 학생을 삭제했습니다."); }
     else { delAsk = id; toast(s.name+" 학생을 삭제하려면 삭제를 한 번 더 누르세요."); setTimeout(()=>{ if(delAsk===id) delAsk = null; }, 4000); }
@@ -574,6 +590,11 @@ $("slist").addEventListener("click", e => {
 function fillTpl(){ $("tIn").value = S.tpl.in; $("tOut").value = S.tpl.out; $("tAbs").value = S.tpl.abs; $("optSms").checked = !!S.opt.smsInOut; }
 $("tSave").onclick = async () => { if(await run("tpl", {tpl:{in:$("tIn").value.trim(), out:$("tOut").value.trim(), abs:$("tAbs").value.trim()}}, "문구를 저장했습니다.")) fillTpl(); };
 $("tReset").onclick = async () => { if(await run("tpl", {tpl:{...DEF}}, "처음 문구로 되돌렸습니다.")) fillTpl(); };
+let deskAsk = 0;
+$("deskOff").onclick = async () => {
+  if(Date.now()-deskAsk > 4000){ deskAsk = Date.now(); toast("모든 태블릿에서 다시 등록해야 합니다. 끊으려면 한 번 더 누르세요."); return; }
+  deskAsk = 0; if(await save("kreset", {})) toast("등록한 태블릿을 모두 끊었습니다.");
+};
 $("optSms").onchange = () => run("opt", {smsInOut:$("optSms").checked}, $("optSms").checked ? "등원·하원 때 문자 앱을 엽니다." : "등원·하원은 기록만 합니다.");
 
 /* 기록 전체 (리포트·시상·CSV) */
@@ -584,7 +605,7 @@ async function loadHistory(){
     const j = await call("history"), byDate = {};
     j.rows.forEach(r => { const d = byDate[r[0]] || (byDate[r[0]] = {}), x = recOf(r), c = d[r[1]]; if(!c) d[r[1]] = x; else for(const k in x) if(!c[k]) c[k] = x[k]; });
     const weeks = {};   // "월요일|학생" → {prog:[A~D], memo}
-    (j.weeks||[]).forEach(r => { weeks[r[0]+"|"+r[1]] = {prog:String(r[2]||"").split(",").slice(0,4), memo:r[3]||""}; });
+    (j.weeks||[]).forEach(r => { weeks[r[0]+"|"+r[1]] = {prog:String(r[2]||"").split(",").slice(0,4), memo:r[3]||"", goal:r[4]||"", note:r[5]||""}; });
     j.students.forEach(s => { if(!Array.isArray(s.books)) s.books = ["","","",""]; });
     H = {students:j.students, byDate, dates:Object.keys(byDate).sort(), weeks};
     if(await migrateLocal()) return loadHistory();
@@ -687,7 +708,7 @@ function progHtml(s, prog){
 }
 function renderWeek(){
   if(!H) return;
-  if(!wMon) wMon = monday(new Date());
+  if(!wMon) wMon = monday(dayNow());
   const days = weekDays();
   $("wLabel").textContent = md(days[0])+" ~ "+md(days[4])+" 주";
   const op = opDays(days), sent = getJ(SENT_KEY), wk = days[0];
@@ -699,6 +720,8 @@ function renderWeek(){
       progHtml(s, prog)+
       '<label>선생님 한마디<textarea data-memo="'+s.id+'" rows="2" placeholder="아래 문구를 누르거나 직접 적으세요.">'+esc(memo)+'</textarea></label>'+
       '<div class="phr">'+ph.map((p, i) => '<button type="button" data-phr="'+s.id+'|'+i+'">'+esc(p)+'</button>').join("")+'</div>'+
+      '<label>학생에게 한마디 (자습실 태블릿에 보임)<textarea data-note="'+s.id+'" rows="2" maxlength="120" placeholder="예: 졸리던 ⑤교시를 이번 주에는 하루도 비우지 않았구나.">'+esc(w.note||"")+'</textarea></label>'+
+      (w.goal ? '<p class="hint">학생이 정한 이번 주 목표: <b>'+esc(w.goal)+'</b></p>' : '')+
       '<pre data-pre="'+s.id+'">'+esc(weekText(s, st, days[0], to, memo, prog))+'</pre>'+
       '<div class="acts"><button type="button" class="out" data-send="'+s.id+'">문자 열기</button></div>'+
       '<p class="hint">문자 앱이 열리면 밤하늘 사진(1주~이번 주 줄만 가까이)을 붙여 보내세요.</p>'+
@@ -715,8 +738,15 @@ function saveMemo(id, v, now){
   clearTimeout(memoTimer[id]);
   memoTimer[id] = setTimeout(() => save("week", {wk, id, memo:w.memo}), now ? 0 : 1000);
 }
+const noteTimer = {};
+function saveNote(id, v){
+  const wk = weekDays()[0], k = wk+"|"+id, w = H.weeks[k] || (H.weeks[k] = {prog:[], memo:""});
+  w.note = v.trim(); clearTimeout(noteTimer[id]);
+  noteTimer[id] = setTimeout(() => save("week", {wk, id, note:w.note}), 1000);
+}
 $("reps").addEventListener("input", e => {
   const id = e.target.dataset.memo; if(id) saveMemo(id, e.target.value);
+  const nid = e.target.dataset.note; if(nid) saveNote(nid, e.target.value);
 });
 $("reps").addEventListener("change", async e => {
   const b = e.target.dataset.book; if(!b) return;

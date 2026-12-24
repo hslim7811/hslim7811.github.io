@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e1830">
+<link rel="icon" href="../../icon-192.png">
+<title>독수공방 자습실</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 독수공방 4기 자습실 태블릿(가로). 남색·금색은 /doksu/와 같은 계열 */
+:root{--night:#0e1830;--deep:#0a1224;--line:#2c3a5c;--ivory:#f3ecdc;--mute:#a9b3ca;--gold:#e2b65a;--serif:"Noto Serif KR",serif;--sans:"Noto Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--night);color:var(--ivory);font:400 18px/1.5 var(--sans);overflow:hidden;display:flex;flex-direction:column;word-break:keep-all;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:48px;padding:0 20px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{background:#1c2947}
+h1,h2,.num{font-family:var(--serif);font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+#stage{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0}
+/* 자습실: 책상마다 스탠드 하나 */
+#all{display:grid;grid-template-rows:auto 1fr;padding:3vh 3.4vw 2.4vh}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+#phase{font-size:clamp(28px,3vw,40px);line-height:1.3}
+#next{color:var(--mute)}
+#bar{width:min(380px,36vw);height:4px;background:var(--line);margin:8px 0;border-radius:2px}
+#bar i{display:block;height:100%;background:var(--ivory);border-radius:2px}
+#top .sum{text-align:right}
+#here{font-size:clamp(28px,3vw,40px);line-height:1.3;color:var(--gold)}
+#sumT{color:var(--mute)}
+#desks{position:relative;display:grid;gap:1.6vh 2vw;min-height:0;padding-top:2.4vh;grid-auto-rows:minmax(0,1fr)}
+.desk{border:0;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;border-radius:14px}
+.desk:active{background:#16223f}
+.desk svg{flex:1;min-height:0;width:100%}
+.desk b{font:700 clamp(20px,2.1vw,27px)/1.3 var(--serif);color:var(--mute)}
+.desk span{font-size:16px;color:var(--mute)}
+.desk.on b{color:var(--ivory)}
+.desk.on span{color:var(--gold)}
+.desk .light{opacity:0;transition:opacity 1.2s ease-out}
+.desk.on .light{opacity:1}
+/* 태블릿 등록 */
+#reg{background:var(--deep);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px}
+#reg h1{font-size:32px}
+#reg p{color:var(--mute);min-height:27px}
+#reg form{display:flex;gap:10px}
+#reg input{font:inherit;color:inherit;background:#0e1830;border:1px solid var(--mute);border-radius:10px;padding:0 16px;min-height:52px;width:min(300px,50vw)}
+#reg input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#reg button{background:var(--gold);border-color:var(--gold);color:#1a2136;font-weight:700}
+#none{align-self:center;text-align:center;color:var(--mute);font-size:20px}
+button:disabled{opacity:.55;cursor:default}
+/* 번호 */
+#pin{background:var(--deep);display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
+#pin h1{font-size:32px}
+#dots{display:flex;gap:18px;height:28px;align-items:center}
+#dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mute)}
+#dots i.on{background:var(--gold);border-color:var(--gold)}
+#pinMsg{min-height:27px;color:var(--mute)}
+#keys{display:grid;grid-template-columns:repeat(3,96px);gap:12px}
+#keys button{height:70px;font-size:26px;padding:0}
+#keys button.t{font-size:18px}
+/* 내 화면 */
+#me{background:var(--night);display:grid;grid-template-rows:auto 1fr auto;padding:2.6vh 3.4vw 2.4vh}
+#me header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+#me h1{font-size:28px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+#me h1 small{font:400 18px var(--sans);color:var(--mute)}
+#me h1 small.on{color:var(--gold)}
+#acts{display:flex;gap:10px;flex:none}
+#acts button{white-space:nowrap}
+#acts .lamp{background:var(--gold);border-color:var(--gold);color:#1a2136;font-weight:700}
+#acts .off{border-color:var(--gold)}
+#toast{position:absolute;left:50%;top:2vh;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--ivory);color:#1a2136;border-radius:12px;padding:8px 10px 8px 22px;font-size:19px;white-space:nowrap}
+#toast button{border-color:#9a917c}
+#toast button:active{background:#ddd3bd}
+#cols{display:grid;grid-template-columns:1.12fr 1fr;gap:3.6vw;min-height:0;padding-top:1.2vh}
+#cols>div{display:flex;flex-direction:column;min-height:0;justify-content:space-between}
+#cols h2{font:500 16px/1.4 var(--sans);color:var(--mute);margin-bottom:4px}
+#headline{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.35}
+#today{width:100%;flex:1;min-height:0}
+#today text{font:500 3.1px var(--sans);fill:var(--mute);text-anchor:middle;paint-order:stroke;stroke:var(--night);stroke-width:1.4px;stroke-linejoin:round}
+#week{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center;color:var(--mute);font-size:15px}
+#week svg{width:100%;display:block}
+#week .on{color:var(--ivory);font-weight:700}
+.word{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.word p{font-family:var(--serif);font-size:19px}
+.sec{border-top:1px solid var(--line);padding:1.3vh 0}
+.sec:first-child{border-top:0;padding-top:0}
+#wk{font-size:42px;line-height:1.2}
+#goal{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:20px;font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:3px 0;font-size:17px}
+.row span:last-child{color:var(--mute)}
+.row .ok{color:var(--gold)!important}
+#me footer{color:var(--mute);font-size:15px;padding-top:1vh}
+#idle{height:3px;background:var(--line);margin-bottom:6px}
+#idle i{display:block;height:100%;background:var(--mute)}
+#pick{position:absolute;inset:0;background:var(--deep);display:grid;place-content:center;gap:12px;grid-template-columns:min(640px,84vw)}
+#pick h1{font-size:30px;margin-bottom:6px}
+#pick button{min-height:62px;text-align:left;font-size:20px}
+#pick button.t{border-color:transparent;color:var(--mute);text-align:center}
+@media(max-height:720px){body{font-size:16px}#headline{font-size:25px}#wk{font-size:34px}.row{font-size:15px;padding:1px 0}.word p{font-size:17px}#goal{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.desk .light{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="view" id="reg" hidden>
+    <h1>자습실 태블릿 등록</h1><p>선생님코드를 한 번만 넣어 주세요. 코드는 이 태블릿에 남지 않아요.</p>
+    <form id="regForm"><input id="regCode" type="password" autocomplete="off" required aria-label="선생님코드"><button type="submit">등록</button></form><p id="regMsg" role="status"></p>
+  </section>
+  <section class="view" id="all" hidden>
+    <svg id="sky" aria-hidden="true"></svg>
+    <div id="top">
+      <div><h1 id="phase"></h1><div id="bar"><i></i></div><p id="next"></p></div>
+      <div class="sum"><p class="num" id="here"></p><p id="sumT"></p></div>
+    </div>
+    <div id="desks"></div>
+  </section>
+  <section class="view" id="pin" hidden>
+    <h1 id="pinWho"></h1><div id="dots"><i></i><i></i><i></i><i></i></div><p id="pinMsg" role="status"></p><div id="keys"></div>
+  </section>
+  <section class="view" id="me" hidden>
+    <header><h1 id="who"></h1><div id="acts"></div></header>
+    <div id="cols">
+      <div>
+        <p id="headline"></p>
+        <svg id="today" viewBox="-3 -2 66 38" role="img" aria-label="오늘의 북두칠성"></svg>
+        <div id="week"></div>
+        <div class="word"><h2>선생님 한마디</h2><p id="memo"></p></div>
+      </div>
+      <div>
+        <div class="sec"><h2>이번 주 순공부</h2><p class="num" id="wk"></p><p id="cmp"></p></div>
+        <div class="sec"><h2 id="goalH"></h2><div id="goal"></div></div>
+        <div class="sec"><h2>진도 사다리, 이번 주 도착할 곳</h2><div id="books"></div></div>
+        <div class="sec"><h2>시상까지 (기준을 넘으면 모두 받아요)</h2><div id="aw"></div></div>
+      </div>
+    </div>
+    <footer><div id="idle"><i></i></div>30초 동안 누르지 않으면 저절로 닫혀요.</footer>
+    <div id="pick" hidden></div>
+  </section>
+  <div id="toast" role="status" hidden><span></span><button type="button">되돌리기</button></div>
+</div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec"; // 관리 화면과 같은 Apps Script
+const KEY="doksu.desk.key"; // 이 태블릿의 열쇠. 선생님코드는 저장하지 않는다
+const $=id=>document.getElementById(id);
+const PER=[["10:00","11:20",80],["11:30","12:30",60],["13:30","14:50",80],["15:00","16:20",80],["16:30","18:00",90],["19:00","20:20",80],["20:30","21:40",70]]; // 관리 화면과 같은 교시
+const NUM="①②③④⑤⑥⑦", DOW="월화수목금", LATE="09:40", DAWN=360, NIGHT=1320;
+const GOALS=["09:30 전에 자리에 앉기","가장 약한 교시 하나 끝까지 지키기","밀린 책 한 칸 따라잡기","모르는 문제 하루 하나 질문하기"];
+const min=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return ((h?h+"시간 ":"")+(r||!h?r+"분":"")).trim()};
+/* ── 시계: 구글 서버 시각 기준(한국 시각). 하루는 새벽 6시에 시작 → 자정~6시는 24:00~30:00 ── */
+let skew=0;
+const ms=()=>Date.now()+skew;
+const now=()=>{const m=(ms()/60000+540)%1440;return m<DAWN?m+1440:m};
+const dayKey=()=>new Date(ms()+(9-6)*3600000).toISOString().slice(0,10);
+const addDay=(k,n)=>new Date(Date.parse(k+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
+const wday=()=>(new Date(dayKey()+"T00:00:00Z").getUTCDay()+6)%7; // 0=월 … 6=일
+/* ── 구글 시트와 주고받기 ── */
+let token=localStorage.getItem(KEY)||"", S={date:"",stars:{now:0,total:0},desks:[]}, wrote=0, miss=0, busy=false;
+async function call(d){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(API,{method:"POST",credentials:"omit",signal:c.signal,headers:{"content-type":"text/plain;charset=utf-8"},body:JSON.stringify({t:token,...d})});return await r.json()}
+  finally{clearTimeout(t)}
+}
+function take(j){skew=j.ms-Date.now();S={date:j.date,stars:j.stars,desks:j.desks};buildDesks();tick()}
+async function load(){
+  if(!token||busy)return;const w=wrote;
+  try{const j=await call({action:"k_state"});
+    if(j.ok){miss=0;if(w===wrote&&!busy)take(j)}          // 그 사이 누군가 눌렀으면 옛 상태로 덮지 않는다
+    else if(j.err==="desk")unreg();else miss++}
+  catch(e){miss++}
+}
+function unreg(){token="";localStorage.removeItem(KEY);show("reg");$("regMsg").textContent="이 태블릿을 다시 등록해 주세요."}
+/* ── 그림 ── */
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,par){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);par&&par.appendChild(e);return e}
+function pts(x,y,r){let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.48:r;p.push((x+q*Math.cos(a)).toFixed(2)+","+(y+q*Math.sin(a)).toFixed(2))}return p.join(" ")}
+let seed=41;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/* 배경: 방학 동안 함께 켠 별이 하루하루 늘어난다 */
+const DUST=Array.from({length:2800},()=>[rnd()*100,rnd()*100,.6+rnd()*.9]);
+let drawn=-1;
+function drawSky(n){if(n===drawn)return;drawn=n;const s=$("sky");s.textContent="";DUST.slice(0,n).forEach(d=>el("circle",{cx:d[0]+"%",cy:d[1]+"%",r:d[2],fill:"#8f9cbd",opacity:.5},s))}
+/* ── 책상: 불은 학생이 직접 켜고 끈다. 등원·복귀 = 켜기, 학원·하원 = 끄기 ── */
+const isOn=s=>!!s.in&&!s.out&&!s.away;
+function status(s){
+  const t=now(),i=PER.findIndex(p=>t<min(p[1])),study=i>=0&&t>=min(PER[i][0]),h=i>=0&&s.sched.includes(String(i+1));
+  if(!s.in)return{on:false,t:s.rest?"오늘은 쉬는 날":h&&t>=570?"학원 들렀다 와요":"등원 전"};
+  if(s.out)return{on:false,t:"하원 "+show24(s.out)};
+  if(s.away)return{on:false,t:"학원 다녀오는 중"};
+  if(t>=NIGHT)return{on:true,t:"하원을 안 눌렀어요"};
+  return{on:true,t:study&&h?"학원 갈 시간이에요":study?"공부 중":t<600?"등원 "+s.in:t>=1300?"하루 점검 중":"쉬는 중"};
+}
+const show24=x=>{const h=+x.slice(0,2);return h>=24?String(h-24).padStart(2,"0")+x.slice(2):x};
+function deskSvg(i){return '<svg viewBox="0 0 240 158" aria-hidden="true"><defs><linearGradient id="lg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".1"/></linearGradient></defs>'+
+  '<rect x="98" y="58" width="62" height="52" rx="9" fill="#17223f" stroke="#33436a" stroke-width="2"/>'+
+  '<path d="M34 140v16M206 140v16" stroke="#33436a" stroke-width="6"/><path d="M40 102H200L224 132H16Z" fill="#1d2a4b"/><rect x="16" y="132" width="208" height="10" fill="#15203c"/>'+
+  '<path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#33436a"/>'+
+  '<g class="light"><rect x="98" y="58" width="62" height="52" rx="9" fill="#4a3d36"/><path d="M40 102H200L224 132H16Z" fill="#a8763d"/><rect x="16" y="132" width="208" height="10" fill="#7b5229"/>'+
+  '<path d="M84 50L112 38L206 126H60Z" fill="url(#lg'+i+')"/><path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#fff6e0"/><path d="M146 112v14" stroke="#cbb68c" stroke-width="1.5"/></g>'+
+  '<ellipse cx="58" cy="115" rx="17" ry="5" fill="#6d7a9c"/><path d="M58 114L46 70L84 38" fill="none" stroke="#8390b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 34L92 26L116 38L84 54Z" fill="#8390b0"/>'+
+  '<g class="light"><path d="M76 34L92 26L116 38L84 54Z" fill="#e2b65a"/><path d="M84 54L116 38" stroke="#fff3cf" stroke-width="5" stroke-linecap="round"/></g></svg>'}
+let built="";
+function buildDesks(){
+  const k=S.desks.map(s=>s.id+s.name).join();if(k===built)return;built=k;const n=S.desks.length;$("desks").textContent="";
+  $("desks").style.gridTemplateColumns="repeat("+(n<=1?1:n<=4?2:n<=6?3:n<=8?4:5)+",minmax(0,1fr))";
+  if(!n){const p=document.createElement("p");p.id="none";p.textContent="아직 책상이 없어요. 선생님 관리 화면에서 학생을 추가해 주세요.";$("desks").appendChild(p)}
+  S.desks.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.className="desk";b.innerHTML=deskSvg(i)+"<b></b><span></span>";b.children[1].textContent=s.name;b.onclick=()=>askPin(s.id);$("desks").appendChild(b)});
+}
+const deskOf=id=>S.desks.find(s=>s.id===id);
+/* ── 지금 무슨 시간 ── */
+function phase(t){
+  if(wday()>4)return{n:"주말이에요",s:0,e:1,next:"월요일에 만나요",calm:1};
+  if(t<570)return{n:"새로운 하루",s:DAWN,e:570,next:"오면 내 책상을 누르고 등원해 주세요. 입실 09:30",calm:1};
+  if(t>=NIGHT)return{n:"오늘의 자습실을 마쳤어요",s:NIGHT,e:1440+DAWN,next:"새벽 6시에 새로운 하루가 시작돼요",calm:1};
+  for(let i=0;i<7;i++)if(t>=min(PER[i][0])&&t<min(PER[i][1]))return{n:NUM[i]+"교시",s:min(PER[i][0]),e:min(PER[i][1]),next:i===4?"다음은 저녁 시간 18:00":i===1?"다음은 점심시간 12:30":i===6?"다음은 하루 점검 21:40":PER[i][1]+"에 쉬는 시간"};
+  if(t<600)return{n:"입실, 오늘의 한 장 쓰기",s:570,e:600,next:"①교시 10:00 시작"};
+  if(t>=1300)return{n:"하루 점검, 플래너 제출",s:1300,e:1320,next:"22:00 하원"};
+  const i=PER.findIndex(p=>t<min(p[0]));
+  return{n:i===2?"점심시간":i===5?"저녁 시간":"쉬는 시간",s:min(PER[i-1][1]),e:min(PER[i][0]),next:NUM[i]+"교시 "+PER[i][0]+" 시작"};
+}
+function tick(){
+  if(!token)return;
+  /* 새벽 6시: 인터넷이 잠깐 끊겨 있어도 책상은 "등원 전"으로 돌아간다. 어제 기록은 시트에 날짜별로 남는다 */
+  if(S.date&&S.date<dayKey()){S.date=dayKey();S.stars.now=0;S.desks.forEach(s=>{s.in=s.out="";s.away=s.rest=false;s.sched=""});hideToast();if($("all").hidden&&!busy)show("all");load()}
+  const t=now(),p=phase(t),rest=Math.max(0,Math.ceil(p.e-t));
+  $("phase").textContent=p.calm?p.n:p.n+", "+rest+"분 남음";$("next").textContent=miss>=2?"인터넷 연결을 확인해 주세요":p.next;
+  $("bar").firstChild.style.width=Math.min(100,Math.max(0,(t-p.s)/(p.e-p.s)*100))+"%";
+  let lit=0;S.desks.forEach((s,i)=>{const x=status(s),b=$("desks").children[i];lit+=x.on;b.classList.toggle("on",x.on);b.children[2].textContent=x.t});
+  $("here").textContent="불 켜진 책상 "+lit+"개";$("sumT").textContent="오늘 함께 켠 별 "+S.stars.now+"개, 방학 동안 "+S.stars.total+"개";
+  drawSky(S.stars.total);
+}
+/* ── 화면 바꾸기, 저절로 닫기 ── */
+let who=null,pin="",R=null,last=Date.now(),sure=false;
+function show(v){["reg","all","pin","me"].forEach(x=>$(x).hidden=x!==v);last=Date.now();sure=false;$("pick").hidden=true;if(v!=="all")hideToast();
+  if(v!=="me")R=null;if(v==="all"||v==="reg"){who=null;pin=code=""}}
+document.addEventListener("pointerdown",()=>last=Date.now());
+setInterval(()=>{if(busy)last=Date.now();const left=30-(Date.now()-last)/1000;$("idle").firstChild.style.width=Math.max(0,left/30*100)+"%";if(left<=0&&(!$("me").hidden||!$("pin").hidden))show("all")},250);
+setInterval(tick,1000);
+/* ── 번호: 맞는지는 구글 쪽에서 확인한다. 맞기 전에는 기록이 태블릿으로 오지 않는다 ── */
+let code="";
+const PINMSG={pin:"번호가 맞지 않아요. 다시 눌러 주세요.",pinlock:"여러 번 틀렸어요. 1분 뒤에 다시 눌러 주세요.",nopin:"아직 번호가 없어요. 선생님께 정해 달라고 해 주세요.",student:"책상이 바뀌었어요. 잠시 뒤 다시 눌러 주세요."};
+const dots=()=>[...$("dots").children].forEach((d,i)=>d.className=i<code.length?"on":"");
+function askPin(id){const s=deskOf(id);if(busy||!s)return;show("pin");who=id;code="";dots();$("pinWho").textContent=s.name+"의 번호 네 자리";$("pinMsg").textContent="본인만 열 수 있어요."}
+async function key(k){
+  if(busy)return;if(k==="닫기")return show("all");
+  if(k==="지우기")code=code.slice(0,-1);else if(code.length<4)code+=k;dots();
+  if(code.length<4)return;
+  busy=true;$("pinMsg").textContent="여는 중이에요…";let j;
+  try{j=await call({action:"k_open",id:who,pin:code})}catch(e){j={ok:false}}
+  busy=false;
+  if(j.ok){pin=code;R=j.rec;show("me");render();return}
+  if(j.err==="desk")return unreg();
+  code="";dots();$("pinMsg").textContent=PINMSG[j.err]||"연결하지 못했어요. 다시 눌러 주세요.";
+}
+["1","2","3","4","5","6","7","8","9","닫기","0","지우기"].forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k;if(k.length>1)b.className="t";b.onclick=()=>key(k);$("keys").appendChild(b)});
+/* ── 불 켜고 끄기. 누르면 자습실로 돌아가 자기 책상 불이 바뀌는 것을 본다. 8초 안에 되돌리기 ── */
+let undo=null,toastT=0;
+function toast(m,u){undo=u||null;$("toast").firstChild.textContent=m;$("toast").lastChild.hidden=!u;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(hideToast,8000)}
+function hideToast(){$("toast").hidden=true;undo=null}
+async function act(kind){
+  if(busy)return;if(kind==="out"&&!sure){sure=true;render();return}
+  const id=who,p=pin,nm=R.name;busy=true;wrote++;note("기록하는 중이에요…");let j;
+  try{j=await call({action:"k_act",id,pin:p,kind})}catch(e){j={ok:false}}
+  busy=false;wrote++;
+  if(j.desks)take(j);
+  if(!j.ok){if(j.err==="desk")return unreg();sure=false;render();note(j.err==="state"?"그 사이 상태가 바뀌었어요. 다시 확인해 주세요.":"기록하지 못했어요. 다시 눌러 주세요.");return}
+  show("all");tick();
+  toast(nm+", "+{in:"등원했어요. 불을 켰어요.",go:"학원에 가요. 불을 껐어요.",back:"돌아왔어요. 불을 켰어요.",again:"다시 왔어요. 불을 켰어요.",out:"하원해요. 오늘도 수고했어요."}[kind],{id,pin:p});
+}
+$("toast").lastChild.onclick=async()=>{
+  const u=undo;if(!u||busy)return;hideToast();busy=true;wrote++;let j;
+  try{j=await call({action:"k_act",kind:"undo",...u})}catch(e){j={ok:false}}
+  busy=false;wrote++;if(j.desks)take(j);toast(j.ok?"되돌렸어요.":"되돌리지 못했어요. 선생님께 말씀드려 주세요.");
+};
+function note(m){const s=$("who").querySelector("small");if(s)s.textContent=m;$("acts").querySelectorAll("button").forEach(b=>b.disabled=busy)}
+function drawActs(s){
+  const L=s.out?(now()<1300?[["다시 왔어요, 불 켜기","again","lamp"]]:[]):!s.in?[["등원, 불 켜기","in","lamp"]]:s.away?[["돌아왔어요, 불 켜기","back","lamp"]]:sure?[["한 번 더 눌러 하원","out","lamp"]]:[["학원 가요, 불 끄기","go","off"],["하원, 불 끄기","out","off"]];
+  $("acts").textContent="";
+  L.concat([["닫기","close",""]]).forEach(([t,k,c])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.className=c;b.dataset.a=k;b.onclick=()=>k==="close"?(busy||show("all")):act(k);$("acts").appendChild(b)});
+}
+/* ── 내 화면 ── */
+const per=r=>((r&&r.in&&r.per)||"").padEnd(7,"-").slice(0,7);
+const cnt=p=>p.split("O").length-1, mins=p=>[...p].reduce((a,c,i)=>a+(c==="O"?PER[i][2]:0),0);
+const P=[[4,9],[15,5],[26,8],[36,14],[55,6],[56,23],[39,26]],L7=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
+function dipper(svg,str,label){
+  svg.textContent="";
+  L7.forEach(([a,b])=>{const on=str[a]==="O"&&str[b]==="O";el("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:on?"#e2b65a":"#3b4a70","stroke-width":.45},svg)});
+  P.forEach((p,i)=>{const c=str[i],r=label?3.7:4.6;
+    el("polygon",{points:pts(p[0],p[1],r),fill:c==="O"?"#e2b65a":"#0e1830",stroke:c==="O"?"#e2b65a":c==="H"?"#4d5c82":"#8390b0","stroke-width":.45},svg);
+    if(c==="H")el("line",{x1:p[0]-r*.8,y1:p[1]+r*.8,x2:p[0]+r*.8,y2:p[1]-r*.8,stroke:"#8390b0","stroke-width":.6},svg);
+    if(label)el("text",{x:p[0],y:p[1]+7.4},svg).textContent=c==="H"?"학원":NUM[i]+"교시"});
+}
+function render(){
+  const s=deskOf(who);if(!R||!s)return show("all");
+  const D=R.days,T=R.asOf,wd=wday(),fri=wd>=4,td=per(D[T]),n=cnt(td),C=td.replace(/-+$/,"").length;
+  const st=status(s),sm=document.createElement("small");
+  $("who").textContent=R.name+"의 책상";sm.className=st.on?"on":"";sm.textContent=sure?(now()<1300?"아직 하루 점검(21:40) 전이에요. 선생님께 말씀드렸나요?":"플래너를 냈나요?"):st.t+(s.in&&!/등원/.test(st.t)?", 등원 "+s.in:"");$("who").appendChild(sm);drawActs(s);
+  const gone=[...td].map((c,i)=>c==="X"?NUM[i]:"").filter(Boolean);
+  $("headline").textContent=gone.length?"오늘 별 "+n+"개를 켰어요. "+gone.join("")+"교시에 못 한 것은 언제 할까요?":n?"오늘 별 "+n+"개, 비운 교시 없이 왔어요.":wd>4?"푹 쉬고 월요일에 만나요.":"오늘의 첫 별을 기다리고 있어요.";
+  dipper($("today"),td,true);
+  const W=[0,1,2,3,4].map(i=>addDay(R.monday,i)),V=[0,1,2,3,4].map(i=>addDay(R.monday,i-7));
+  $("week").textContent="";
+  W.forEach((k,i)=>{const c=document.createElement("div"),v=el("svg",{viewBox:"-2 -1 64 33"});c.className=i===wd?"on":"";c.append(v,DOW[i]);dipper(v,per(D[k]));$("week").appendChild(c)});
+  $("memo").textContent=R.note||"금요일마다 선생님이 한마디를 적어 줘요.";
+  /* 지난주 같은 요일, 같은 교시까지와 비교 (주 중간에도 공평하게) */
+  const cur=W.reduce((a,k)=>a+mins(per(D[k])),0),was=V.reduce((a,k,i)=>a+(i<wd?mins(per(D[k])):i===wd?mins(per(D[k]).slice(0,C)):0),0),df=cur-was;
+  const past=W.filter(k=>k<T&&D[k]),came=W.filter(k=>D[k]&&D[k].in).length,rested=past.some(k=>!D[k].in),over=fri&&C===7||wd>4;
+  $("wk").textContent=hm(cur);
+  $("cmp").textContent=rested?"쉰 날이 있었어요. 나온 "+came+"일은 하나씩 채워 가고 있어요.":!was?"교시를 지킬 때마다 여기에 쌓여요.":df>0?"지난주 이맘때의 나보다 "+hm(df)+" 더 했어요.":df<0?"지난주 이맘때의 나는 "+hm(was)+"이었어요. "+(over?"다음 주에 지킬 것 하나를 정해 봐요.":"다음 교시 하나를 지켜 봐요."):"지난주 이맘때의 나와 똑같이 해냈어요.";
+  $("goalH").textContent=R.nextGoal?"내가 정한 다음 주 목표":"내가 정한 이번 주 목표";
+  const g=$("goal");g.textContent="";const sp=document.createElement("span");sp.textContent=R.nextGoal||R.goal||"아직 정하지 않았어요";g.appendChild(sp);
+  if(fri||!R.goal){const b=document.createElement("button");b.type="button";b.textContent=R.nextGoal?"바꾸기":fri?"다음 주 정하기":"지금 정하기";b.onclick=()=>busy||pick(fri);g.appendChild(b)}
+  const row=(box,a,b,ok)=>{const r=document.createElement("div"),x=document.createElement("span"),y=document.createElement("span");r.className="row";x.textContent=a;y.textContent=b;if(ok)y.className="ok";r.append(x,y);box.appendChild(r)};
+  const B=$("books"),bk=R.books.map((b,i)=>[b,R.prog[i]]).filter(b=>b[0]);B.textContent="";
+  bk.forEach(([b,p])=>row(B,b,{ok:"도착",near:"거의 다 왔어요",late:"다음 주에 나눠 가요"}[p]||"가는 중",p==="ok"));
+  if(!bk.length)row(B,"첫날 선생님과 책을 정하면 보여요","");
+  /* 시상: 끝난 날만으로 계산 (오늘은 아직 진행 중). 기준은 학부모 리포트와 같다 */
+  const A=$("aw"),done=Object.keys(D).filter(k=>k<T),att=done.filter(k=>D[k].in),late=Object.keys(D).filter(k=>D[k].in&&D[k].in>LATE).length;A.textContent="";
+  if(!att.length){row(A,"꾸준함","첫날부터 쌓여요");row(A,"몰입","첫날부터 쌓여요")}
+  else{const rate=att.length/done.length,avg=Math.round(att.reduce((a,k)=>a+mins(per(D[k])),0)/att.length),good=rate>=.95&&late<=3;
+    row(A,"꾸준함","출석 "+Math.round(rate*100)+"%, 지각 "+late+"번"+(good?" · 기준 안":rate<.95?" · 95%까지 이어 가기":""),good);
+    row(A,"몰입","하루 평균 "+hm(avg)+(avg>=420?" · 기준 넘음":" · "+hm(420-avg)+" 더"),avg>=420)}
+  const need=Math.ceil(bk.length/2);
+  row(A,"성장",bk.length?"끝낸 책 "+R.done+"권"+(R.done>=need?" · 기준 넘음":" · "+(need-R.done)+"권 더"):"책을 정하면 보여요",bk.length&&R.done>=need);
+}
+function pick(next){
+  const p=$("pick");p.textContent="";const h=document.createElement("h1");h.textContent=(next?"다음":"이번")+" 주에 내가 지킬 것 하나";p.appendChild(h);
+  GOALS.concat("돌아가기").forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;if(g==="돌아가기")b.className="t";
+    b.onclick=async()=>{if(busy)return;if(g==="돌아가기"){p.hidden=true;return}
+      busy=true;h.textContent="기록하는 중이에요…";let j;try{j=await call({action:"k_goal",id:who,pin,next,goal:g})}catch(e){j={ok:false}}busy=false;
+      if(j.err==="desk")return unreg();if(!j.ok){h.textContent="기록하지 못했어요. 다시 눌러 주세요.";return}
+      R=j.rec;p.hidden=true;render()};p.appendChild(b)});
+  p.hidden=false;
+}
+/* ── 태블릿 등록: 선생님코드를 한 번 넣으면 태블릿 열쇠를 받아 둔다 ── */
+$("regForm").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$("regMsg").textContent="확인하는 중이에요…";let j;
+  try{j=await call({action:"kreg",code:$("regCode").value.trim()})}catch(x){j={ok:false}}
+  busy=false;
+  if(j.ok&&j.t){token=j.t;localStorage.setItem(KEY,token);$("regCode").value="";$("regMsg").textContent="";show("all");load();awake();return}
+  $("regMsg").textContent={code:"선생님코드가 맞지 않아요.",locked:"여러 번 틀려 10분 동안 잠겼어요.","unknown action":"Apps Script가 아직 예전 버전이에요. 새 버전으로 배포해 주세요."}[j.err]||"연결하지 못했어요. 다시 눌러 주세요."};
+/* 화면이 꺼지지 않게 (지원하는 태블릿만) */
+let wl=null;async function awake(){try{if(navigator.wakeLock&&!document.hidden&&(!wl||wl.released))wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("pointerdown",awake);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();load()}});
+/* 자습실 시간에는 30초마다, 밤에는 10분마다 새로 받는다 */
+let lastLoad=0;
+setInterval(()=>{const t=now(),gap=t>=1330?600000:30000;if(!document.hidden&&Date.now()-lastLoad>=gap){lastLoad=Date.now();load()}},5000);
+if(token){show("all");lastLoad=Date.now();load();awake()}else show("reg");
+</script>
+</body>
+</html>
