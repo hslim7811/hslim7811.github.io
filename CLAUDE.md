@@ -49,6 +49,7 @@
 - 이미지: ChatGPT로 만든 6장. 원본 PNG `tonggwa/img/01_cover.png ~ 06_seminar_info.png`는 블로그용. 홈 카드·링크 미리보기·자료실(#files)은 JPG 사본 `cover/why/exam/study/winter/info.jpg` 사용.
 - 블로그 글: `notice/2026-12-20_통합과학설명회_블로그글.md` (본문 [이미지 1~6] = 파일 번호 01~06).
 - 발표 슬라이드: claude.ai 아티팩트 "2028 통합과학 학습전략 설명회" (slug b3550364-06ca-4b79-b9a0-aab9fc88da9a).
+- 근거 자료 분석(2026-12-27): claude.ai 아티팩트 "통합과학 설명회 근거 분석" (slug 464ff4e1-e0a1-46a6-aaea-786f28a94dec), 원본 `tonggwa/자료수집/분석/index.html`. `tonggwa/자료수집/`은 다른 기관 저작물이라 .gitignore로 제외(컴퓨터에만). 네이버 블로그는 Claude in Chrome이 접근 거부 → 원장님이 PDF·캡처로 `자료수집/<블로그>/`에 저장하면 분석에 더한다. EBSi는 웹 방화벽으로 못 읽음.
 
 ### 절대 올리지 않는 파일
 

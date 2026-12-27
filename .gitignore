@@ -1,0 +1,5 @@
+# 설명회 자료 수집(다른 기관 저작물) — 컴퓨터에만 둔다
+tonggwa/자료수집/
+# 평가원 예시문항 PDF·발표 PPT — commit 금지 (CLAUDE.md)
+tonggwa/*.pdf
+tonggwa/*.pptx
