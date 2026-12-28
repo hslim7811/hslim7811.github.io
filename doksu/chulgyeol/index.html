@@ -215,6 +215,16 @@ textarea{min-height:64px;resize:vertical}
           <div class="acts"><button type="submit" class="out" id="fSubmit">추가</button><button type="button" class="ghost" id="fCancel" hidden>취소</button></div>
         </form>
         <div class="slist" id="slist"></div>
+        <details id="bulkBox">
+          <summary>여러 명 한꺼번에 추가</summary>
+          <div class="box">
+            <p class="dim">한 줄에 한 명씩 <b>이름 · 학부모 번호 · 태블릿 번호 네 자리</b>를 적으세요. 태블릿 번호는 비워 두고 나중에 넣어도 됩니다. 엑셀에서 복사해 붙여도 됩니다.</p>
+            <label>학생 목록<textarea id="bulkIn" rows="10" autocomplete="off" spellcheck="false" placeholder="홍길동 010-0000-0000 0000"></textarea></label>
+            <div class="slist" id="bulkList" aria-live="polite"></div>
+            <div class="acts"><button type="button" class="out" id="bulkGo" disabled>추가</button></div>
+            <p class="dim">다른 학원 시간표는 추가한 뒤 학생마다 '고치기'에서 표시하세요.</p>
+          </div>
+        </details>
       </div>
     </details>
 
@@ -283,7 +293,7 @@ textarea{min-height:64px;resize:vertical}
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1224-3</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1228-1</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -595,6 +605,45 @@ $("slist").addEventListener("click", e => {
     else { delAsk = id; toast(s.name+" 학생을 삭제하려면 삭제를 한 번 더 누르세요."); setTimeout(()=>{ if(delAsk===id) delAsk = null; }, 4000); }
   }
 });
+
+/* 여러 명 한꺼번에 추가: 한 줄 = 이름, 번호(1~2개), 줄 끝의 네 자리(태블릿 번호). 한 명씩 차례로 "add"를 보낸다 */
+function parseBulk(text){
+  const seen = {};
+  return text.split(/\n/).map(l => l.trim()).filter(Boolean).map(line => {
+    let rest = line.replace(/^\d{1,2}\s*[.)\t ]\s*/, "");
+    const phones = [];
+    rest = rest.replace(/(^|[^\d])(0\d{1,2}|1[016789])[-. ]?(\d{3,4})[-. ]?(\d{4})(?!\d)/g, (m, pre, a, b, c) => { phones.push((a[0]==="0" ? a : "0"+a)+b+c); return pre+"\t"; });
+    const pin = (rest.match(/(?:^|[\t, ])(\d{4})[\t, ]*$/) || [])[1] || "";
+    const name = (/[\t,]/.test(rest) ? rest.split(/[\t,]/).map(x => x.trim()).filter(Boolean)[0] || "" : rest.trim()).split(/\s+/)[0].slice(0, 20);
+    let err = "";
+    if(!name || /\d/.test(name)) err = "이름을 확인해 주세요";
+    else if(S.students.some(s => s.name===name)) err = "이미 있는 학생";
+    else if(seen[name]) err = "같은 이름이 두 번 있음";
+    else if(!phones.length) err = "학부모 번호가 없음";
+    else if(phones.some(p => p.length<10 || p.length>11)) err = "번호를 확인해 주세요";
+    seen[name] = 1;
+    return {name, phones:phones.slice(0,2), pin, err};
+  });
+}
+let bulkBusy = false;
+function drawBulk(){
+  const L = parseBulk($("bulkIn").value), ok = L.filter(x => !x.err);
+  $("bulkList").innerHTML = L.map(x => '<p class="dim"><b>'+esc(x.name||"?")+'</b> · '+(x.err ? '<span style="color:#b3261e">'+x.err+'</span>' : x.phones.map(fmtTel).join(", ")+' · '+(x.pin ? "태블릿 "+x.pin : "태블릿 번호 나중에"))+'</p>').join("");
+  $("bulkGo").textContent = ok.length ? ok.length+"명 추가" : "추가"; $("bulkGo").disabled = bulkBusy || !ok.length;
+  return ok;
+}
+$("bulkIn").addEventListener("input", drawBulk);
+$("bulkGo").onclick = async () => {
+  const ok = drawBulk(); if(bulkBusy || !ok.length) return;
+  bulkBusy = true; $("bulkGo").disabled = true; $("bulkIn").readOnly = true;
+  let n = 0;
+  for(const x of ok){ $("bulkGo").textContent = (n+1)+"/"+ok.length+" 넣는 중…"; if(!await run("add", {name:x.name, phones:x.phones, sched:"", pin:x.pin, goal:""})) break; n++; }
+  if(n<ok.length) try{ apply(await call("load")); }catch(e){}   // 끊겼을 때 시트에 실제로 들어간 학생을 다시 확인
+  bulkBusy = false; $("bulkIn").readOnly = false;
+  if(n===ok.length){ const left = parseBulk($("bulkIn").value).some(x => x.err && x.err!=="이미 있는 학생"); if(!left) $("bulkIn").value = ""; toast(n+"명을 추가했습니다."); }
+  else toast(ok.length+"명 중 "+n+"명까지 넣고 멈췄습니다. 다시 누르면 남은 학생만 넣습니다.");
+  drawBulk();
+};
 
 function fillTpl(){ $("tIn").value = S.tpl.in; $("tOut").value = S.tpl.out; $("tAbs").value = S.tpl.abs; $("optSms").checked = !!S.opt.smsInOut; }
 $("tSave").onclick = async () => { if(await run("tpl", {tpl:{in:$("tIn").value.trim(), out:$("tOut").value.trim(), abs:$("tAbs").value.trim()}}, "문구를 저장했습니다.")) fillTpl(); };
