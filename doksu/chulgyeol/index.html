@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>독수공방 관리 · 선생님</title>
-<meta name="theme-color" content="#0f1a30">
+<meta name="theme-color" content="#a8d3ff">
 <link rel="icon" href="../../icon-192.png">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,10 +13,9 @@
 <style>
 /* VOICE: 독수공방 입구 책상 위 선생님 폰. 빠르고 틀리지 않게.
    IDEA: 학생 한 명 = 카드 한 장. 등원·교시 착석·휴대폰·플래너·외출·하원을 한 카드에서. 교시 체크는 "재실 학생 모두 ○" 한 번 + 예외만 탭.
-   COLOUR: 독수공방 페이지와 같은 남색·상아색·금색. 등원·○는 금색, 하원은 남색, 미등원·✕는 붉은 기, 학원은 회색.
+   COLOUR: 새해 해돋이(2026-12-29 원장님 요청). 하늘색→주황 머리, 흰 카드. 등원·○는 주황, 하원은 파랑, 미등원·✕는 빨강, 학원은 옅은 하늘색.
    DATA: 학생·번호·출결은 원장님 구글 시트(Apps Script)에 저장. 선생님코드가 있어야 읽고 쓴다. GitHub에는 번호를 두지 않는다. */
-:root{--ink:#0f1a30;--ink3:#22304d;--ivory:#f6f1e7;--paper:#fbf8f2;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;
-  --gold:#b08a4a;--gold2:#cfae72;--gold3:#e6d3a8;--red:#a8463b;--line:rgba(15,26,48,.14);
+:root{--paper:#fff;--ink:#16325c;--pri:#1d5fd1;--ivory:#f2f8ff;--stone:#dfeaf8;--text:#1b2b45;--dim:#52627c;--gold:#c2410c;--gold2:#ff9d3d;--gold3:#ffe6c7;--red:#c62f2f;--line:rgba(29,95,209,.2);
   --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,21 +23,21 @@ html,body{margin:0;background:var(--ivory);color:var(--text)}
 body{font:15px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding:0 max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
 .wrap{max-width:760px;margin:0 auto;display:grid;gap:16px}
-header{background:var(--ink);color:var(--ivory);margin:0 calc(-1 * max(14px,env(safe-area-inset-left)));padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 0}
+header{background:radial-gradient(circle at 88% 104%,#ffcb6b 0 46px,rgba(255,192,77,.45) 47px 66px,rgba(255,214,140,.35) 67px 96px,transparent 97px),linear-gradient(180deg,#a8d3ff 0,#dcefff 52%,#ffe3bd 100%);color:var(--ink);margin:0 calc(-1 * max(14px,env(safe-area-inset-left)));padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 0}
 header .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
 h1{font-family:var(--serif);font-size:22px;margin:0;font-weight:700}
-h1 small{display:block;font:500 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--gold2)}
-.today{font-size:14px;color:#cfd3dc;text-align:right}
-.today b{color:var(--gold2);font-weight:600}
+h1 small{display:block;font:500 12px/1.4 var(--sans);letter-spacing:.12em;color:var(--ink)}
+.today{font-size:14px;color:var(--ink);text-align:right}
+.today b{color:var(--ink);font-weight:600}
 nav.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:4px}
-nav.tabs button{flex:1;border:0;border-radius:6px 6px 0 0;background:transparent;color:#cfd3dc;min-height:42px;font-weight:600}
-nav.tabs button[aria-selected="true"]{background:var(--ivory);color:var(--ink)}
+nav.tabs button{flex:1;border:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.45);color:var(--ink);min-height:42px;font-weight:600}
+nav.tabs button[aria-selected="true"]{background:var(--ivory);color:var(--pri);box-shadow:inset 0 3px var(--gold2)}
 h2{font-family:var(--serif);font-size:18px;margin:0;color:var(--ink)}
 p{margin:0}
 .dim{color:var(--dim);font-size:13px}
 button,.btn{font-family:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button.in{background:var(--gold2);border-color:var(--gold2);color:var(--ink)}
-button.out{background:var(--ink);color:var(--ivory)}
+button.out{background:var(--pri);border-color:var(--pri);color:#fff}
 button.abs{border-color:var(--red);color:var(--red)}
 button.ghost{border-color:var(--line);color:var(--dim);font-weight:500}
 button.on{background:var(--gold3);border-color:var(--gold2);color:var(--ink)}
@@ -47,7 +46,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .list{display:grid;gap:10px}
 .card{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--stone);border-radius:8px;padding:12px 14px;display:grid;gap:10px}
 .card.s-in{border-left-color:var(--gold2)}
-.card.s-out{border-left-color:var(--ink)}
+.card.s-out{border-left-color:var(--pri)}
 .card.s-abs{border-left-color:var(--red)}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .name{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink)}
@@ -73,12 +72,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .mins{font-size:13px;color:var(--dim)}
 .mins b{color:var(--ink)}
 /* 교시 체크 막대 */
-.perbar{background:var(--ink);color:var(--ivory);border-radius:8px;padding:12px 14px;display:grid;gap:10px;position:sticky;top:0;z-index:5}
+.perbar{background:#1b52b3;color:#fff;border-radius:8px;padding:12px 14px;display:grid;gap:10px;position:sticky;top:0;z-index:5}
 .perbar .pick{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.perbar .pick button{min-height:38px;padding:0;border-color:#46526d;color:#cfd3dc;font-weight:600}
+.perbar .pick button{min-height:38px;padding:0;border-color:#7fa6e6;color:#fff;font-weight:600}
 .perbar .pick button.sel{background:var(--gold2);border-color:var(--gold2);color:var(--ink)}
 .perbar .go{background:var(--gold2);border-color:var(--gold2);color:var(--ink);width:100%}
-.perbar p{font-size:13px;color:#cfd3dc}
+.perbar p{font-size:13px;color:#e3edff}
 .alert{background:#fff;border:1px solid var(--red);border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;display:grid;gap:4px;font-size:14px}
 .alert b{color:var(--red)}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--dim)}
@@ -302,7 +301,7 @@ textarea{min-height:64px;resize:vertical}
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-2</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-3</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 

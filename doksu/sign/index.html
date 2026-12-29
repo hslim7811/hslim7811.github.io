@@ -6,24 +6,25 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>독수공방 4기 동의서·서약서</title>
-<meta name="theme-color" content="#0f1a30">
+<meta name="theme-color" content="#a8d3ff">
 <link rel="icon" href="../../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* 독수공방 4기 생활 규칙·개인정보 동의서 + 규약 서약서 (온라인 서명). 학생마다 비밀 열쇠가 붙은 주소(?k=…)로 연다.
    서명과 적은 내용은 원장님 구글 시트(Apps Script)에만 저장한다. 이 파일에는 학생 정보를 넣지 않는다. 열쇠 없이 열면 저장되지 않는 예시.
-   글의 원본은 학원 폴더 독수공방/4기_2026겨울/서류/. 글을 바꾸면 VER와 Code.gs의 DOC_VER에 새 판을 더한다. */
-:root{--ink:#0f1a30;--ivory:#f6f1e7;--paper:#fff;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;--gold:#8f6c30;--gold2:#cfae72;--gold3:#efe2c4;--red:#a8463b;--line:rgba(15,26,48,.16);
+   글의 원본은 학원 폴더 독수공방/4기_2026겨울/서류/. 글을 바꾸면 VER와 Code.gs의 DOC_VER에 새 판을 더한다.
+   색(2026-12-29 원장님 요청): 새해 해돋이. 하늘색에서 주황으로 밝아지는 머리, 흰 카드, 파란 버튼, 주황 강조. 짙은 남색 바탕은 쓰지 않는다. */
+:root{--paper:#fff;--ink:#16325c;--pri:#1d5fd1;--ivory:#f2f8ff;--stone:#dfeaf8;--text:#1b2b45;--dim:#52627c;--gold:#c2410c;--gold2:#ff9d3d;--gold3:#ffe6c7;--red:#c62f2f;--line:rgba(29,95,209,.2);
   --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--ivory);color:var(--text)}
 body{font:16px/1.65 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
-header{background:var(--ink);color:#fff;padding:26px 16px 24px}
+header{background:radial-gradient(circle at 88% 104%,#ffc04d 0 46px,rgba(255,192,77,.45) 47px 66px,rgba(255,214,140,.35) 67px 96px,transparent 97px),linear-gradient(180deg,#a8d3ff 0,#dcefff 52%,#ffe3bd 100%);color:var(--ink);padding:26px 16px 30px}
 header>div{max-width:688px;margin:0 auto}
-header p{margin:0;color:#d5d9e2;font-size:14px}
+header p{margin:0;color:var(--ink);font-size:14px}
 header h1{font:700 25px/1.4 var(--serif);margin:4px 0 8px}
 .bar{background:var(--gold3);color:var(--ink);text-align:center;padding:9px 14px;font-size:14px}
 section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 18px;margin-top:14px}
@@ -36,8 +37,8 @@ label.f{display:block;font-weight:600;font-size:15px;margin-top:12px}
 input[type=text],input[type=tel],select{width:100%;font:16px var(--sans);min-height:48px;padding:8px 12px;border:1px solid #9aa0ae;border-radius:8px;background:#fff;color:var(--text);margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .ck{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:8px;cursor:pointer}
-.ck input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
-.ck:has(input:checked){background:#faf5e9;border-color:var(--gold2)}
+.ck input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--pri)}
+.ck:has(input:checked){background:#eaf3ff;border-color:var(--pri)}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 dl{margin:0;border-top:1px solid var(--line)}
 dl div{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -48,7 +49,7 @@ ol.w li::before{content:counter(n);position:absolute;left:4px;font:700 16px/1.65
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
 .steps div{background:var(--ivory);border-radius:8px;padding:10px;font-size:14px;line-height:1.5}
 .steps b{display:block;color:var(--ink)}
-.steps .out{background:var(--ink);color:#e6e9f0}.steps .out b{color:#fff}
+.steps .out{background:var(--gold3)}
 .sg{margin-top:16px}
 .sg .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sg .say{font-size:14px;color:var(--dim);margin:2px 0 6px}
@@ -57,12 +58,12 @@ ol.w li::before{content:counter(n);position:absolute;left:4px;font:700 16px/1.65
 .pad canvas{touch-action:none;cursor:crosshair}
 .pad span{position:absolute;inset:0;display:grid;place-items:center;color:#8a90a0;font-size:15px;pointer-events:none}
 button{font:600 16px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 16px;cursor:pointer}
-button.main{width:100%;min-height:56px;background:var(--ink);color:#fff;border:0;font-size:18px;margin-top:18px}
+button.main{width:100%;min-height:56px;background:var(--pri);color:#fff;border:0;font-size:18px;margin-top:18px}
 button:disabled{opacity:.55;cursor:default}
 .err{color:var(--red);font-weight:600;margin:12px 0 0}
 .bad{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
 .done{border:2px solid var(--gold2);text-align:center}
-.go{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:12px 22px;min-height:48px}
+.go{display:inline-block;background:var(--pri);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:12px 22px;min-height:48px}
 .msg{text-align:center;padding:48px 18px}
 footer{text-align:center;color:var(--dim);font-size:14px;margin-top:22px}a{color:inherit}
 @media(max-width:460px){.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}

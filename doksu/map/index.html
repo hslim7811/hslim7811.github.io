@@ -6,28 +6,29 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>나의 방학 지도 · 독수공방 4기</title>
-<meta name="theme-color" content="#0f1a30">
+<meta name="theme-color" content="#a8d3ff">
 <link rel="icon" href="../../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* 나의 방학 지도: 학생이 집에서 먼저 쓰고(?k=서류 열쇠, 서명을 마친 뒤), 첫날 상담에서 선생님이 함께 고쳐 확정한다(선생님코드).
    확정 전에는 구글 시트 "지도" 탭의 초안, 확정하면 학생 탭의 책·학원시간표에 들어가 출결·주간 리포트·학부모 리포트에 쓰인다. 확정 뒤 학생은 보기·인쇄만.
-   인쇄하면 A4 한 장. 저장되지 않는 예시: ?demo=1 선생님 화면, ?demo=2 학생 화면. */
-:root{--ink:#0f1a30;--ivory:#f6f1e7;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;--gold:#8f6c30;--gold2:#cfae72;--gold3:#efe2c4;--red:#a8463b;--line:rgba(15,26,48,.16);
+   인쇄하면 A4 한 장. 저장되지 않는 예시: ?demo=1 선생님 화면, ?demo=2 학생 화면.
+   색(2026-12-29 원장님 요청): 새해 해돋이. 하늘색에서 주황으로 밝아지는 머리, 흰 카드, 파란 버튼, 주황 강조. 짙은 남색 바탕은 쓰지 않는다. */
+:root{--ink:#16325c;--pri:#1d5fd1;--ivory:#f2f8ff;--stone:#dfeaf8;--text:#1b2b45;--dim:#52627c;--gold:#c2410c;--gold2:#ff9d3d;--gold3:#ffe6c7;--red:#c62f2f;--line:rgba(29,95,209,.2);
   --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--ivory);color:var(--text)}
 body{font:16px/1.6 var(--sans);word-break:keep-all}
-header{background:var(--ink);color:#fff;padding:18px 16px 14px}
+header{background:radial-gradient(circle at 88% 104%,#ffc04d 0 46px,rgba(255,192,77,.45) 47px 66px,rgba(255,214,140,.35) 67px 96px,transparent 97px),linear-gradient(180deg,#a8d3ff 0,#dcefff 52%,#ffe3bd 100%);color:var(--ink);padding:22px 16px 18px}
 header>div,.wrap{max-width:900px;margin:0 auto}
 header h1{font:700 23px/1.4 var(--serif);margin:0}
-header a{color:#d5d9e2;font-size:14px}
+header a{color:var(--ink);font-size:14px}
 .stus{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 button{font:600 15px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer}
-.stus button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
-.stus button[aria-pressed=true]{background:var(--gold3);color:var(--ink);border-color:var(--gold3)}
+.stus button{background:rgba(255,255,255,.75);border-color:transparent}
+.stus button[aria-pressed=true]{background:var(--pri);color:#fff}
 .wrap{padding:0 16px 96px}
 section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
 h2{font:700 18px/1.4 var(--serif);color:var(--ink);margin:0 0 4px}
@@ -35,12 +36,12 @@ h2{font:700 18px/1.4 var(--serif);color:var(--ink);margin:0 0 4px}
 .grid{display:grid;grid-template-columns:28px repeat(7,1fr);gap:5px;align-items:center;text-align:center}
 .grid span{font-size:12px;color:var(--dim);line-height:1.3}.grid b{color:var(--ink)}
 .grid button{padding:0;font-size:14px;font-weight:500;color:var(--dim)}
-.grid button[aria-pressed=true]{color:#fff;background:repeating-linear-gradient(135deg,#4c5871 0 6px,#5f6b85 6px 12px);font-weight:600}
+.grid button[aria-pressed=true]{color:#fff;background:repeating-linear-gradient(135deg,#2362c9 0 6px,#3572d6 6px 12px);font-weight:600}
 .book{border-top:1px solid var(--line);padding:14px 0}
 .book .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .book .t>b{font:700 20px var(--serif);color:var(--gold);width:20px}
 .subj{display:flex;gap:4px}.subj button{min-width:44px;padding:4px}
-.subj button[aria-pressed=true]{background:var(--ink);color:#fff}
+.subj button[aria-pressed=true]{background:var(--pri);color:#fff}
 .flds{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:10px;margin:10px 0}
 .amt{display:grid;grid-template-columns:1fr 1.1fr;gap:4px}.ex{background:var(--ivory);border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 12px}
 .miss{border-color:var(--red)!important;outline:2px solid var(--red)}.say{font-size:14px;margin:6px 0 0;color:var(--dim)}.say.no{color:var(--red);font-weight:600}
@@ -53,10 +54,10 @@ input,select{width:100%;font:16px var(--sans);min-height:44px;border:1px solid #
 .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .foot div{max-width:868px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .foot #st{flex:1;font-size:14px;color:var(--dim)}
-.main{background:var(--ink);color:#fff;border-color:var(--ink)}button:disabled{opacity:.55}
+.main{background:var(--pri);color:#fff;border-color:var(--pri)}button:disabled{opacity:.55}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .err{color:var(--red);font-weight:600}
-#lead{color:#d5d9e2;font-size:15px}fieldset{border:0;margin:0;padding:0}
+#lead{color:var(--ink);font-size:15px}fieldset{border:0;margin:0;padding:0}
 .bar{background:var(--gold3);text-align:center;padding:8px 14px;font-size:14px}
 .lock .grid button:disabled,.lock input:disabled,.lock select:disabled{opacity:1;color:var(--text);-webkit-text-fill-color:currentColor}.lock [data-split]{display:none}
 @media(max-width:700px){.lad{grid-template-columns:repeat(4,1fr)}.flds{grid-template-columns:1.6fr 1fr}.flds label:first-child{grid-column:1/-1}.grid{gap:3px}.grid span small{font-size:10px;letter-spacing:-.03em}}
@@ -194,7 +195,7 @@ async function load(){
   try{ L = (await call("maps", {})).students; if(!STU && !DEMO) localStorage.setItem(CODE_KEY, code); $("login").hidden = true;
     if(cur && dirty){ state(); return; }          // 고치던 중에 코드를 다시 넣은 경우: 적은 내용은 그대로
     tabs(); if(!L.length){ $("msg").hidden = false; $("msg").textContent = "관리 화면에서 학생을 먼저 추가해 주세요."; return; }
-    if(STU){ $("lead").textContent = L[0].name+" 학생이 직접 쓰는 지도"; }
+    if(STU){ $("lead").textContent = "2027 새해, "+L[0].name+" 학생이 스스로 정하는 계획"; }
     open((L.find(s => s.id===Q.get("s")) || L[0]).id);
   }catch(e){ if(!STU && (e.kind==="code"||e.kind==="locked")) login(e.message); else if(e.kind==="unsigned") location.replace("../sign/?k="+K); else { $("msg").hidden = false; $("msg").textContent = "불러오지 못했습니다: "+e.message; } }
 }
