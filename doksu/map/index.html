@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </style>
 </head>
 <body>
-<header><div><h1>나의 방학 지도</h1><a href="../chulgyeol/" id="back">‹ 독수공방 관리</a><span id="lead" hidden></span><div class="stus" id="stus"></div></div></header>
+<header><div><h1>나의 방학 지도</h1><a href="../chulgyeol/" id="back">‹ 독수공방 관리</a> <a href="../book/" id="toBook" style="margin-left:12px">겨울방학 플래너 인쇄 ›</a><span id="lead" hidden></span><div class="stus" id="stus"></div></div></header>
 <div class="bar" id="demo" hidden>예시 화면입니다. 저장되지 않습니다.</div>
 <div class="bar" id="info" hidden></div>
 <div class="wrap">
@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <p id="msg" style="padding:28px 0;text-align:center">불러오는 중…</p>
   <fieldset id="ed" hidden>
     <section><h2>1. 다른 학원 가는 교시</h2><p class="dim">다른 학원에 가는 교시를 누르면 빗금이 쳐지고, 독수공방 공부에서 빠집니다.</p><div class="grid" id="grid"></div><p class="dim" id="stars" style="margin:12px 0 0"></p></section>
-    <section><h2>2. 방학 동안 끝낼 책과 진도 사다리</h2><p class="dim">4권까지 적습니다. 책마다 ①~③을 차례로 채우고 ④를 누르면, 주마다 어디까지 갈지 저절로 계산됩니다.</p><p class="ex"><b>예)</b> 320쪽짜리 책을 6주에 끝내기 → 전체 분량 <b>320</b> <b>쪽</b>, 끝낼 주 <b>6주</b> → 1주 ~54쪽, 2주 ~107쪽 … 6주 ~320쪽, 7·8주 복습</p><div id="books"></div></section>
+    <section><h2>2. 방학 동안 끝낼 책과 진도 사다리</h2><p class="dim">4권까지 적습니다. 책마다 ①~③을 차례로 채우고 ④를 누르면, 주마다 어디까지 갈지 저절로 계산됩니다.</p><p class="ex"><b>예)</b> 320쪽짜리 책을 6주에 끝내기 → 전체 분량 <b>320</b> <b>쪽</b>, 끝낼 주 <b>6주</b> → 1주 ~58쪽, 2주 ~115쪽 … 6주 ~320쪽, 7·8주 복습</p><div id="books"></div></section>
     <section><h2>3. 방학이 끝난 날, 나는</h2><p class="dim">한 줄이면 충분합니다.</p><input type="text" id="line" maxlength="60" aria-label="방학이 끝난 날, 나는" placeholder="예: 수학 개념서 한 권을 끝낸 사람"></section>
   </fieldset>
 </div>
@@ -140,16 +140,17 @@ function books(){
     '<p class="lt0">주마다 여기까지 (직접 고쳐도 됩니다)</p><div class="lad">'+WK.map((k, w) => '<label>'+(w+1)+'주<br>'+k+'<input data-l="'+i+w+'" maxlength="24" value="'+esc(cur.lad[i][w])+'"></label>').join("")+'</div>'+
     '<label class="day">하루 약<input data-f="'+i+'d" maxlength="20" value="'+esc(b.d)+'"></label></div>').join("");
 }
-/* 1주 5일 기준으로 고르게. 320쪽 → "~54쪽", 40 Day → "Day 7". 끝낸 뒤 칸은 "복습". 빠진 칸이 있으면 그 칸과 버튼 바로 아래에 알린다 */
+/* 등원하는 날 수대로 고르게(6주는 설 연휴 2/8·2/9를 빼고 사흘). 320쪽 → "~58쪽", 40 Day → "Day 8". 끝낸 뒤 칸은 "복습". 빠진 칸이 있으면 그 칸과 버튼 바로 아래에 알린다 */
+const OFFD = [5,5,5,5,5,3,5,5], upto = w => OFFD.slice(0, w).reduce((a, b) => a+b, 0);      // 주마다 등원하는 날
 function split(i){
   const b = cur.books[i], a = amt(b.t), n = +a.n, u = a.u, e = +b.e, day = u==="Day", put = v => day ? "Day "+v : "~"+v+u;
   const nEl = $("n"+i), eEl = document.querySelector('[data-f="'+i+'e"]'), say = document.querySelector('[data-say="'+i+'"]');
   nEl.classList.toggle("miss", !n); eEl.classList.toggle("miss", !e);
   if(!n || !e){ say.className = "say no"; say.textContent = !n && !e ? "② 전체 분량의 숫자와 ③ 끝낼 주를 먼저 채워 주세요." : !n ? "② 전체 분량에 숫자를 적어 주세요. 예: 320" : "③ 끝낼 주를 골라 주세요."; (n ? eEl : nEl).focus(); return; }
-  cur.lad[i] = WK.map((_, w) => w<e ? put(Math.ceil(n*(w+1)/e)) : "복습");
-  const days = e*5, sp = day ? " Day" : u; b.d = n>=days ? Math.ceil(n/days)+sp : Math.floor(days/n)>1 ? Math.floor(days/n)+"일에 1"+sp : "1"+sp;
+  cur.lad[i] = WK.map((_, w) => w<e ? put(Math.ceil(n*upto(w+1)/upto(e))) : "복습");
+  const days = upto(e), sp = day ? " Day" : u; b.d = n>=days ? Math.ceil(n/days)+sp : Math.floor(days/n)>1 ? Math.floor(days/n)+"일에 1"+sp : "1"+sp;
   books(); touch();
-  const s2 = document.querySelector('[data-say="'+i+'"]'); s2.textContent = "나누었습니다. "+n+sp+"을 "+e+"주 동안 끝내는 계획입니다."; document.querySelector('[data-split="'+i+'"]').focus();
+  const s2 = document.querySelector('[data-say="'+i+'"]'); s2.textContent = "나누었습니다. "+n+sp+"을 "+e+"주 동안 끝내는 계획입니다."+(e>5 ? " 6주는 설 연휴로 사흘이라 적게 나눴습니다." : ""); document.querySelector('[data-split="'+i+'"]').focus();
 }
 function open(id){ const s = L.find(x => x.id===id); if(!s) return; cur = norm(s); dirty = false; $("ed").hidden = $("foot").hidden = false; $("msg").hidden = true; $("line").value = cur.line; over = false; tabs(); grid(); books(); mode(); state(); }
 async function save(fix){
@@ -200,7 +201,7 @@ async function load(){
   }catch(e){ if(!STU && (e.kind==="code"||e.kind==="locked")) login(e.message); else if(e.kind==="unsigned") location.replace("../sign/?k="+K); else { $("msg").hidden = false; $("msg").textContent = "불러오지 못했습니다: "+e.message; } }
 }
 $("lf").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); $("code").value = ""; load(); });
-if(STU){ $("back").hidden = $("stus").hidden = true; $("lead").hidden = false; }
+if(STU){ $("back").hidden = $("toBook").hidden = $("stus").hidden = true; $("lead").hidden = false; }
 if(DEMO){ $("demo").hidden = false;
   L = [{id:"a", name:"예시 학생", sched:"화34,목34", books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"], map:{at:"예시", line:"수학 개념서 한 권을 끝내고, 밤하늘에 별이 빈틈없이 찬 사람",
     books:[{s:"수",t:"320쪽",d:"13쪽",e:"6"},{s:"영",t:"40 Day",d:"Day 1",e:"6"},{s:"과",t:"2단원",d:"문제 20",e:"7"},{s:"국",t:"40작품",d:"2개",e:"7"}],

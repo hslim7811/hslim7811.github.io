@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>나의 겨울방학 플래너 · 선생님</title>
+<meta name="theme-color" content="#a8d3ff">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 나의 겨울방학 플래너 = 오늘의 한 장 책 (2026-12-29 원장님 요청): 학생마다 1/4~2/26 등원일 38일치를 한 권으로 인쇄한다. 학생이 손으로 쓰고 21:40에 책째로 제출.
+   차례: 표지 · 쓰는 방법 · 나의 방학 지도 · 나의 방학 밤하늘 · 오늘의 한 장 38쪽 = 42쪽(양면 21장). 쪽수가 짝수라 여러 명을 이어서 양면 인쇄해도 표지가 늘 앞면에 온다.
+   선생님코드로 열고 방학 지도(/doksu/map/)의 학원 교시·책·진도 사다리를 읽어 넣는다. 저장은 하지 않는다. ?demo=1 은 예시.
+   표지: 각오 그림 20장 cover/m1~m10(남)·w1~w10(여).jpg, _s = 고르기용 작은 그림(문구는 그림 안에 있음, 원본은 학원 폴더 각오/합친이미지). 학생마다 고른 표지는 이 기기 localStorage doksu.book.cover.
+   매일 쓰는 쪽은 흑백으로 인쇄해도 되게 옅은 회색만 쓴다. 쉬는 날(OFF)이 바뀌면 여기와 map의 OFFD를 같이 고친다. */
+:root{--ink:#16325c;--pri:#1d5fd1;--bg:#f2f8ff;--dim:#52627c;--line:rgba(29,95,209,.2);--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:#111;font:9.6pt/1.4 var(--sans);word-break:keep-all}
+/* 화면 */
+#ui{font-size:16px;line-height:1.6;color:var(--ink);background:#fff;border-bottom:1px solid var(--line);padding:18px 16px}
+#ui>div{max-width:900px;margin:0 auto}
+#ui h1{font:700 23px/1.4 var(--serif);margin:0 0 4px}#ui p{margin:6px 0;color:var(--dim);font-size:15px}#ui a{color:var(--pri)}
+#ui button{font:600 15px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;cursor:pointer}
+#ui button[aria-pressed=true],#ui .main{background:var(--pri);color:#fff}
+#ui button:focus-visible,#ui input:focus-visible{outline:3px solid #ff9d3d;outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#ui label{display:flex;gap:8px;align-items:center;margin:8px 0}#ui input[type=checkbox]{width:20px;height:20px}
+#ui input[type=password]{font:16px var(--sans);min-height:44px;border:1px solid #9aa0ae;border-radius:8px;padding:6px 10px}
+#ui .err{color:#c62f2f;font-weight:600}
+@media screen{#out{padding:16px;overflow-x:auto}.page{width:210mm;height:297mm;padding:11mm 10mm 11mm 17mm;background:#fff;margin:0 auto 14px;box-shadow:0 1px 6px rgba(22,50,92,.18);overflow:hidden}}
+/* 인쇄: 묶는 쪽(앞면 왼쪽, 뒷면 오른쪽) 여백을 넓게 */
+@page{size:A4;margin:11mm 10mm 11mm 17mm}@page :left{margin:11mm 17mm 11mm 10mm}@page :right{margin:11mm 10mm 11mm 17mm}
+@media print{#ui{display:none}body{background:#fff}.page{height:274mm;overflow:hidden;break-after:page}.page:last-child{break-after:auto}}
+.page{display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2pt solid #222;padding-bottom:4pt;margin-bottom:7pt}
+.hd small{display:block;font-size:8pt;color:#555}.hd h2{font:700 18pt/1.25 var(--serif);margin:0}
+.hd .r{text-align:right;font-size:10pt}.hd .r b{font-size:13pt}
+h3{font:700 11pt var(--serif);margin:9pt 0 3pt}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:.8pt solid #666;padding:2.5pt 4pt;font-weight:400;vertical-align:middle}
+th{background:#f0f1f3;font-weight:600;font-size:8.8pt}
+.c{text-align:center}.sm{font-size:8.2pt;color:#555}
+.off{background:repeating-linear-gradient(135deg,#fff 0 4px,#c9ccd2 4px 5px)}
+.ch{display:inline-block;padding:0 4.2pt;font-size:10.5pt}
+.ln{display:inline-block;border-bottom:.7pt solid #888;min-width:20mm;height:13pt;vertical-align:bottom}
+/* 오늘의 한 장 */
+.goal td{height:25pt;font-size:9pt;line-height:1.3}.goal b{font:700 11pt var(--serif);margin-right:3pt}.goal strong{float:right;font-weight:600}
+.day td{height:51pt}.day .n{text-align:center;line-height:1.25;padding:0}.day .n b{display:block;font-size:14pt}.day .n span{font-size:7.6pt;color:#555}
+.day .meal td{height:12pt;font-size:7.8pt;color:#555;text-align:center;background:#f6f7f8;padding:0}
+.day .bk{line-height:2.35}.day svg{width:19pt;height:19pt;display:block;margin:auto}
+.end td{height:31pt}.end th{width:27%;text-align:left}.opt{margin-right:9pt;white-space:nowrap}.opt::before{content:"";display:inline-block;width:8.5pt;height:8.5pt;border:.9pt solid #333;margin-right:3pt;vertical-align:-1pt}
+.tch{margin-top:6pt}.tch td{height:42pt}
+/* 표지 */
+.cover{position:relative;overflow:hidden;background:linear-gradient(180deg,#a8d3ff 0,#dcefff 55%,#ffe6c7 100%);color:var(--ink);text-align:center;border-radius:5mm;padding:26mm 14mm 0!important}
+.cover>*{position:relative}.cover .sun{position:absolute;left:50%;bottom:-96mm;width:192mm;height:192mm;margin-left:-96mm}
+.cover h2{font:700 34pt/1.35 var(--serif);margin:4mm 0 2mm}.cover .nm{font:700 25pt var(--serif);margin-top:15mm;border-bottom:1.4pt solid var(--ink);display:inline-block;min-width:78mm;min-height:15mm;padding-bottom:2mm}
+.cover .vow{background:rgba(255,255,255,.88);border-radius:4mm;padding:6mm 8mm 9mm;margin-top:17mm;text-align:left}.cover .vow i{display:block;border-bottom:.8pt solid #6d84a8;height:13mm}
+.art{position:relative;color:#fff;text-align:center;background:#050a14;border-radius:4mm;padding:0!important}.art>*{position:absolute;left:0;right:0}.art img{top:0;width:100%;height:100%;object-fit:cover}
+/* 주인공은 각오 문구 하나. 책 제목은 아래에 작은 고딕·금색으로 (2026-12-29 원장님 의견) */
+.art .t{top:5%;font-size:11pt;font-weight:500;letter-spacing:.06em;opacity:.85}.art .n{top:80%;margin:0 24%;font-size:10.5pt;line-height:1.5;color:#dfe6f2}.art h2{font:600 18pt/1.5 var(--sans);letter-spacing:.04em;color:#ffd79a;margin:0}.art .n b{display:block;font:700 25pt/1.4 var(--serif);color:#fff;border-bottom:.5mm solid #ffd79a;margin-top:5mm;padding-bottom:1.5mm;min-height:15mm}
+#cvs{margin:12px 0}.cg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:4px 0 10px}#ui .cg button{padding:3px;min-height:0;font-size:13px;line-height:1.3;font-weight:500;overflow:hidden}.cg img{display:block;width:100%;aspect-ratio:2/3;border-radius:5px;margin-bottom:3px}.cg small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.cg{grid-template-columns:repeat(5,1fr)}}
+.how{font-size:11pt;line-height:1.6}.how td{padding:7pt 8pt;border-width:.8pt 0}.how td:first-child{width:27%;font:700 12pt var(--serif)}
+.lad td{height:38pt;text-align:center;font-size:9pt;overflow-wrap:anywhere}.lad th{text-align:center;font-size:8.2pt}
+.sky{border-collapse:separate;border-spacing:2pt;flex:1}.sky th,.sky td{border-radius:3pt}.sky td{border-color:#bbb;padding:2pt;text-align:center;position:relative;height:27mm}.sky td small{position:absolute;left:4pt;top:2pt;font-size:7.6pt;color:#555}.sky svg{width:92%;margin-top:7pt}.sky thead th{background:none;border:0}
+</style>
+</head>
+<body>
+<div id="ui"><div>
+  <h1>나의 겨울방학 플래너 인쇄</h1><a href="../map/" id="bk">‹ 나의 방학 지도</a> &nbsp; <a href="../input/">제출받은 책 옮겨 적기 ›</a>
+  <form id="lf" hidden><p>선생님코드를 넣어 주세요.</p><div class="row"><input type="password" id="code" autocomplete="current-password" aria-label="선생님코드"><button class="main">열기</button></div></form>
+  <div id="ctl" hidden>
+    <p>학생마다 42쪽(양면 21장)입니다: 표지, 쓰는 방법, 방학 지도, 밤하늘, 오늘의 한 장 38일치(1/4~2/26, 설 연휴 2/8·2/9 뺌).</p>
+    <div class="row" id="stus"></div>
+    <div id="cvs"></div>
+    <label><input type="checkbox" id="oS" checked> 다른 학원 교시에 빗금 넣기</label>
+    <label><input type="checkbox" id="oB" checked> 책 이름과 주마다 목표 넣기</label>
+    <p id="cw" class="err" role="status"></p>
+    <p id="warn" class="err" role="status"></p>
+    <div class="row"><button type="button" class="main" id="pr">인쇄</button></div>
+    <p>인쇄 창에서 <b>양면 인쇄 · 긴 쪽으로 넘김</b>, 여백 <b>기본값</b>, <b>배경 그래픽</b> 켜기, 머리글·바닥글은 끄기. 왼쪽을 묶습니다.</p>
+  </div>
+  <p id="msg" role="status">불러오는 중…</p>
+</div></div>
+<div id="out"></div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";   // 관리 화면과 같은 Apps Script
+const CODE_KEY = "doksu.attendance.code", Q = new URLSearchParams(location.search), DEMO = Q.get("demo")==="1";
+const PER = ["10:00~11:20","11:30~12:30","13:30~14:50","15:00~16:20","16:30~18:00","19:00~20:20","20:30~21:40"], NUM = [..."①②③④⑤⑥⑦"], DOW = [..."월화수목금"], ABCD = [..."ABCD"], SUBJ = [..."국수영과사"];
+const OFF = {"2-8":"설 연휴", "2-9":"설 연휴"};      // 쉬는 날
+const $ = id => document.getElementById(id), esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALL = []; for(let w=0; w<8; w++) for(let d=0; d<5; d++){ const x = new Date(2027,0,4+w*7+d), m = x.getMonth()+1, a = x.getDate(); ALL.push({w, d, m, a, off:OFF[m+"-"+a]||""}); }
+const DAYS = ALL.filter(x => !x.off); DAYS.forEach((x, i) => x.no = i+1);
+const WK = Array.from({length:8}, (_, w) => { const k = ALL.filter(x => x.w===w); return k[0].m+"/"+k[0].a+"~"+k[4].m+"/"+k[4].a; });
+let code = localStorage.getItem(CODE_KEY)||"", L = [], pick = "", cover_ = {};
+const COVER_KEY = "doksu.book.cover", CV = {m:"남", w:"여"}, cvName = k => CV[k[0]]+" "+k.slice(1);
+try{ const o = JSON.parse(localStorage.getItem(COVER_KEY)||"{}"); if(!DEMO) Object.keys(o).forEach(k => { if(/^[mw]([1-9]|10)$/.test(o[k])) cover_[k] = o[k]; }); }catch(e){}
+
+/* 별과 북두칠성 (플래너·리포트와 같은 모양) */
+const pts = (x, y, r) => Array.from({length:10}, (_, i) => { const a = -Math.PI/2+i*Math.PI/5, q = i%2 ? r*.48 : r; return (x+q*Math.cos(a)).toFixed(2)+","+(y+q*Math.sin(a)).toFixed(2); }).join(" ");
+const star = (x, y, r, off) => '<polygon points="'+pts(x,y,r)+'" fill="#fff" stroke="#333" stroke-width="'+r/9+'" stroke-linejoin="round"/>'+(off ? '<line x1="'+(x-r*.9)+'" y1="'+(y+r*.9)+'" x2="'+(x+r*.9)+'" y2="'+(y-r*.9)+'" stroke="#666" stroke-width="'+r/5+'"/>' : "");
+const P = [[4,9],[15,5],[26,8],[36,14],[55,6],[56,23],[39,26]], E = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
+const dipper = off => '<svg viewBox="-1 -1 62 32">'+E.map(e => '<line x1="'+P[e[0]][0]+'" y1="'+P[e[0]][1]+'" x2="'+P[e[1]][0]+'" y2="'+P[e[1]][1]+'" stroke="#aaa" stroke-width=".6" stroke-dasharray="1.4 1.2"/>').join("")+P.map((p, i) => star(p[0],p[1],4.3,off(i))).join("")+'</svg>';
+const one = off => '<svg viewBox="-5 -5 10 10">'+star(0,.4,4.5,off)+'</svg>';
+const chs = a => a.map(x => '<span class="ch">'+x+'</span>').join("");
+
+function pages(s){
+  const m = s.map||{}, useB = $("oB").checked, bk = i => useB ? (s.books||[])[i]||"" : "", mb = i => useB && (m.books||[])[i] || {}, lad = (i, w) => useB ? ((m.lad||[])[i]||[])[w]||"" : "";
+  const off = (d, p) => $("oS").checked && (s.sched||"").split(",").some(x => x[0]===DOW[d] && x.slice(1).includes(String(p+1)));
+  const hd = (t, k, r) => '<div class="hd"><div><small>임효선과학 · 독수공방 4기 · '+k+'</small><h2>'+t+'</h2></div><div class="r">'+r+'</div></div>', nm = '<b>'+esc(s.name)+'</b>';
+  const pg = (h, c) => '<section class="page '+(c||"")+'">'+h+'</section>';
+  const cv = cover_[s.id], art = cv && pg('<img src="cover/'+cv+'.jpg" alt=""><div class="t">임효선과학 · 독수공방 4기</div><div class="n"><h2>나의 겨울방학 플래너</h2>2027년 1월 4일 ~ 2월 26일<b>'+esc(s.name)+'</b></div>', "art");
+  const cover = art || pg('<svg class="sun" viewBox="-96 -96 192 192" aria-hidden="true"><circle r="96" fill="#ffe0aa"/><circle r="72" fill="#ffcf7d"/><circle r="52" fill="#ffb63d"/></svg><div style="font-size:14pt;font-weight:600">임효선과학 · 독수공방 4기</div><h2>나의 겨울방학 플래너</h2><div style="font-size:13pt">2027년 1월 4일 ~ 2월 26일 · 38일의 기록</div><div><div class="nm">'+esc(s.name)+'</div></div><div class="vow"><b style="font:700 14pt var(--serif)">2027년, 나의 각오</b><i></i><i></i></div>', "cover");
+  const how = pg(hd("쓰는 방법", "매일 이 순서대로", nm)+'<table class="how"><tr><td>아침<br>09:50까지</td><td>오늘 쪽을 폅니다. 교시마다 <b>과목</b>과 <b>책</b>(A~D)에 동그라미를 치고, <b>분량</b>을 숫자로 적습니다. 맨 위의 "이번 주 여기까지"를 남은 날로 나누면 오늘 분량입니다.</td></tr>'+
+    '<tr><td>교시가 끝나면</td><td>결과에 동그라미를 칩니다. <b>○</b> 다 했음, <b>△</b> 일부만 했음, <b>✕</b> 못 했음.<br>별을 칠합니다. ○는 다 칠하고, △는 반만, ✕는 그대로 둡니다.</td></tr>'+
+    '<tr><td>빗금 친 교시</td><td>다른 학원에 가는 시간입니다. 쓰지 않아도 됩니다.</td></tr>'+
+    '<tr><td>밤 21:40</td><td>아래쪽 "1분 정리"를 채우고, 앞쪽 <b>나의 방학 밤하늘</b>에도 오늘 별을 옮겨 칠합니다.</td></tr>'+
+    '<tr><td>제출하고 하원</td><td><b>책을 그대로 선생님께 제출</b>하고 하원합니다. 선생님이 기록을 옮기고 확인한 뒤, 다음 날 아침 등원하면 돌려줍니다.</td></tr>'+
+    '<tr><td>밀렸을 때</td><td>지난 쪽을 고치지 않습니다. 못 끝낸 것은 "못 끝낸 것은" 칸에 표시하고, 금요일에 선생님과 다시 나눕니다.</td></tr>'+
+    '<tr><td>있는 그대로</td><td>△와 ✕도 괜찮습니다. 사실대로 적은 기록이라야 다음 계획을 바르게 세울 수 있습니다.</td></tr></table>');
+  const map = pg(hd("나의 방학 지도", "첫날 선생님과 함께 확정", nm)+'<h3 style="margin-top:0">1. 다른 학원 가는 교시</h3><table class="c"><tr><th style="width:7%"></th>'+NUM.map((n, i) => '<th>'+n+'<br>'+PER[i]+'</th>').join("")+'</tr>'+DOW.map((d, i) => '<tr style="height:20pt"><td>'+d+'</td>'+NUM.map((_, p) => '<td'+(off(i,p) ? ' class="off"' : '')+'></td>').join("")+'</tr>').join("")+'</table>'+
+    '<h3>2. 방학 동안 끝낼 책</h3><table class="c"><tr><th style="width:7%">책</th><th style="width:22%">과목</th><th>책 이름</th><th style="width:18%">전체 분량</th><th style="width:16%">하루 약</th><th style="width:11%">끝낼 주</th></tr>'+ABCD.map((a, i) => { const b = mb(i); return '<tr style="height:25pt"><td>'+a+'</td><td>'+(b.s ? esc(b.s) : chs(SUBJ))+'</td><td>'+esc(bk(i))+'</td><td>'+esc(b.t)+'</td><td>'+esc(b.d)+'</td><td>'+(b.e ? esc(b.e)+"주" : "")+'</td></tr>'; }).join("")+'</table>'+
+    '<h3>3. 진도 사다리 <span class="sm">주마다 여기까지. 도착한 칸에 동그라미</span></h3><table class="lad"><tr><th style="width:7%">책</th>'+WK.map((k, w) => '<th>'+(w+1)+'주<br>'+k+'</th>').join("")+'</tr>'+ABCD.map((a, i) => '<tr><td>'+a+'</td>'+WK.map((_, w) => '<td>'+esc(lad(i,w))+'</td>').join("")+'</tr>').join("")+'</table><p class="sm">6주는 설 연휴(2/8·2/9)로 사흘만 등원합니다.</p>'+
+    '<h3>4. 방학이 끝난 날, 나는</h3><div style="border-bottom:1pt solid #333;min-height:30pt;font:600 14pt var(--serif);padding:4pt 2pt">'+esc(useB ? m.line : "")+'</div>');
+  const sky = pg(hd("나의 방학 밤하늘", "매일 21:40", nm)+'<p style="margin:0 0 4pt">교시 하나가 별 하나, 하루가 북두칠성 하나입니다. 손잡이 끝이 ①교시입니다. ○는 다 칠하고, △는 반만 칠합니다.</p><table class="sky"><thead><tr><th style="width:12%"></th>'+DOW.map(d => '<th>'+d+'</th>').join("")+'<th style="width:9%">별</th></tr></thead>'+
+    WK.map((k, w) => '<tr><th>'+(w+1)+'주<br><span class="sm">'+k+'</span></th>'+ALL.filter(x => x.w===w).map(x => x.off ? '<td class="off"><small>'+x.m+"/"+x.a+'</small>'+x.off+'</td>' : '<td><small>'+x.m+"/"+x.a+'</small>'+dipper(p => off(x.d,p))+'</td>').join("")+'<td></td></tr>').join("")+'</table>');
+  const day = x => pg(hd("오늘의 한 장", "09:50까지 계획 · 21:40 제출", nm+'<br>'+x.m+'월 '+x.a+'일 ('+DOW[x.d]+') · <b>'+x.no+'</b> / '+DAYS.length+'일')+
+    '<table class="goal"><tr><th style="width:12%">'+(x.w+1)+'주<br>여기까지</th>'+ABCD.map((a, i) => '<td><b>'+a+'</b>'+esc(bk(i))+'<strong>'+esc(lad(i,x.w))+'</strong></td>').join("")+'</tr></table>'+
+    '<table class="day" style="margin-top:5pt"><tr><th style="width:11%">교시</th><th style="width:22%">과목</th><th>책과 분량</th><th style="width:15%">결과</th><th style="width:8%">별</th></tr>'+
+    NUM.map((n, p) => { const o = off(x.d,p), k = o ? ' class="off"' : ''; return '<tr><td class="n"><b>'+n+'</b><span>'+PER[p]+'</span></td>'+(o ? '<td colspan="3" class="off c">다른 학원</td>' : '<td class="c">'+chs(SUBJ)+'</td><td class="bk">책 '+chs(ABCD)+' 기타 <span class="ln" style="min-width:22mm"></span><br>분량 <span class="ln" style="min-width:52mm"></span></td><td class="c">'+chs(["○","△","✕"])+'</td>')+'<td>'+one(o)+'</td></tr>'+(p===1 ? '<tr class="meal"><td colspan="5">12:30~13:30 점심</td></tr>' : p===4 ? '<tr class="meal"><td colspan="5">18:00~19:00 저녁</td></tr>' : ""); }).join("")+'</table>'+
+    '<h3>21:40 1분 정리</h3><table class="end"><tr><th>오늘 집중도 <span class="sm">(하나에 동그라미)</span></th><td>'+chs([1,2,3,4,5])+' <span class="sm">1 아쉬움 · 5 아주 좋음</span></td></tr>'+
+    '<tr><th>가장 잘된 교시</th><td>'+chs(NUM)+'</td></tr><tr><th>오늘 나를 방해한 것</th><td>'+["휴대폰 생각","졸음","어려운 문제","딴생각","없음"].map(o => '<span class="opt">'+o+'</span>').join("")+'기타 <span class="ln" style="min-width:16mm"></span></td></tr>'+
+    '<tr><th>못 끝낸 것은</th><td>'+(x.d===4 ? '다음 주' : '내일')+' '+chs(NUM)+' 교시에 · <span class="ch">금요일 정리 때</span></td></tr><tr><th>'+(x.d===4 ? '월요일' : '내일')+' ①교시에 바로 할 것</th><td></td></tr></table>'+
+    '<table class="tch"><tr><th style="width:14%">오늘 별</th><td style="width:15%;text-align:right">개</td><th style="width:14%">제출 시각</th><td style="width:17%" class="c">:</td><th style="width:14%">선생님</th><td></td></tr></table>');
+  return cover+how+map+sky+DAYS.map(day).join("");
+}
+function draw(){
+  const sel = pick==="*" ? L : L.filter(s => s.id===pick);
+  $("stus").innerHTML = (L.length>1 ? '<button type="button" data-id="*" aria-pressed="'+(pick==="*")+'">모두 '+L.length+'명</button>' : "")+L.map(s => '<button type="button" data-id="'+esc(s.id)+'" aria-pressed="'+(pick===s.id)+'">'+esc(s.name)+(s.map ? s.map.fixed ? " ✓ 확정" : " · 초안" : "")+'</button>').join("");
+  const one_ = pick!=="*" && sel[0], nc = sel.filter(s => !cover_[s.id]);
+  $("cvs").innerHTML = one_ ? '<b>표지 고르기 · '+esc(one_.name)+'</b>'+["m","w"].map(g => '<div class="cg">'+Array.from({length:10}, (_, i) => { const k = g+(i+1), by = L.filter(s => s.id!==one_.id && cover_[s.id]===k).map(s => s.name).join(", ");
+    return '<button type="button" data-c="'+k+'" aria-pressed="'+(cover_[one_.id]===k)+'"><img src="cover/'+k+'_s.jpg" alt="">'+cvName(k)+(by ? '<small>'+esc(by)+'</small>' : "")+'</button>'; }).join("")+'</div>').join("")+'<p>다시 누르면 풀립니다. 다른 학생이 고른 표지에는 그 이름이 보입니다.</p>' : "";
+  $("cw").textContent = nc.length ? "표지를 고르지 않은 학생: "+nc.map(s => s.name).join(", ")+". 지금 인쇄하면 각오를 직접 쓰는 해돋이 표지가 나옵니다." : "";
+  const no = sel.filter(s => !(s.map && s.map.fixed));
+  $("warn").textContent = no.length && ($("oS").checked || $("oB").checked) ? "방학 지도를 아직 확정하지 않은 학생: "+no.map(s => s.name).join(", ")+". 상담에서 계획이 바뀌면 인쇄한 책과 달라집니다. 확정한 뒤 인쇄하거나, 위 두 칸을 꺼서 빈칸으로 인쇄하세요." : "";
+  $("out").innerHTML = sel.map(pages).join("");
+}
+$("stus").addEventListener("click", e => { const b = e.target.closest("button"); if(b){ pick = b.dataset.id; draw(); } });
+$("cvs").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; const k = b.dataset.c; if(cover_[pick]===k) delete cover_[pick]; else cover_[pick] = k;
+  if(!DEMO) try{ localStorage.setItem(COVER_KEY, JSON.stringify(cover_)); }catch(e){} draw(); const n = $("cvs").querySelector('[data-c="'+k+'"]'); if(n) n.focus({preventScroll:true}); });
+$("oS").onchange = $("oB").onchange = draw;
+$("pr").onclick = async () => {      // 표지 그림을 다 받은 뒤 인쇄
+  try{ await Promise.all([...document.querySelectorAll(".art img")].map(i => i.decode())); }catch(e){ $("msg").textContent = "표지 그림을 받지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요."; return; }
+  $("msg").textContent = ""; print(); };
+const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", "unknown action":"Apps Script가 예전 판입니다. 새 Code.gs를 새 버전으로 배포해 주세요."};
+async function load(){
+  $("msg").textContent = "불러오는 중…";
+  try{
+    if(!DEMO){ const r = await fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"maps", code})}), j = await r.json();
+      if(!j.ok){ if(j.err==="code"||j.err==="locked") $("lf").hidden = false; $("msg").textContent = ERR[j.err] || j.err; return; }
+      localStorage.setItem(CODE_KEY, code); L = j.students; }
+    $("lf").hidden = true; if(!L.length){ $("msg").textContent = "관리 화면에서 학생을 먼저 추가해 주세요."; return; }
+    $("msg").textContent = ""; $("ctl").hidden = false; pick = (L.find(s => s.id===Q.get("s"))||L[0]).id; draw();
+  }catch(e){ $("msg").textContent = "인터넷 연결을 확인한 뒤 새로 고쳐 주세요."; }
+}
+$("lf").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); $("code").value = ""; load(); });
+if(DEMO) cover_ = {a:"m10"};
+if(DEMO) L = [{id:"a", name:"예시 학생", sched:"화34,목34", books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"], map:{fixed:"예시", line:"수학 개념서 한 권을 끝낸 사람",
+  books:[{s:"수",t:"320쪽",d:"12쪽",e:"6"},{s:"영",t:"40 Day",d:"2 Day",e:"6"},{s:"과",t:"200문제",d:"7문제",e:"7"},{s:"국",t:"40작품",d:"2작품",e:"7"}],
+  lad:[["~58쪽","~115쪽","~172쪽","~229쪽","~286쪽","~320쪽","복습","복습"],["Day 8","Day 15","Day 22","Day 29","Day 36","Day 40","복습","복습"],["~31문제","~61문제","~91문제","~122문제","~152문제","~170문제","~200문제","복습"],["~7작품","~13작품","~19작품","~25작품","~31작품","~34작품","~40작품","복습"]]}}];
+if(DEMO || code) load(); else { $("lf").hidden = false; $("msg").textContent = ""; }
+</script>
+</body>
+</html>

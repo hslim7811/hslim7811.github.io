@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>오늘의 한 장 옮겨 적기 · 선생님</title>
+<meta name="theme-color" content="#a8d3ff">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 오늘의 한 장 옮겨 적기 (2026-12-29 원장님 요청): 학생이 손으로 쓰고 제출한 책(/doksu/book/)을 보고 선생님이 누르기 위주로 옮긴다.
+   구글 시트 "한장" 탭에 학생마다 하루 한 줄. 학원 교시는 방학 지도의 시간표로 미리 빗금. 과목은 책 A~D의 과목을 따라가고, "기타"일 때만 고른다.
+   아래 "모아 보기"는 그 학생이 지금까지 낸 것을 센 것. ?demo=1 은 저장되지 않는 예시. 쉬는 날(OFF)은 book, map과 같이 고친다. */
+:root{--ink:#16325c;--pri:#1d5fd1;--bg:#f2f8ff;--text:#1b2b45;--dim:#52627c;--or:#ff9d3d;--or2:#ffe6c7;--red:#c62f2f;--line:rgba(29,95,209,.22);--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);word-break:keep-all}
+header{background:linear-gradient(180deg,#a8d3ff 0,#dcefff 55%,#ffe3bd 100%);color:var(--ink);padding:20px 16px 16px}
+header>div,main{max-width:760px;margin:0 auto}h1{font:700 23px/1.4 var(--serif);margin:0}header a{color:var(--ink);font-size:14px;margin-right:14px}
+main{padding:0 14px 110px}section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+h2{font:700 18px/1.4 var(--serif);color:var(--ink);margin:0 0 6px}p{margin:0 0 8px}.dim{color:var(--dim);font-size:14px}.err{color:var(--red);font-weight:600}
+button{font:600 15px var(--sans);min-height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:4px 12px;cursor:pointer}
+button[aria-pressed=true],.main{background:var(--pri);color:#fff;border-color:var(--pri)}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{font:16px var(--sans);min-height:42px;border:1px solid #9aa0ae;border-radius:8px;padding:4px 10px;width:100%;color:var(--text);background:#fff}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.date{justify-content:space-between;margin-top:10px}.date b{font:700 18px var(--serif);text-align:center}.date button{background:rgba(255,255,255,.8)}
+.bks{font-size:14px;color:var(--dim)}.bks b{color:var(--ink)}
+.per{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:center}
+.per>b{font:700 21px var(--serif);color:var(--ink);text-align:center}.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-width:40px;padding:4px 6px}
+.per .l{display:flex;gap:6px 14px;flex-wrap:wrap}.per .sub,.per .amt{grid-column:2}
+.res button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--ink)}.res button[data-v=X][aria-pressed=true]{background:#fff;border:2px solid var(--red);color:var(--red)}
+.aca{background:repeating-linear-gradient(135deg,#eaf2ff 0 6px,#f7faff 6px 12px)}.aca span{color:var(--dim);font-size:14px}
+.f{margin-top:14px}.f>p{font-weight:600;margin:0 0 4px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.foot>div{max-width:732px;margin:0 auto;display:flex;gap:8px;align-items:center}#st{flex:1;font-size:14px;color:var(--dim)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sum div{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}.sum b{display:block;font-size:20px;color:var(--ink)}
+.tb{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}th{color:var(--dim);font-weight:500}
+</style>
+</head>
+<body>
+<header><div>
+  <a href="../chulgyeol/">‹ 독수공방 관리</a><a href="../book/">책 인쇄 ›</a>
+  <h1>오늘의 한 장 옮겨 적기</h1>
+  <div class="row date" id="date" hidden><button type="button" id="prev" aria-label="앞 날">‹</button><b id="dt"></b><button type="button" id="next" aria-label="다음 날">›</button></div>
+</div></header>
+<main>
+  <section id="msgbox"><p id="msg" role="status">불러오는 중…</p>
+    <form id="lf" class="row" hidden><input type="password" id="code" autocomplete="current-password" aria-label="선생님코드" placeholder="선생님코드" style="flex:1"><button class="main">열기</button></form></section>
+  <div id="app" hidden>
+    <section><p class="dim" id="cnt"></p><div class="row" id="stus"></div></section>
+    <section id="form"></section>
+    <section id="sum"></section>
+  </div>
+</main>
+<div class="foot" id="foot" hidden><div><span id="st" role="status"></span><button type="button" id="save">저장</button><button type="button" class="main" id="go">저장하고 다음</button></div></div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";   // 관리 화면과 같은 Apps Script
+const CODE_KEY = "doksu.attendance.code", Q = new URLSearchParams(location.search), DEMO = Q.get("demo")==="1";
+const NUM = [..."①②③④⑤⑥⑦"], DOW = [..."월화수목금"], SUBJ = [..."국수영과사"], BOOK = [..."ABCDE"], RES = {O:"○", H:"△", X:"✕"}, BAD = ["휴대폰 생각","졸음","어려운 문제","딴생각","없음"];
+const OFF = {"2-8":1, "2-9":1}, DAYS = [];
+for(let w=0; w<8; w++) for(let d=0; d<5; d++){ const x = new Date(2027,0,4+w*7+d), m = x.getMonth()+1, a = x.getDate(); if(!OFF[m+"-"+a]) DAYS.push({d, m, a, key:"2027-"+String(m).padStart(2,"0")+"-"+String(a).padStart(2,"0")}); }
+const $ = id => document.getElementById(id), esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let code = localStorage.getItem(CODE_KEY)||"", L = [], R = [], day = 0, id = "", E = null, dirty = false, busy = false, armed = false;
+
+async function api(b){
+  if(DEMO){ if(b.action==="pagesave"){ R = R.filter(r => !(r.d===b.d && r.id===b.id)); if(!b.del) R.push(JSON.parse(JSON.stringify({d:b.d, id:b.id, ...b.p}))); } return {ok:true, students:L, pages:R}; }
+  const r = await fetch(API, {method:"POST", credentials:"omit", keepalive:true, headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...b, code})}); return r.json();
+}
+const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", "unknown action":"Apps Script가 예전 판입니다. 새 Code.gs를 새 버전으로 배포해 주세요."};
+const stu = () => L.find(s => s.id===id), rowOf = (d, i) => R.find(r => r.d===d && r.id===i);
+const aca = p => (stu().sched||"").split(",").some(x => x[0]===DOW[DAYS[day].d] && x.slice(1).includes(String(p+1)));
+const subjOf = i => ((stu().map&&stu().map.books||[])[i]||{}).s||"";
+const fresh = () => ({miss:0, book:Array(7).fill(""), subj:Array(7).fill(""), amt:Array(7).fill(""), res:Array(7).fill(""), focus:"", best:"", bad:[], etc:"", left:"", next:""});
+const seg = (f, i, opts, cur, cls) => '<div class="seg '+(cls||"")+'">'+opts.map(([v, t, a]) => '<button type="button" data-f="'+f+'" data-i="'+i+'" data-v="'+esc(v)+'" aria-pressed="'+(Array.isArray(cur) ? cur.includes(v) : cur===v)+'"'+(a ? ' aria-label="'+esc(a)+'"' : "")+'>'+esc(t)+'</button>').join("")+'</div>';
+
+function open_(d, i){
+  day = d; id = i; dirty = armed = false; const o = rowOf(DAYS[day].key, id); E = Object.assign(fresh(), o ? JSON.parse(JSON.stringify(o)) : {});
+  $("st").textContent = ""; draw();
+}
+function draw(){
+  const x = DAYS[day], s = stu(), done = L.filter(z => rowOf(x.key, z.id));
+  $("dt").textContent = x.m+"월 "+x.a+"일 ("+DOW[x.d]+") · "+(day+1)+"일째"; $("prev").disabled = !day; $("next").disabled = day===DAYS.length-1;
+  $("cnt").textContent = "이날 옮긴 학생 "+done.length+" / "+L.length+"명";
+  $("stus").innerHTML = L.map(z => { const r = rowOf(x.key, z.id); return '<button type="button" data-id="'+esc(z.id)+'" aria-pressed="'+(z.id===id)+'">'+esc(z.name)+(r ? r.miss ? " · 미제출" : " ✓" : "")+'</button>'; }).join("");
+  const bk = s.books||[];
+  $("form").innerHTML = '<div class="row" style="justify-content:space-between"><h2>'+esc(s.name)+'</h2><button type="button" id="miss" aria-pressed="'+!!E.miss+'">책을 내지 않음</button></div>'+
+    (E.miss ? '<p class="dim">미제출로 저장합니다. 나중에 내면 단추를 다시 눌러 풀고 옮겨 적으세요.</p>' :
+    '<p class="bks">'+BOOK.slice(0,4).map((b, i) => '<b>'+b+'</b> '+esc(bk[i]||"(책 없음)")).join(" · ")+' · <b>기타</b> 학원 숙제 등</p><button type="button" id="allO">빈 결과를 모두 ○로</button>'+
+    NUM.map((n, p) => aca(p) ? '<div class="per aca"><b>'+n+'</b><span>다른 학원</span></div>' :
+      '<div class="per" data-p="'+p+'"><b>'+n+'</b><div class="l">'+seg("book", p, BOOK.map(b => [b, b==="E" ? "기타" : b, n+"교시 책 "+(b==="E" ? "기타" : b)]), E.book[p])+seg("res", p, Object.entries(RES).map(([v, t]) => [v, t, n+"교시 결과 "+t]), E.res[p], "res")+'</div>'+
+      (E.book[p]==="E" || (E.book[p] && !subjOf(BOOK.indexOf(E.book[p]))) ? '<div class="sub">'+seg("subj", p, SUBJ.map(v => [v, v]), E.subj[p])+'</div>' : "")+
+      '<input class="amt" data-a="'+p+'" maxlength="40" placeholder="분량 (안 적어도 됨)" aria-label="'+n+'교시 분량" value="'+esc(E.amt[p])+'"></div>').join("")+
+    '<div class="f"><p>집중도</p>'+seg("focus", 0, ["1","2","3","4","5"].map(v => [v, v]), E.focus)+'</div>'+
+    '<div class="f"><p>가장 잘된 교시</p>'+seg("best", 0, NUM.map((n, i) => [String(i+1), n]), E.best)+'</div>'+
+    '<div class="f"><p>방해한 것 (여러 개)</p>'+seg("bad", 0, BAD.map(v => [v, v]), E.bad)+'<input id="etc" maxlength="40" placeholder="기타" aria-label="방해한 것 기타" style="margin-top:6px" value="'+esc(E.etc)+'"></div>'+
+    '<div class="f"><p>못 끝낸 것은</p>'+seg("left", 0, NUM.map((n, i) => [String(i+1), n]).concat([["금","금요일 정리 때"]]), E.left)+'</div>'+
+    '<div class="f"><p>다음 ①교시에 바로 할 것</p><input id="nx" maxlength="60" aria-label="다음 1교시에 바로 할 것" value="'+esc(E.next)+'"></div>')+
+    (rowOf(x.key, id) ? '<p style="margin:16px 0 0"><button type="button" id="del">'+(armed ? "한 번 더 누르면 지웁니다" : "이날 기록 지우기")+'</button></p>' : "");
+  total();
+}
+/* 지금까지 낸 것을 센다. 별: ○ 1개, △ 반 개 */
+function total(){
+  const s = stu(), mine = R.filter(r => r.id===id).sort((a, b) => a.d<b.d ? -1 : 1), ok = mine.filter(r => !r.miss), n = {O:0,H:0,X:0}, sj = {}, bd = {}; let f = 0, fn = 0;
+  ok.forEach(r => { r.res.forEach((v, p) => { if(v) n[v]++; if(r.subj[p]) sj[r.subj[p]] = (sj[r.subj[p]]||0)+1; }); if(r.focus){ f += +r.focus; fn++; } r.bad.concat(r.etc ? [r.etc] : []).forEach(b => { if(b!=="없음") bd[b] = (bd[b]||0)+1; }); });
+  const all = n.O+n.H+n.X, top = o => Object.entries(o).sort((a, b) => b[1]-a[1]), box = (t, v, d) => '<div>'+t+'<b>'+v+'</b>'+(d||"")+'</div>';
+  $("sum").innerHTML = '<h2>'+esc(s.name)+' 모아 보기</h2>'+(!mine.length ? '<p class="dim">아직 옮긴 기록이 없습니다.</p>' :
+    '<div class="sum">'+box("낸 날", ok.length+"일", "미제출 "+(mine.length-ok.length)+"일")+box("모은 별", (n.O+n.H/2)+"개", "○ "+n.O+" · △ "+n.H+" · ✕ "+n.X)+box("계획을 다 한 교시", all ? Math.round(n.O/all*100)+"%" : "-", "○ ÷ 결과를 적은 교시")+box("평균 집중도", fn ? (f/fn).toFixed(1) : "-", "5점 만점")+'</div>'+
+    '<p style="margin:12px 0 0"><b>과목별 교시</b> '+(top(sj).map(e => esc(e[0])+" "+e[1]).join(" · ")||"-")+'<br><b>자주 방해한 것</b> '+(top(bd).slice(0,3).map(e => esc(e[0])+" "+e[1]+"번").join(" · ")||"-")+'</p>'+
+    '<div class="tb"><table><tr><th>날짜</th><th>①~⑦ 결과</th><th>집중</th><th>방해</th><th>다음 ①교시</th></tr>'+mine.slice().reverse().map(r => '<tr><td>'+(+r.d.slice(5,7))+"/"+(+r.d.slice(8))+'</td>'+(r.miss ? '<td colspan="4">미제출</td>' : '<td>'+r.res.map(v => RES[v]||"·").join(" ")+'</td><td>'+esc(r.focus)+'</td><td>'+esc(r.bad.concat(r.etc||[]).join(", "))+'</td><td>'+esc(r.next)+'</td>')+'</tr>').join("")+'</table></div>');
+}
+const touch = () => { dirty = true; armed = false; $("st").textContent = "저장 전"; };
+$("form").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || busy) return;
+  if(b.id==="del"){ if(!armed){ armed = true; b.textContent = "한 번 더 누르면 지웁니다"; } else save(true); return; }
+  const key = b.dataset.f ? '[data-f="'+b.dataset.f+'"][data-i="'+b.dataset.i+'"][data-v="'+b.dataset.v+'"]' : "#"+b.id;
+  if(b.id==="miss") E.miss = E.miss ? 0 : 1;
+  else if(b.id==="allO") E.res = E.res.map((v, p) => aca(p) ? "" : v||"O");
+  else { const {f, i, v} = b.dataset;
+    if(f==="bad") E.bad = E.bad.includes(v) ? E.bad.filter(x => x!==v) : v==="없음" ? [v] : E.bad.filter(x => x!=="없음").concat(v);
+    else if(Array.isArray(E[f])){ E[f][i] = E[f][i]===v ? "" : v; if(f==="book") E.subj[i] = E.book[i] && E.book[i]!=="E" ? subjOf(BOOK.indexOf(E.book[i])) : ""; }
+    else E[f] = E[f]===v ? "" : v; }
+  touch(); draw(); const n = $("form").querySelector(key); if(n) n.focus({preventScroll:true});
+});
+$("form").addEventListener("input", e => { const t = e.target; if(t.dataset.a) E.amt[t.dataset.a] = t.value; else if(t.id==="etc") E.etc = t.value; else if(t.id==="nx") E.next = t.value; touch(); });
+async function save(del){
+  if(busy) return false;
+  if(!del && !E.miss && ![E.book,E.res,E.amt,E.subj,E.bad].some(a => a.some(Boolean)) && ![E.focus,E.best,E.etc,E.left,E.next].some(v => String(v).trim())){ $("st").innerHTML = '<span class="err">옮긴 것이 없습니다.</span>'; return false; }
+  busy = true; $("form").inert = true; $("save").disabled = $("go").disabled = true; $("st").textContent = del ? "지우는 중…" : "저장하는 중…"; let ok = false;
+  try{ const p = {...E}; delete p.d; delete p.id; const j = await api({action:"pagesave", d:DAYS[day].key, id, p, del:!!del});
+    if(j.ok){ R = j.pages; ok = true; open_(day, id); $("st").textContent = del ? "지웠습니다." : "저장했습니다."; } else $("st").innerHTML = '<span class="err">'+esc(ERR[j.err]||j.err)+'</span>';
+  }catch(e){ $("st").innerHTML = '<span class="err">저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.</span>'; }
+  busy = false; $("form").inert = false; $("save").disabled = $("go").disabled = false; return ok;
+}
+/* 다른 학생·날짜로 옮길 때 적던 것이 있으면 먼저 저장 */
+async function move(d, i){ if(busy || (dirty && !await save())) return; open_(d, i); }
+$("save").onclick = () => save();
+$("go").onclick = async () => { if(!await save()) return; const k = L.findIndex(s => s.id===id), n = L.slice(k+1).concat(L.slice(0,k)).find(s => !rowOf(DAYS[day].key, s.id));
+  if(n){ open_(day, n.id); scrollTo(0,0); } else $("st").textContent = "이날은 모두 옮겼습니다."; };
+$("stus").addEventListener("click", e => { const b = e.target.closest("button"); if(b) move(day, b.dataset.id); });
+$("prev").onclick = () => move(day-1, id); $("next").onclick = () => move(day+1, id);
+addEventListener("beforeunload", e => { if(dirty && !DEMO) e.preventDefault(); });
+async function load(){
+  $("msg").textContent = "불러오는 중…";
+  try{ const j = await api({action:"pages"});
+    if(!j.ok){ if(j.err==="code"||j.err==="locked") $("lf").hidden = false; $("msg").textContent = ERR[j.err]||j.err; return; }
+    if(!DEMO) localStorage.setItem(CODE_KEY, code); L = j.students; R = j.pages; $("lf").hidden = true;
+    if(!L.length){ $("msg").textContent = "관리 화면에서 학생을 먼저 추가해 주세요."; return; }
+    const t = new Date(Date.now()+3*36e5).toISOString().slice(0,10); let d = 0; DAYS.forEach((x, i) => { if(x.key<=t) d = i; });     // 한국 시각에서 새벽 6시에 날이 바뀜
+    $("msgbox").hidden = !DEMO; $("msg").textContent = "예시 화면입니다. 저장되지 않습니다."; $("app").hidden = $("foot").hidden = $("date").hidden = false;
+    open_(d, (L.find(s => !rowOf(DAYS[d].key, s.id))||L[0]).id);
+  }catch(e){ $("msg").textContent = "인터넷 연결을 확인한 뒤 새로 고쳐 주세요."; }
+}
+$("lf").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); $("code").value = ""; load(); });
+if(DEMO){ const m = {books:[{s:"수"},{s:"영"},{s:"과"},{s:"국"}]}, b = ["수학 개념서","영어 단어장","통합과학1","문학 작품집"]; L = [{id:"a",name:"예시 학생 1",sched:"월34",books:b,map:m},{id:"b",name:"예시 학생 2",sched:"",books:b,map:m}]; }
+if(DEMO || code) load(); else { $("lf").hidden = false; $("msg").textContent = "선생님코드를 넣어 주세요."; }
+</script>
+</body>
+</html>

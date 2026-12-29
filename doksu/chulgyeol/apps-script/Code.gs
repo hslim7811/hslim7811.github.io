@@ -16,6 +16,7 @@
  *         외출: "14:10-15:30,16:00-" (끝 시각이 없으면 지금 외출 중)
  *   서류: 학생마다 한 줄. 동의서·규약 서약서 온라인 서명 (/doksu/sign/?k=열쇠). 서명은 획의 좌표 "x,y x,y;x,y…" (600×200 칸)
  *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/). 학생이 서류 열쇠로 초안을 쓰고, 선생님이 확정하면 학생 탭의 책·학원시간표에 들어간다
+ *   한장: 날짜마다 학생 한 줄. 학생이 손으로 써서 낸 "오늘의 한 장"을 선생님이 옮겨 적은 것 (/doksu/input/). 책·과목·분량·결과는 ①~⑦교시를 " / "로 이은 것 (책 A~D, E = 기타 / 결과 ○△✕)
  *   설정: 이름 | 값          (문자 문구, 등·하원 문자 사용 여부)
  *
  * 선생님코드는 코드에 쓰지 않고 [프로젝트 설정 → 스크립트 속성]에 TEACHER_CODE 로 넣습니다.
@@ -34,7 +35,8 @@ const HEAD = {
   "설정": ["이름", "값"],
   "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디"],
   "서류": ["id", "이름", "열쇠", "서명일시", "판", "학교", "학년", "보호자", "연락처", "개인정보", "사진", "약속", "학생서명", "보호자서명", "확인문자"],
-  "지도": ["id", "이름", "책", "사다리", "한줄", "고친때", "확정", "학원초안", "책이름초안"]
+  "지도": ["id", "이름", "책", "사다리", "한줄", "고친때", "확정", "학원초안", "책이름초안"],
+  "한장": ["날짜", "id", "이름", "제출", "책", "과목", "분량", "결과", "집중도", "잘된교시", "방해", "방해기타", "못끝낸것", "다음1교시", "고친때"]
 };
 const SCOL = { books: 7, done: 8, key: 9, pin: 10 };   // 학생 탭 칸 번호
 const NC = HEAD["출결"].length;   // 12
@@ -369,6 +371,9 @@ function handle(q) {
   // 나의 방학 지도 (지도 탭)
   if (a === "maps") { upgrade(); return mapState(); }
   if (a === "mapsave") { mapSave(q); return mapState(); }
+  // 오늘의 한 장 옮겨 적기 (한장 탭)
+  if (a === "pages") { upgrade(); return pageState(); }
+  if (a === "pagesave") { pageSave(q); return pageState(); }
 
   if (a === "import") {                       // 이 기기에만 저장돼 있던 학생을 시트로 옮기기 (같은 이름은 건너뜀)
     const have = new Set(students().map(s => s.name));
@@ -561,4 +566,27 @@ function mapSave(q, byStudent) {
     setStudentCell(s.id, SCOL.books, names.join(" / ").replace(/( \/ )+$/, ""));
   }
   putRow("지도", m ? m.row : sheet("지도").getLastRow() + 1, [s.id, s.name, JSON.stringify(books), JSON.stringify(lad), safe(q.line, 60), now, fixed, sched, JSON.stringify(names)]);
+}
+
+/* ───── 오늘의 한 장: 손으로 써서 낸 것을 옮겨 적은 기록 ───── */
+const MARK = { O: "○", H: "△", X: "✕" };
+function pageRows() { return rows(sheet("한장"), HEAD["한장"].length); }
+function pageState() {
+  const cut = s => { const v = String(s || "").split(" / "); while (v.length < 7) v.push(""); return v.slice(0, 7); };
+  const back = { "○": "O", "△": "H", "✕": "X" };
+  return { ...mapState(), pages: pageRows().filter(r => r[0] && r[1]).map(r => ({ d: r[0], id: r[1], miss: r[3] === "미제출" ? 1 : 0, book: cut(r[4]), subj: cut(r[5]), amt: cut(r[6]),
+    res: cut(r[7]).map(v => back[v] || ""), focus: r[8], best: r[9], bad: r[10] ? r[10].split(", ") : [], etc: r[11], left: r[12], next: r[13] })) };
+}
+function pageSave(q) {
+  const s = students().find(x => x.id === q.id), d = String(q.d || ""), p = q.p || {};
+  if (!s) throw new Error("학생을 찾지 못했습니다.");
+  if (!/^2027-0[12]-\d{2}$/.test(d)) throw new Error("날짜를 확인해 주세요.");
+  const at = pageRows().findIndex(r => r[0] === d && r[1] === s.id), sh = sheet("한장");
+  if (q.del) { if (at >= 0) sh.deleteRow(at + 2); return; }
+  const seven = (a, f) => { const v = [0, 1, 2, 3, 4, 5, 6].map(i => f(String((a || [])[i] || ""))); return v.some(Boolean) ? v.join(" / ") : ""; };
+  const pick = (v, re) => re.test(String(v || "")) ? String(v) : "", bad = ["휴대폰 생각", "졸음", "어려운 문제", "딴생각", "없음"];
+  const vals = p.miss ? ["미제출"] : ["제출", seven(p.book, v => pick(v, /^[A-E]$/)), seven(p.subj, v => pick(v, /^[국수영과사]$/)), seven(p.amt, v => safe(v, 40).replace(/\//g, "·")), seven(p.res, v => MARK[v] || ""),
+    pick(p.focus, /^[1-5]$/), pick(p.best, /^[1-7]$/), bad.filter(b => (p.bad || []).indexOf(b) >= 0).join(", "), safe(p.etc, 40), pick(p.left, /^([1-7]|금)$/), safe(p.next, 60)];
+  while (vals.length < 11) vals.push("");
+  putRow("한장", at >= 0 ? at + 2 : sh.getLastRow() + 1, [d, s.id, s.name].concat(vals, stamp()));
 }
