@@ -62,6 +62,7 @@ button:disabled{opacity:.55;cursor:default}
 .err{color:var(--red);font-weight:600;margin:12px 0 0}
 .bad{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
 .done{border:2px solid var(--gold2);text-align:center}
+.go{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:12px 22px;min-height:48px}
 .msg{text-align:center;padding:48px 18px}
 footer{text-align:center;color:var(--dim);font-size:14px;margin-top:22px}a{color:inherit}
 @media(max-width:460px){.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
@@ -87,7 +88,7 @@ footer{text-align:center;color:var(--dim);font-size:14px;margin-top:22px}a{color
 <div class="wrap" id="wrap">
 <div class="msg" id="msg">불러오는 중입니다…</div>
 <form id="form" novalidate hidden>
-  <section class="done" id="done" hidden><h2>서명을 마쳤습니다</h2><p id="doneAt"></p><p class="dim no">아래에서 내용을 다시 보실 수 있습니다. 고칠 것이 있으면 학원으로 연락해 주세요.</p><button type="button" class="no" id="print">인쇄하거나 PDF로 저장</button></section>
+  <section class="done" id="done" hidden><h2>서명을 마쳤습니다</h2><p id="doneAt"></p><p class="dim no">아래에서 내용을 다시 보실 수 있습니다. 고칠 것이 있으면 학원으로 연락해 주세요.</p><div class="no" id="mapBox"><p><b>다음은 학생 차례입니다.</b><br>방학 동안 끝낼 책과 8주 계획을 직접 적어 주세요. 첫날(1/4) 선생님과 함께 보고 확정합니다.</p><p><a class="go" id="mapGo" href="../map/?demo=2">나의 방학 지도 쓰기</a></p></div><button type="button" class="no" id="print">인쇄하거나 PDF로 저장</button></section>
 
   <section>
     <h2>학생·보호자</h2>
@@ -264,6 +265,7 @@ function show(j){
   const s = j.signed; if(!s){ Object.keys(SIG).forEach(draw); return; }
   locked = true; $("lead").textContent = j.name+" 학생의 동의서와 서약서입니다.";
   const [d, t] = s.at.split(" "), p = d.split("-").map(Number);
+  if(K) $("mapGo").href = "../map/?k="+K;
   $("done").hidden = false; $("doneAt").textContent = p[0]+"년 "+p[1]+"월 "+p[2]+"일 "+t+"에 서명했습니다.";
   $("parent").value = s.parent; $("school").value = s.school; $("grade").value = s.grade; $("tel").value = s.tel; $("tel").dispatchEvent(new Event("input"));
   $$("[data-rule]").forEach(x => x.checked = true); $("pledge").checked = true;

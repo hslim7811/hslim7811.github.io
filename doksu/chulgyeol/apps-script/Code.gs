@@ -15,7 +15,7 @@
  *         교시: 7글자. O 자리에 있음 · H 다른 학원(시간표) · X 자리에 없음 · - 아직 체크 안 함
  *         외출: "14:10-15:30,16:00-" (끝 시각이 없으면 지금 외출 중)
  *   서류: 학생마다 한 줄. 동의서·규약 서약서 온라인 서명 (/doksu/sign/?k=열쇠). 서명은 획의 좌표 "x,y x,y;x,y…" (600×200 칸)
- *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/, 선생님코드). 책 이름과 다른 학원 교시는 학생 탭의 책·학원시간표를 그대로 쓴다
+ *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/). 학생이 서류 열쇠로 초안을 쓰고, 선생님이 확정하면 학생 탭의 책·학원시간표에 들어간다
  *   설정: 이름 | 값          (문자 문구, 등·하원 문자 사용 여부)
  *
  * 선생님코드는 코드에 쓰지 않고 [프로젝트 설정 → 스크립트 속성]에 TEACHER_CODE 로 넣습니다.
@@ -34,7 +34,7 @@ const HEAD = {
   "설정": ["이름", "값"],
   "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디"],
   "서류": ["id", "이름", "열쇠", "서명일시", "판", "학교", "학년", "보호자", "연락처", "개인정보", "사진", "약속", "학생서명", "보호자서명", "확인문자"],
-  "지도": ["id", "이름", "책", "사다리", "한줄", "고친때"]
+  "지도": ["id", "이름", "책", "사다리", "한줄", "고친때", "확정", "학원초안", "책이름초안"]
 };
 const SCOL = { books: 7, done: 8, key: 9, pin: 10 };   // 학생 탭 칸 번호
 const NC = HEAD["출결"].length;   // 12
@@ -482,11 +482,11 @@ function docRows() {
 }
 function docList() {
   const have = {}; docRows().forEach(d => { have[d.id] = d; });
-  let next = sheet("서류").getLastRow() + 1;
+  let next = sheet("서류").getLastRow() + 1; const maps = mapRows();
   return students().map(s => {
     let d = have[s.id];
     if (!d) { d = { id: s.id, key: newKey(), at: "" }; putRow("서류", next++, [s.id, s.name, d.key]); }
-    return { id: s.id, name: s.name, phones: s.phones, key: d.key, at: d.at || "", school: d.school || "", grade: d.grade || "", parent: d.parent || "", tel: d.tel || "", photo: d.photo || "", vows: d.vows || "", note: d.note || "" };
+    return { id: s.id, name: s.name, phones: s.phones, key: d.key, at: d.at || "", school: d.school || "", grade: d.grade || "", parent: d.parent || "", tel: d.tel || "", photo: d.photo || "", vows: d.vows || "", note: d.note || "", map: maps[s.id] ? { at: maps[s.id].at, fixed: maps[s.id].fixed } : null };
   });
 }
 function docPublic(q) {
@@ -496,6 +496,7 @@ function docPublic(q) {
   let d = find();
   if (!d) { cache.put("dfails", String(bad + 1), 600); return { ok: false, err: "key" }; }
   if (q.action === "d_open") return docView(d);
+  if (q.action === "d_map" || q.action === "d_mapsave") return docMap(q, d, find);
   if (q.action !== "d_sign") return { ok: false, err: "action" };
   const school = safe(q.school, 20), parent = safe(q.parent, 20), tel = digits(q.tel), ver = String(q.ver);
   const vows = (Array.isArray(q.vows) ? q.vows : []).slice(0, 5).map(v => safe(v, 60).replace(/ \/ /g, " ")).filter(Boolean);
@@ -519,19 +520,45 @@ function docView(d) {
   return o;
 }
 
-/* ── 나의 방학 지도 (/doksu/map/) ── */
-function parseJ(s) { try { const v = JSON.parse(s || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-function mapState() {
-  const m = {}; rows(sheet("지도"), HEAD["지도"].length).forEach(r => { if (r[0]) m[r[0]] = { books: parseJ(r[2]), lad: parseJ(r[3]), line: r[4], at: r[5] }; });
-  return { students: students().map(s => ({ id: s.id, name: s.name, sched: s.sched, books: s.books, map: m[s.id] || null })) };
+/* ── 나의 방학 지도 (/doksu/map/) ──
+   d_map · d_mapsave: 학생이 서류 열쇠로 자기 지도를 읽고 쓴다. 개인정보 동의(서명)를 마친 뒤에만, 확정 전까지만. */
+function docMap(q, d, find) {
+  if (!d.at) return { ok: false, err: "unsigned" };
+  const view = () => ({ ok: true, students: [mapView(students().find(x => x.id === d.id), mapRows()[d.id])] });
+  if (q.action === "d_map") return view();
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const n = find(); if (!n || !n.at) return { ok: false, err: "key" };
+    mapSave({ id: n.id, rev: q.rev, force: q.force === true, sched: q.sched, names: q.names, books: q.books, lad: q.lad, line: q.line }, true);
+    SpreadsheetApp.flush(); return view();
+  } finally { lock.releaseLock(); }
 }
-function mapSave(q) {
+function parseJ(s) { try { const v = JSON.parse(s || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function mapRows() {
+  const m = {}; rows(sheet("지도"), HEAD["지도"].length).forEach((r, i) => { if (r[0]) m[r[0]] = { row: i + 2, books: parseJ(r[2]), lad: parseJ(r[3]), line: r[4], at: r[5], fixed: r[6], sched: r[7], names: r[8] }; });
+  return m;
+}
+/** 확정 전에는 초안(지도 탭), 확정 뒤에는 학생 탭의 책·학원시간표를 보여 준다 */
+function mapView(s, m) {
+  const draft = m && !m.fixed && m.names;
+  return { id: s.id, name: s.name, sched: draft ? m.sched : s.sched, books: draft ? parseJ(m.names) : s.books, map: m ? { books: m.books, lad: m.lad, line: m.line, at: m.at, fixed: m.fixed } : null };
+}
+function mapState() { const m = mapRows(); return { students: students().map(s => mapView(s, m[s.id])) }; }
+/** q.rev = 화면이 불러온 "고친때". 그 사이 다른 기기에서 고쳤으면 stale (q.force면 덮어씀). 확정(q.fix)과 확정 풀기(q.fix === false)는 선생님만 */
+function mapSave(q, byStudent) {
   const s = students().find(x => x.id === q.id); if (!s) throw new Error("학생을 찾지 못했습니다.");
+  const m = mapRows()[s.id];
+  if (byStudent && m && m.fixed) throw new Error("fixed");
+  if (!q.force && String(q.rev || "") !== (m ? m.at : "")) throw new Error("stale");
   const four = [0, 1, 2, 3], B = q.books || [], L = q.lad || [];
   const books = four.map(i => { const b = B[i] || {}; return { s: /^[국수영과사]$/.test(b.s) ? b.s : "", t: clean(b.t, 20), d: clean(b.d, 20), e: /^[1-8]$/.test(String(b.e)) ? String(b.e) : "" }; });
   const lad = four.map(i => [0, 1, 2, 3, 4, 5, 6, 7].map(w => clean((L[i] || [])[w], 24)));
-  setStudentCell(s.id, 5, cleanSched(q.sched));
-  setStudentCell(s.id, SCOL.books, four.map(i => safe((q.names || [])[i], 20).replace(/\//g, "·")).join(" / ").replace(/( \/ )+$/, ""));
-  const r = rows(sheet("지도")).findIndex(x => x[0] === s.id);
-  putRow("지도", r < 0 ? sheet("지도").getLastRow() + 1 : r + 2, [s.id, s.name, JSON.stringify(books), JSON.stringify(lad), safe(q.line, 60), stamp()]);
+  const names = four.map(i => safe((q.names || [])[i], 20).replace(/\//g, "·")), sched = cleanSched(q.sched);
+  const now = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm:ss");
+  const fixed = byStudent || q.fix === false ? "" : q.fix === true ? now : m ? m.fixed : "";
+  if (fixed) {                                 // 확정한 것만 출결·주간 리포트·학부모 리포트가 쓰는 학생 탭에 넣는다
+    setStudentCell(s.id, 5, sched);
+    setStudentCell(s.id, SCOL.books, names.join(" / ").replace(/( \/ )+$/, ""));
+  }
+  putRow("지도", m ? m.row : sheet("지도").getLastRow() + 1, [s.id, s.name, JSON.stringify(books), JSON.stringify(lad), safe(q.line, 60), now, fixed, sched, JSON.stringify(names)]);
 }
