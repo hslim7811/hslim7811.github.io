@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>독수공방 4기 동의서·서약서</title>
+<meta name="theme-color" content="#0f1a30">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 독수공방 4기 생활 규칙·개인정보 동의서 + 규약 서약서 (온라인 서명). 학생마다 비밀 열쇠가 붙은 주소(?k=…)로 연다.
+   서명과 적은 내용은 원장님 구글 시트(Apps Script)에만 저장한다. 이 파일에는 학생 정보를 넣지 않는다. 열쇠 없이 열면 저장되지 않는 예시.
+   글의 원본은 학원 폴더 독수공방/4기_2026겨울/서류/. 글을 바꾸면 VER와 Code.gs의 DOC_VER에 새 판을 더한다. */
+:root{--ink:#0f1a30;--ivory:#f6f1e7;--paper:#fff;--stone:#e9e1d2;--text:#1c2436;--dim:#5f6677;--gold:#8f6c30;--gold2:#cfae72;--gold3:#efe2c4;--red:#a8463b;--line:rgba(15,26,48,.16);
+  --serif:"Noto Serif KR","Apple SD Gothic Neo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--ivory);color:var(--text)}
+body{font:16px/1.65 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--ink);color:#fff;padding:26px 16px 24px}
+header>div{max-width:688px;margin:0 auto}
+header p{margin:0;color:#d5d9e2;font-size:14px}
+header h1{font:700 25px/1.4 var(--serif);margin:4px 0 8px}
+.bar{background:var(--gold3);color:var(--ink);text-align:center;padding:9px 14px;font-size:14px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 18px;margin-top:14px}
+h2{font:700 19px/1.45 var(--serif);color:var(--ink);margin:0 0 8px}
+h3{font-size:16px;color:var(--ink);margin:20px 0 6px}
+p{margin:0 0 10px}
+.dim{color:var(--dim);font-size:14px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+label.f{display:block;font-weight:600;font-size:15px;margin-top:12px}
+input[type=text],input[type=tel],select{width:100%;font:16px var(--sans);min-height:48px;padding:8px 12px;border:1px solid #9aa0ae;border-radius:8px;background:#fff;color:var(--text);margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:8px;cursor:pointer}
+.ck input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+.ck:has(input:checked){background:#faf5e9;border-color:var(--gold2)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{padding:10px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600;color:var(--ink);font-size:15px}dd{margin:2px 0 0;font-size:15px}
+ol.w{list-style:none;padding:0;margin:0;counter-reset:n}
+ol.w li{counter-increment:n;padding:9px 0 9px 32px;border-bottom:1px solid var(--line);position:relative;margin:0}
+ol.w li::before{content:counter(n);position:absolute;left:4px;font:700 16px/1.65 var(--serif);color:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.steps div{background:var(--ivory);border-radius:8px;padding:10px;font-size:14px;line-height:1.5}
+.steps b{display:block;color:var(--ink)}
+.steps .out{background:var(--ink);color:#e6e9f0}.steps .out b{color:#fff}
+.sg{margin-top:16px}
+.sg .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sg .say{font-size:14px;color:var(--dim);margin:2px 0 6px}
+.pad{position:relative;border:1px solid #9aa0ae;border-radius:8px;background:#fff;aspect-ratio:3/1;overflow:hidden}
+.pad canvas,.pad svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pad canvas{touch-action:none;cursor:crosshair}
+.pad span{position:absolute;inset:0;display:grid;place-items:center;color:#8a90a0;font-size:15px;pointer-events:none}
+button{font:600 16px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 16px;cursor:pointer}
+button.main{width:100%;min-height:56px;background:var(--ink);color:#fff;border:0;font-size:18px;margin-top:18px}
+button:disabled{opacity:.55;cursor:default}
+.err{color:var(--red);font-weight:600;margin:12px 0 0}
+.bad{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
+.done{border:2px solid var(--gold2);text-align:center}
+.msg{text-align:center;padding:48px 18px}
+footer{text-align:center;color:var(--dim);font-size:14px;margin-top:22px}a{color:inherit}
+@media(max-width:460px){.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:11mm}
+  html,body{background:#fff}body{font-size:9.6pt;line-height:1.45}.no{display:none!important}
+  header{background:#fff;color:#000;padding:0 0 4pt;border-bottom:2px solid #000}header p{color:#333;font-size:9pt}header h1{font-size:16pt;margin:0}
+  .wrap{max-width:none;padding:0}section{border:0;border-radius:0;padding:0;margin-top:9pt}.pb{break-before:page}
+  h2{font-size:12.5pt;margin-bottom:3pt}h3{font-size:10.5pt;margin:7pt 0 2pt}p{margin-bottom:3pt}.dim,dt,dd,.steps div,.sg .say,label.f{font-size:9pt}
+  label.f{margin-top:3pt}input[type=text],input[type=tel],select{min-height:0;padding:1pt 4pt;font-size:10pt;border:0;border-bottom:1px solid #777;border-radius:0;appearance:none}
+  .ck{padding:2pt 4pt;margin-top:2pt;gap:6pt}.ck input{width:12px;height:12px}dl div{padding:2.5pt 0}ol.w li{padding:2pt 0 2pt 22px}ol.w li::before{font-size:10pt}li{margin:1pt 0}
+  .steps{grid-template-columns:repeat(3,1fr)}.steps .out{background:#fff;color:#000;border:1px solid #000}.steps .out b{color:#000}
+  .two{grid-template-columns:1fr 1fr}.sigs{display:grid;grid-template-columns:1fr 1fr;gap:12pt}.sg{margin-top:4pt;break-inside:avoid}.done{border:1px solid #000;padding:4pt}.done h2{font-size:11pt;margin:0}.done p{margin:0}
+  header h1 br{display:none}header>div{max-width:none}section{margin-top:7pt}h2{font-size:11.5pt;margin-bottom:2pt}body,.ck{font-size:9pt;line-height:1.38}
+  dl div{display:grid;grid-template-columns:78pt 1fr;gap:6pt}dd{margin:0}#priv,#photo,#vows{display:grid;grid-template-columns:1fr 1fr;gap:0 6pt}#vows h2,#vows p,#vows label.f{grid-column:1/-1}
+  .pad{aspect-ratio:auto;height:62pt}footer{margin-top:5pt;font-size:8.5pt}.steps div{padding:4pt 7pt}.steps{margin:2pt 0 4pt}}
+</style>
+</head>
+<body>
+<header><div><p>임효선과학 · 독수공방 4기 (2027년 1월 4일 ~ 2월 26일 · 월~금)</p>
+<h1>생활 규칙·개인정보 동의서와 <br>규약 서약서</h1>
+<p id="lead">학생과 보호자님이 함께 읽고 서명해 주세요.</p></div></header>
+<div class="bar no" id="demo" hidden>예시 화면입니다. 서명해도 저장되지 않습니다.</div>
+<div class="wrap" id="wrap">
+<div class="msg" id="msg">불러오는 중입니다…</div>
+<form id="form" novalidate hidden>
+  <section class="done" id="done" hidden><h2>서명을 마쳤습니다</h2><p id="doneAt"></p><p class="dim no">아래에서 내용을 다시 보실 수 있습니다. 고칠 것이 있으면 학원으로 연락해 주세요.</p><button type="button" class="no" id="print">인쇄하거나 PDF로 저장</button></section>
+
+  <section>
+    <h2>학생·보호자</h2>
+    <div class="two">
+      <label class="f">학생 이름<input type="text" id="name" readonly></label>
+      <label class="f">보호자 이름<input type="text" id="parent" maxlength="20" autocomplete="name"></label>
+      <label class="f">학교<input type="text" id="school" maxlength="20" autocomplete="off"></label>
+      <label class="f">학년 (2027년 3월 기준)<select id="grade"><option value="">고르기</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option></select></label>
+    </div>
+    <label class="f">리포트 받을 보호자 연락처<input type="tel" id="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000"></label>
+  </section>
+
+  <section id="rules">
+    <h2>1. 생활 규칙</h2>
+    <p>독수공방은 의지가 아니라 시스템으로 공부하는 곳입니다. 읽고 하나씩 표시해 주세요.</p>
+    <label class="ck"><input type="checkbox" data-rule><span>월요일~금요일, <b>등원 09:30 · 하원 22:00</b>. 방학 첫날부터 마지막 날까지 같은 시간입니다. 다른 학원 수업 시간은 개인 시간표에 따라 다녀옵니다.</span></label>
+    <label class="ck"><input type="checkbox" data-rule><span><b>휴대폰은 등원할 때 제출</b>하고, 하원할 때 돌려받습니다. 급한 연락은 학원 번호(010-2520-0801)로 해 주세요.</span></label>
+    <label class="ck"><input type="checkbox" data-rule><span>하원 전(21:40)에 그날의 <b>플래너를 정리해 제출</b>합니다.</span></label>
+    <label class="ck"><input type="checkbox" data-rule><span>결석·지각·조퇴는 <b>보호자님이 미리 연락</b>해 주세요. 등원·하원 시간은 학원에서 매일 기록합니다.</span></label>
+    <label class="ck"><input type="checkbox" data-rule><span>공부 시간에는 <b>자리를 지키고 조용히</b> 합니다. 다른 학생의 공부를 방해하지 않습니다.</span></label>
+    <label class="ck"><input type="checkbox" data-rule><span>매주 <b>주간 리포트</b>를 보호자님께 보내 드립니다. 출석, 공부 시간, 플래너 제출을 담습니다.</span></label>
+  </section>
+
+  <section>
+    <h2>2. 개인정보 수집·이용 동의 (필수)</h2>
+    <dl>
+      <div><dt>모으는 정보</dt><dd>학생: 이름, 학교, 학년, 서명, 상담에서 알려 주신 방학 일정과 목표<br>보호자: 이름, 연락처, 서명<br>독수공방을 하며 생기는 기록: 등원·하원 시간, 공부 시간, 플래너 제출, 상담 내용</dd></div>
+      <div><dt>쓰는 곳</dt><dd>개인 시간표 만들기, 출결 확인, 주간 리포트와 성장 보고서 보내기, 급한 연락, 시상, 동의서와 서약서 보관</dd></div>
+      <div><dt>보관 기간</dt><dd><b>독수공방 4기가 끝난 뒤 1년</b>까지 보관하고 지웁니다. 그 뒤에는 이름 없이 모은 통계(예: 평균 공부 시간)만 남깁니다.</dd></div>
+      <div><dt>보관하는 곳</dt><dd>학원 구글 계정의 구글 시트에 인터넷으로 저장해 보관합니다(보관을 맡는 회사: Google LLC). 구글의 서버는 미국 등 해외에 있을 수 있습니다.</dd></div>
+      <div><dt>밖으로 내보내지 않음</dt><dd>위의 보관 말고는 학생과 보호자의 정보를 다른 곳에 주지 않으며, 블로그·홈페이지에 올리지 않습니다.</dd></div>
+      <div><dt>동의하지 않으면</dt><dd>동의하지 않으실 수 있습니다. 다만 출결 확인과 리포트를 할 수 없어 독수공방에 참여하기 어렵습니다. 온라인 보관을 원하지 않으시면 학원으로 연락해 주세요.</dd></div>
+    </dl>
+    <div id="priv" role="radiogroup" aria-label="개인정보 수집·이용 동의">
+      <label class="ck"><input type="radio" name="priv" value="Y"><span>동의합니다</span></label>
+      <label class="ck"><input type="radio" name="priv" value="N"><span>동의하지 않습니다</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 사진 촬영 (선택)</h2>
+    <p>학원 블로그·홈페이지에 <b>얼굴이 보이지 않게</b>(뒷모습, 손, 플래너·책상만) 쓰는 것에 대한 동의입니다. 동의하지 않아도 참여에 차이가 없습니다.</p>
+    <p class="dim">학생 이름, 학교, 성적은 사진과 함께 올리지 않습니다. 동의는 언제든 거두실 수 있고, 알려 주시면 바로 내립니다.</p>
+    <div id="photo" role="radiogroup" aria-label="사진 촬영 동의">
+      <label class="ck"><input type="radio" name="photo" value="Y"><span>동의함</span></label>
+      <label class="ck"><input type="radio" name="photo" value="N"><span>동의 안 함</span></label>
+    </div>
+  </section>
+
+  <section class="pb">
+    <h2>4. 독수공방 규약</h2>
+    <p>독수공방은 모두가 함께 지켜야 유지되는 공부방입니다. 한 사람의 흐트러짐이 다른 학생의 공부를 멈추게 하지 않도록, 지킬 것과 어겼을 때의 결과를 미리 약속합니다.</p>
+    <h3>경고 1회가 되는 일</h3>
+    <ol class="w">
+      <li><b>지각</b>: 한 주에 3번 (09:40이 지나면 지각)</li>
+      <li><b>연락 없는 결석</b>: 보호자님의 연락 없이 오지 않은 날마다</li>
+      <li><b>허락 없는 외출</b>: 개인 시간표에 없는데 말없이 나가거나, 다른 학원이 끝난 뒤 돌아오지 않음</li>
+      <li><b>휴대폰</b>: 제출하지 않거나, 다른 기기를 숨기거나, 공부 시간에 몰래 사용함</li>
+      <li><b>공부 방해</b>: 떠들기, 자리 비우기, 깨워도 계속 자기 등으로 하루에 주의를 3번 받음</li>
+      <li><b>플래너</b>: 한 주에 2번 제출하지 않음</li>
+      <li><b>거짓 기록</b>: 등원·하원을 대신 눌러 주거나, 플래너와 공부 기록을 거짓으로 적음</li>
+    </ol>
+    <p class="dim" style="margin-top:8px">경고로 세지 않는 것: 아프거나 집안·학교 일로 보호자님이 미리 알려 주신 결석·지각·조퇴, 개인 시간표에 있는 다른 학원 시간.</p>
+    <h3>경고가 쌓이면</h3>
+    <div class="steps"><div><b>경고 1회</b>학생과 면담하고 보호자님께 문자로 알림</div><div><b>경고 2회</b>보호자님과 통화하고 고칠 점을 다시 약속함</div><div class="out"><b>경고 3회 · 퇴실</b>독수공방 참여를 마침</div></div>
+    <p><b>다시 시작할 기회</b>: 마지막 경고를 받은 날부터 2주 동안 새 경고가 없으면 경고 1회를 지웁니다.</p>
+    <h3>경고 횟수와 관계없이 퇴실하는 일</h3>
+    <ul><li>다른 사람을 때리거나, 위협하거나, 따돌리거나, 괴롭히는 일</li><li>남의 물건을 훔치거나, 학원 시설·물건을 일부러 망가뜨리는 일</li><li>학원 안이나 독수공방 시간에 담배(전자담배 포함)를 피우거나 술을 마시는 일</li><li>다른 사람을 몰래 촬영하거나, 사진·개인정보를 퍼뜨리는 일</li></ul>
+    <h3>퇴실을 정하는 방법</h3>
+    <ul><li>선생님이 기록을 확인하고, 학생과 보호자님의 이야기를 먼저 듣습니다.</li><li>퇴실이 정해지면 까닭과 마지막 날을 보호자님께 문자로 알려 드립니다.</li><li>남은 참가비는 학원법 시행령의 교습비 반환기준에 따라 돌려드립니다.</li><li>경고와 퇴실 내용은 다른 학생이나 다른 보호자님께 알리지 않습니다.</li></ul>
+    <label class="ck" id="pledgeBox" style="margin-top:14px"><input type="checkbox" id="pledge"><span>학생과 보호자가 규약을 함께 읽었습니다.</span></label>
+  </section>
+
+  <section id="vows">
+    <h2>5. 내가 정하는 약속</h2>
+    <p>학생이 직접 하나 이상 골라 주세요.</p>
+    <label class="ck"><input type="checkbox" data-vow="09:30 전에 자리에 앉기"><span>09:30 전에 자리에 앉기</span></label>
+    <label class="ck"><input type="checkbox" data-vow="교시 중 자리 뜨지 않기"><span>교시 중 자리 뜨지 않기</span></label>
+    <label class="ck"><input type="checkbox" data-vow="졸리면 일어서서 공부하기"><span>졸리면 일어서서 공부하기</span></label>
+    <label class="ck"><input type="checkbox" data-vow="밤 12시 전에 잠들기"><span>밤 12시 전에 잠들기</span></label>
+    <label class="f">나의 약속 (직접 적기)<input type="text" id="vow" maxlength="60" autocomplete="off"></label>
+  </section>
+
+  <section>
+    <h2>6. 서명</h2>
+    <p>위 내용을 읽고 이해했으며, 생활 규칙을 지키고 표시한 범위 안에서 동의합니다.</p>
+    <p class="dim">만 14세 미만 학생은 법정대리인(보호자)의 동의가 필요합니다. 학년과 관계없이 모든 학생에게 보호자 서명을 받습니다.</p>
+    <div class="sigs">
+    <div class="sg"><div class="h"><b>학생 서명</b><button type="button" class="no clr" data-c="ssig">지우기</button></div><p class="say">규약을 지키고, 어겼을 때 정해진 결과를 받아들이겠습니다.</p><div class="pad" id="ssig"><span>여기에 손가락으로 서명</span><canvas aria-label="학생 서명 칸"></canvas></div></div>
+    <div class="sg"><div class="h"><b>보호자 서명</b><button type="button" class="no clr" data-c="psig">지우기</button></div><p class="say">규약을 읽고 동의하며, 결석·지각은 미리 알리고 지도에 함께하겠습니다.</p><div class="pad" id="psig"><span>여기에 손가락으로 서명</span><canvas aria-label="보호자 서명 칸"></canvas></div></div>
+    </div>
+    <div class="no" id="sendBox"><p class="err" id="err" role="alert"></p><button type="submit" class="main" id="send">서명 보내기</button></div>
+  </section>
+</form>
+<footer>문의 <a href="tel:010-2520-0801">010-2520-0801</a> · 임효선과학</footer>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzsMcJlXXZbdfvk_a25lHLiIMSB3m5w91u66dUFRdpro5Ty5gIGopUSSiLPhFAhM14L/exec";   // 관리 화면과 같은 Apps Script
+const VER = "2026-12-29";      // 문서의 판. Code.gs의 DOC_VER와 같게
+const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
+const K = (new URLSearchParams(location.search).get("k") || "").trim().toLowerCase(), DEMO = !K;
+const picked = n => (document.querySelector('input[name='+n+']:checked') || {}).value || "";
+async function call(action, data){
+  const r = await fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, k:K})});
+  return r.json();
+}
+
+/* 서명 칸: 획을 600×200 칸의 좌표로 모은다 */
+const SIG = {ssig:[], psig:[]}; let locked = false;
+function draw(id){
+  const c = $(id).querySelector("canvas"); if(!c) return;
+  const w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio || 1; c.width = w*d; c.height = h*d;
+  const g = c.getContext("2d"); g.scale(c.width/600, c.height/200); g.lineWidth = 5; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#0f1a30";
+  SIG[id].forEach(s => { g.beginPath(); g.moveTo(s[0][0], s[0][1]); s.forEach(p => g.lineTo(p[0], p[1])); if(s.length===1) g.lineTo(s[0][0]+.1, s[0][1]); g.stroke(); });
+  $(id).querySelector("span").hidden = SIG[id].length > 0;
+}
+Object.keys(SIG).forEach(id => {
+  const c = $(id).querySelector("canvas"); let cur = null, pid = null;
+  const pt = e => { const r = c.getBoundingClientRect(), f = (v, m) => Math.max(0, Math.min(m, Math.round(v))); return [f((e.clientX-r.left)/r.width*600, 600), f((e.clientY-r.top)/r.height*200, 200)]; };
+  c.addEventListener("pointerdown", e => { if(locked || pid!==null) return; e.preventDefault(); pid = e.pointerId; try{ c.setPointerCapture(pid); }catch(x){} cur = [pt(e)]; SIG[id].push(cur); $(id).classList.remove("bad"); draw(id); });
+  c.addEventListener("pointermove", e => { if(!cur || e.pointerId!==pid) return; const p = pt(e), l = cur[cur.length-1]; if(Math.hypot(p[0]-l[0], p[1]-l[1]) < 4) return; cur.push(p); draw(id); });
+  ["pointerup","pointercancel"].forEach(t => c.addEventListener(t, e => { if(e.pointerId===pid) cur = pid = null; }));
+});
+$$(".clr").forEach(b => b.onclick = () => { if(locked) return; SIG[b.dataset.c].length = 0; draw(b.dataset.c); });
+addEventListener("resize", () => Object.keys(SIG).forEach(draw));
+const pack = s => s.map(x => x.map(p => p.join(",")).join(" ")).join(";");
+const ink = s => s.reduce((n, x) => n + x.slice(1).reduce((m, p, i) => m + Math.hypot(p[0]-x[i][0], p[1]-x[i][1]), 0), 0);   // 그은 길이: 점만 찍은 것은 서명으로 보지 않는다
+function sigSvg(t){
+  const NS = "http://www.w3.org/2000/svg", v = document.createElementNS(NS, "svg"); v.setAttribute("viewBox", "0 0 600 200");
+  String(t).split(";").forEach(s => { const l = document.createElementNS(NS, "polyline"); l.setAttribute("points", s); for(const [a, b] of [["fill","none"],["stroke","#0f1a30"],["stroke-width","5"],["stroke-linecap","round"],["stroke-linejoin","round"]]) l.setAttribute(a, b); v.appendChild(l); });
+  return v;
+}
+
+$("tel").addEventListener("input", e => { const d = e.target.value.replace(/\D/g, "").slice(0, 11); e.target.value = d.length<4 ? d : d.length<8 ? d.slice(0,3)+"-"+d.slice(3) : d.length<11 ? d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6) : d.slice(0,3)+"-"+d.slice(3,7)+"-"+d.slice(7); });
+$("form").addEventListener("input", e => { const b = e.target.closest(".bad"); if(b) b.classList.remove("bad"); });
+
+function check(){
+  const bad = [], need = (el, ok, msg) => { el.classList.toggle("bad", !ok); if(!ok) bad.push([el, msg]); };
+  need($("parent"), $("parent").value.trim(), "보호자 이름을 적어 주세요.");
+  need($("school"), $("school").value.trim(), "학교를 적어 주세요.");
+  need($("grade"), $("grade").value, "학년을 골라 주세요.");
+  need($("tel"), /^01\d{8,9}$/.test($("tel").value.replace(/\D/g, "")), "보호자 연락처를 확인해 주세요.");
+  need($("rules"), $$("[data-rule]").every(x => x.checked), "생활 규칙 6가지에 모두 표시해 주세요.");
+  need($("priv"), picked("priv")==="Y", picked("priv") ? "개인정보 수집·이용에 동의하지 않으시면 여기서 신청을 마칠 수 없습니다. 학원(010-2520-0801)으로 연락해 주세요." : "개인정보 동의 여부를 골라 주세요.");
+  need($("photo"), picked("photo"), "사진 동의 여부를 골라 주세요. 동의하지 않아도 괜찮습니다.");
+  need($("pledgeBox"), $("pledge").checked, "규약을 읽고 표시해 주세요.");
+  need($("vows"), vowList().length, "학생의 약속을 하나 이상 골라 주세요.");
+  need($("ssig"), ink(SIG.ssig) > 120, "학생 서명을 해 주세요.");
+  need($("psig"), ink(SIG.psig) > 120, "보호자 서명을 해 주세요.");
+  return bad;
+}
+function vowList(){ const v = $$("[data-vow]").filter(x => x.checked).map(x => x.dataset.vow), m = $("vow").value.trim(); if(m) v.push(m); return v; }
+let busy = false;
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); if(busy || locked) return;
+  const bad = check(); $("err").textContent = bad.length ? bad[0][1] : "";
+  if(bad.length){ bad[0][0].scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if(DEMO){ $("err").textContent = "예시 화면이라 저장하지 않았습니다. 빠진 칸은 없습니다."; return; }
+  busy = true; $("send").disabled = true; $("send").textContent = "보내는 중…";
+  try{
+    let j = await call("d_sign", {ver:VER, school:$("school").value.trim(), grade:$("grade").value, parent:$("parent").value.trim(), tel:$("tel").value, rules:true, pledge:true,
+      priv:picked("priv"), photo:picked("photo"), vows:vowList(), ssig:pack(SIG.ssig), psig:pack(SIG.psig)});
+    if(j.err==="signed") j = await call("d_open", {});          // 먼저 보낸 것이 이미 저장됨
+    if(j.ok && j.signed){ show(j); scrollTo({top:0}); }
+    else $("err").textContent = j.err==="sig" ? "서명을 지우고 다시 한 번 해 주세요." : j.err==="ver" ? "문서가 새로 바뀌었습니다. 화면을 새로 고친 뒤 다시 해 주세요." : j.err==="key" ? "주소가 바뀌었습니다. 학원으로 연락해 주세요." : "저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+  }catch(x){ $("err").textContent = "인터넷 연결을 확인한 뒤 다시 눌러 주세요. 적은 내용은 그대로 있습니다."; }
+  busy = false; $("send").disabled = false; $("send").textContent = "서명 보내기";
+});
+$("print").onclick = () => print();
+
+function show(j){
+  $("msg").hidden = true; $("form").hidden = false; $("name").value = j.name;
+  $("lead").textContent = j.name+" 학생과 보호자님이 함께 읽고 서명해 주세요.";
+  const s = j.signed; if(!s){ Object.keys(SIG).forEach(draw); return; }
+  locked = true; $("lead").textContent = j.name+" 학생의 동의서와 서약서입니다.";
+  const [d, t] = s.at.split(" "), p = d.split("-").map(Number);
+  $("done").hidden = false; $("doneAt").textContent = p[0]+"년 "+p[1]+"월 "+p[2]+"일 "+t+"에 서명했습니다.";
+  $("parent").value = s.parent; $("school").value = s.school; $("grade").value = s.grade; $("tel").value = s.tel; $("tel").dispatchEvent(new Event("input"));
+  $$("[data-rule]").forEach(x => x.checked = true); $("pledge").checked = true;
+  document.querySelector('input[name=priv][value=Y]').checked = true; document.querySelector('input[name=photo][value='+(s.photo==="Y"?"Y":"N")+']').checked = true;
+  const own = s.vows.filter(v => { const c = $$("[data-vow]").find(x => x.dataset.vow===v); if(c) c.checked = true; return !c; }); $("vow").value = own.join(", ");
+  for(const id of ["ssig","psig"]){ $(id).replaceChildren(sigSvg(s[id])); }
+  $$("#form input,#form select").forEach(x => { x.disabled = true; }); $$(".clr").forEach(x => x.hidden = true); $("sendBox").hidden = true;
+}
+(async function(){
+  if(DEMO){ $("demo").hidden = false; show({name:"예시 학생"}); return; }
+  const stop = m => { $("msg").textContent = m; };
+  try{
+    const j = await call("d_open", {});
+    if(j.ok) show(j);
+    else stop(j.err==="key" ? "주소가 맞지 않거나 새 주소로 바뀌었습니다. 학원에서 보내 드린 최근 문자의 주소로 열어 주세요." : j.err==="locked" ? "잠시 뒤에 다시 열어 주세요." : "불러오지 못했습니다. 학원으로 연락해 주세요.");
+  }catch(e){ stop("인터넷 연결을 확인한 뒤 다시 열어 주세요."); }
+})();
+</script>
+</body>
+</html>

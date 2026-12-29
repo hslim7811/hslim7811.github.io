@@ -3,7 +3,7 @@
  * 페이지: https://hslim7811.github.io/doksu/chulgyeol/ (선생님 관리 화면), /doksu/desk/ (자습실 태블릿, 학생이 직접 등원·하원)
  * 하루는 새벽 6시에 시작한다. 자정~6시는 전날 날짜로, 시각은 "24:10"처럼 적는다.
  *
- * 시트 탭 4개를 씁니다 (setup 실행 시 자동 생성, 예전 시트는 load 때 머리글이 늘어나고 없는 탭은 만들어짐).
+ * 시트 탭 6개를 씁니다 (setup 실행 시 자동 생성, 예전 시트는 load 때 머리글이 늘어나고 없는 탭은 만들어짐).
  *   학생: id | 이름 | 번호1 | 번호2 | 학원시간표 | 목표달성 | 책 | 끝낸책 | 열쇠 | 태블릿번호     (행 순서 = 화면 순서)
  *         학원시간표 예: "월34,수5" = 월요일 3·4교시, 수요일 5교시는 다른 학원
  *         목표달성: 3기까지 쓰던 칸 (4기부터 쓰지 않음)
@@ -14,6 +14,8 @@
  *   출결: 날짜 | id | 이름 | 등원 | 하원 | 미등원 | 휴대폰 | 교시 | 플래너 | 외출 | 결석연락 | 메모
  *         교시: 7글자. O 자리에 있음 · H 다른 학원(시간표) · X 자리에 없음 · - 아직 체크 안 함
  *         외출: "14:10-15:30,16:00-" (끝 시각이 없으면 지금 외출 중)
+ *   서류: 학생마다 한 줄. 동의서·규약 서약서 온라인 서명 (/doksu/sign/?k=열쇠). 서명은 획의 좌표 "x,y x,y;x,y…" (600×200 칸)
+ *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/, 선생님코드). 책 이름과 다른 학원 교시는 학생 탭의 책·학원시간표를 그대로 쓴다
  *   설정: 이름 | 값          (문자 문구, 등·하원 문자 사용 여부)
  *
  * 선생님코드는 코드에 쓰지 않고 [프로젝트 설정 → 스크립트 속성]에 TEACHER_CODE 로 넣습니다.
@@ -30,7 +32,9 @@ const HEAD = {
   "학생": ["id", "이름", "번호1", "번호2", "학원시간표", "목표달성", "책", "끝낸책", "열쇠", "태블릿번호"],
   "출결": ["날짜", "id", "이름", "등원", "하원", "미등원", "휴대폰", "교시", "플래너", "외출", "결석연락", "메모"],
   "설정": ["이름", "값"],
-  "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디"]
+  "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디"],
+  "서류": ["id", "이름", "열쇠", "서명일시", "판", "학교", "학년", "보호자", "연락처", "개인정보", "사진", "약속", "학생서명", "보호자서명", "확인문자"],
+  "지도": ["id", "이름", "책", "사다리", "한줄", "고친때"]
 };
 const SCOL = { books: 7, done: 8, key: 9, pin: 10 };   // 학생 탭 칸 번호
 const NC = HEAD["출결"].length;   // 12
@@ -78,6 +82,7 @@ function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
     if (q.action === "report") return json(report(q));                     // 학부모 리포트: 선생님코드 대신 학생 열쇠
+    if (/^d_/.test(String(q.action))) return json(docPublic(q));           // 동의서·서약서 서명: 선생님코드 대신 서류 열쇠
     if (/^k_/.test(String(q.action))) return json(kiosk(q));               // 자습실 태블릿: 선생님코드 대신 태블릿 열쇠 + 학생 번호
     const code = PropertiesService.getScriptProperties().getProperty("TEACHER_CODE");
     if (!code) return json({ ok: false, err: "setup" });
@@ -353,6 +358,18 @@ function handle(q) {
   }
   if (a === "kreset") { PropertiesService.getScriptProperties().deleteProperty("DESK_KEY"); return {}; }   // 등록한 태블릿 모두 끊기
 
+  // 동의서·규약 서약서 (서류 탭)
+  if (a === "docs") { upgrade(); return { docs: docList() }; }            // 열쇠가 없는 학생은 이때 만든다
+  if (a === "docnote" || a === "docreset") {
+    const x = docRows().find(d => d.id === q.id); if (!x) throw new Error("서류를 찾지 못했습니다.");
+    if (a === "docnote") sheet("서류").getRange(x.row, 15).setValue(stamp());                 // 서명 뒤 확인 문자를 보낸 때
+    else putRow("서류", x.row, [x.id, x.name, newKey()]);                                      // 서명을 지우고 새 주소로 다시 받기
+    return { docs: docList() };
+  }
+  // 나의 방학 지도 (지도 탭)
+  if (a === "maps") { upgrade(); return mapState(); }
+  if (a === "mapsave") { mapSave(q); return mapState(); }
+
   if (a === "import") {                       // 이 기기에만 저장돼 있던 학생을 시트로 옮기기 (같은 이름은 건너뜀)
     const have = new Set(students().map(s => s.name));
     (q.students || []).forEach(s => {
@@ -445,4 +462,76 @@ function deskAct(stu, kind) {
 function writeDesk(sh, id, v) {
   const r = ensureLogRow(id);
   [[4, v.in], [5, v.out], [FIELD.outing, v.outing]].forEach(([col, x]) => { const c = sh.getRange(r, col); c.setNumberFormat("@"); c.setValue(x); });
+}
+
+/* ── 동의서·규약 서약서 온라인 서명 (/doksu/sign/) ─────────────────────────
+   d_open: 열쇠가 맞는 학생의 이름과, 이미 서명했으면 그 내용. 등록된 학부모 번호는 보내지 않는다.
+   d_sign: 한 번만 저장된다. 고치려면 관리 화면에서 지우고 새 주소로 다시 받는다. */
+const DOC_VER = { "2026-12-29": 1 };          // 화면(sign/index.html)의 문서 판. 글을 바꾸면 화면과 여기에 새 판을 더한다
+const GRADES = ["중1", "중2", "중3", "고1", "고2", "고3"];
+function newKey() { return Utilities.getUuid().replace(/-/g, ""); }
+function stamp() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm"); }
+function safe(s, n) { return clean(s, n).replace(/^[=+@-]+/, ""); }                             // 시트가 수식으로 읽지 않게
+function putRow(tab, row, vals) {              // 한 줄을 통째로 쓴다. 모자란 칸은 빈칸
+  const w = HEAD[tab].length, v = vals.slice(); while (v.length < w) v.push("");
+  const rg = sheet(tab).getRange(row, 1, 1, w); rg.setNumberFormat("@"); rg.setValues([v]);
+}
+function docRows() {
+  return rows(sheet("서류"), HEAD["서류"].length).map((r, i) => ({ row: i + 2, id: r[0], name: r[1], key: r[2], at: r[3], ver: r[4], school: r[5], grade: r[6],
+    parent: r[7], tel: r[8], priv: r[9], photo: r[10], vows: r[11], ssig: r[12], psig: r[13], note: r[14] })).filter(d => d.id);
+}
+function docList() {
+  const have = {}; docRows().forEach(d => { have[d.id] = d; });
+  let next = sheet("서류").getLastRow() + 1;
+  return students().map(s => {
+    let d = have[s.id];
+    if (!d) { d = { id: s.id, key: newKey(), at: "" }; putRow("서류", next++, [s.id, s.name, d.key]); }
+    return { id: s.id, name: s.name, phones: s.phones, key: d.key, at: d.at || "", school: d.school || "", grade: d.grade || "", parent: d.parent || "", tel: d.tel || "", photo: d.photo || "", vows: d.vows || "", note: d.note || "" };
+  });
+}
+function docPublic(q) {
+  const k = String(q.k || ""), cache = CacheService.getScriptCache(), bad = Number(cache.get("dfails") || 0);
+  if (bad >= 30) return { ok: false, err: "locked" };
+  const find = () => { const d = /^[0-9a-f]{32}$/.test(k) ? docRows().find(x => x.key === k) : null, s = d && students().find(x => x.id === d.id); return s ? { ...d, name: s.name } : null; };
+  let d = find();
+  if (!d) { cache.put("dfails", String(bad + 1), 600); return { ok: false, err: "key" }; }
+  if (q.action === "d_open") return docView(d);
+  if (q.action !== "d_sign") return { ok: false, err: "action" };
+  const school = safe(q.school, 20), parent = safe(q.parent, 20), tel = digits(q.tel), ver = String(q.ver);
+  const vows = (Array.isArray(q.vows) ? q.vows : []).slice(0, 5).map(v => safe(v, 60).replace(/ \/ /g, " ")).filter(Boolean);
+  const sigOk = v => typeof v === "string" && v.length >= 20 && v.length <= 20000 && /^\d{1,3},\d{1,3}([ ;]\d{1,3},\d{1,3})*$/.test(v);
+  if (!DOC_VER[ver]) return { ok: false, err: "ver" };
+  if (!school || !parent || tel.length < 10 || GRADES.indexOf(q.grade) < 0 || !vows.length) return { ok: false, err: "form" };
+  if (q.rules !== true || q.pledge !== true || q.priv !== "Y" || !/^[YN]$/.test(String(q.photo))) return { ok: false, err: "form" };
+  if (!sigOk(q.ssig) || !sigOk(q.psig)) return { ok: false, err: "sig" };
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    d = find(); if (!d) return { ok: false, err: "key" };
+    if (d.at) return { ok: false, err: "signed" };
+    putRow("서류", d.row, [d.id, d.name, d.key, stamp(), ver, school, q.grade, parent, tel, "Y", q.photo, vows.join(" / "), q.ssig, q.psig]);
+    SpreadsheetApp.flush();
+    return docView(find());
+  } finally { lock.releaseLock(); }
+}
+function docView(d) {
+  const o = { ok: true, name: d.name };
+  if (d.at) o.signed = { at: d.at, ver: d.ver, school: d.school, grade: d.grade, parent: d.parent, tel: d.tel, photo: d.photo, vows: d.vows.split(" / "), ssig: d.ssig, psig: d.psig };
+  return o;
+}
+
+/* ── 나의 방학 지도 (/doksu/map/) ── */
+function parseJ(s) { try { const v = JSON.parse(s || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function mapState() {
+  const m = {}; rows(sheet("지도"), HEAD["지도"].length).forEach(r => { if (r[0]) m[r[0]] = { books: parseJ(r[2]), lad: parseJ(r[3]), line: r[4], at: r[5] }; });
+  return { students: students().map(s => ({ id: s.id, name: s.name, sched: s.sched, books: s.books, map: m[s.id] || null })) };
+}
+function mapSave(q) {
+  const s = students().find(x => x.id === q.id); if (!s) throw new Error("학생을 찾지 못했습니다.");
+  const four = [0, 1, 2, 3], B = q.books || [], L = q.lad || [];
+  const books = four.map(i => { const b = B[i] || {}; return { s: /^[국수영과사]$/.test(b.s) ? b.s : "", t: clean(b.t, 20), d: clean(b.d, 20), e: /^[1-8]$/.test(String(b.e)) ? String(b.e) : "" }; });
+  const lad = four.map(i => [0, 1, 2, 3, 4, 5, 6, 7].map(w => clean((L[i] || [])[w], 24)));
+  setStudentCell(s.id, 5, cleanSched(q.sched));
+  setStudentCell(s.id, SCOL.books, four.map(i => safe((q.names || [])[i], 20).replace(/\//g, "·")).join(" / ").replace(/( \/ )+$/, ""));
+  const r = rows(sheet("지도")).findIndex(x => x[0] === s.id);
+  putRow("지도", r < 0 ? sheet("지도").getLastRow() + 1 : r + 2, [s.id, s.name, JSON.stringify(books), JSON.stringify(lad), safe(q.line, 60), stamp()]);
 }

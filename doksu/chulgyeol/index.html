@@ -152,6 +152,7 @@ textarea{min-height:64px;resize:vertical}
     <button type="button" role="tab" data-t="day" aria-selected="true">오늘</button>
     <button type="button" role="tab" data-t="week" aria-selected="false">주간 리포트</button>
     <button type="button" role="tab" data-t="award" aria-selected="false">시상 현황</button>
+    <button type="button" role="tab" data-t="docs" aria-selected="false">서류</button>
   </nav>
 </header>
 
@@ -287,13 +288,21 @@ textarea{min-height:64px;resize:vertical}
     </div>
     <div id="awards"><div class="empty">불러오는 중…</div></div>
   </section>
+
+  <!-- 동의서·서약서, 방학 지도 -->
+  <section id="docsView" hidden style="display:grid;gap:12px">
+    <p class="dim"><b>동의서·규약 서약서</b>는 보호자님 휴대폰에서 서명합니다. 학생마다 주소가 다르니 <b>서명 주소 문자</b>로 등록된 보호자 번호에 보내세요. 서명이 들어오면 <b>확인 문자</b>를 보내 보호자님이 직접 하셨는지 확인합니다.</p>
+    <p class="dim"><b>나의 방학 지도</b>는 첫날 상담에서 학생과 함께 채우고 A4로 인쇄해 줍니다.</p>
+    <p id="docSum" style="margin:0;font-weight:600"></p>
+    <div class="list" id="docs"><div class="empty">불러오는 중…</div></div>
+  </section>
 </main>
 
 <nav aria-label="다른 페이지로" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:28px 0 0">
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1228-1</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-1</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -391,7 +400,7 @@ async function refresh(){
   try{ const j = await call("load"); if(!busy) apply(j); }catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); }
 }
 
-function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
+function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("docsView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault(); code = $("codeIn").value.trim(); $("loginErr").textContent = "확인 중…";
   try{ const j = await call("load"); localStorage.setItem(CODE_KEY, code); $("codeIn").value = ""; $("loginBox").hidden = true; start(j); }
@@ -410,7 +419,8 @@ let tab = "day";
 function showTab(t){
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.t===t)));
-  $("app").hidden = t!=="day"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award";
+  $("app").hidden = t!=="day"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award"; $("docsView").hidden = t!=="docs";
+  if(t==="docs") loadDocs();
   if(t==="week" || t==="award") loadHistory();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
@@ -844,6 +854,48 @@ $("reps").addEventListener("click", async e => {
 $("phrEdit").value = phrases().join("\n");
 $("phrSave").onclick = () => { const l = $("phrEdit").value.split("\n").map(x => x.trim()).filter(Boolean); setJ(PHR_KEY, l); $("phrEdit").value = phrases().join("\n"); renderWeek(); toast("한마디 문구를 저장했습니다."); };
 $("phrReset").onclick = () => { setJ(PHR_KEY, []); $("phrEdit").value = DEF_PHR.join("\n"); renderWeek(); toast("처음 문구로 되돌렸습니다."); };
+
+/* 서류: 동의서·규약 서약서 서명(/doksu/sign/?k=열쇠)과 나의 방학 지도(/doksu/map/). 시트 "서류"·"지도" 탭 */
+const SIGN_URL = "https://hslim7811.github.io/doksu/sign/?k=", DSENT_KEY = "doksu.docs.sent";
+let DOCS = [], docAsk = null;
+async function docCall(action, data){
+  try{ DOCS = (await call(action, data)).docs; renderDocs(); return true; }
+  catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message);
+    else { const m = e.kind==="unknown action" ? "Apps Script가 예전 판입니다. 새 Code.gs를 붙여 넣고 새 버전으로 배포해 주세요." : "서류를 불러오지 못했습니다: "+e.message; if(!DOCS.length) $("docs").innerHTML = '<div class="empty">'+esc(m)+'</div>'; toast(m); }
+    return false; }
+}
+function loadDocs(){ return docCall("docs"); }
+function docText(d){ return "[임효선과학] 독수공방 4기 동의서·서약서\n안녕하세요, 학부모님. 1월 4일 시작하는 "+d.name+" 학생의 독수공방 동의서와 규약 서약서를 보내 드립니다.\n\n학생과 함께 읽으시고, 첫날(1/4) 전까지 아래 주소에서 두 분이 손가락으로 서명해 주세요.\n"+SIGN_URL+d.key+"\n\n"+d.name+" 학생만의 주소이니 다른 분께 전달하지 말아 주세요. 종이로 원하시면 학원에서 드립니다.\n문의 010-2520-0801"; }
+function docDoneText(d){ return "[임효선과학] "+d.name+" 학생의 독수공방 동의서와 서약서를 잘 받았습니다. ("+d.at+", 보호자 "+d.parent+"님 서명)\n보호자님이 직접 서명하지 않으셨다면 010-2520-0801로 바로 알려 주세요. 감사합니다."; }
+function renderDocs(){
+  const sent = getJ(DSENT_KEY), n = DOCS.filter(d => d.at).length;
+  $("docSum").textContent = DOCS.length ? "서명 "+n+"/"+DOCS.length+"명"+(n<DOCS.length ? " · 아직: "+DOCS.filter(d => !d.at).map(d => d.name).join(", ") : " · 모두 받았습니다") : "";
+  $("docs").innerHTML = DOCS.map(d => {
+    const b = (a, t, c) => '<button type="button" class="'+(c||"ghost")+'" data-doc="'+a+'" data-id="'+d.id+'">'+t+'</button>', other = d.at && !d.phones.map(digits).includes(digits(d.tel));
+    return '<article class="rep"><div class="top"><span class="name">'+esc(d.name)+'</span>'+(d.at ? '<span class="tag sms">서명 '+esc(d.at.slice(5))+'</span>' : '<span class="tag away">서명 전'+(sent[d.key] ? ' · 문자 '+esc(sent[d.key]) : '')+'</span>')+'</div>'+
+      (d.at ? '<p class="dim">'+esc(d.school)+' '+esc(d.grade)+' · 보호자 '+esc(d.parent)+' '+fmtTel(d.tel)+' · 사진 '+(d.photo==="Y" ? "동의" : "<b>동의 안 함</b>")+'<br>약속: '+esc(d.vows)+'</p>'+
+        (other ? '<p class="hint"><b>적은 연락처가 등록된 번호와 다릅니다.</b> 확인 문자는 등록된 번호로 갑니다.</p>' : '')+(d.note ? '<p class="hint">확인 문자 '+esc(d.note)+'</p>' : '')+
+        '<div class="acts">'+b("confirm", d.note ? "확인 문자 다시" : "확인 문자", d.note ? "ghost" : "out")+b("open", "서명본 보기·인쇄")+b("reset", "지우고 다시 받기")+'</div>'
+      : '<div class="acts">'+b("send", "서명 주소 문자", "out")+b("copy", "주소 복사")+b("open", "열어 보기")+'</div>')+
+      '<div class="acts">'+b("map", "나의 방학 지도")+'</div></article>';
+  }).join("") || '<div class="empty">오늘 탭의 학생 관리에서 학생을 먼저 추가해 주세요.</div>';
+}
+$("docs").addEventListener("click", async e => {
+  const t = e.target.closest("button[data-doc]"); if(!t) return;
+  const d = DOCS.find(x => x.id===t.dataset.id), a = t.dataset.doc; if(!d) return;
+  if(a==="open") window.open(SIGN_URL+d.key, "_blank", "noopener");
+  if(a==="map") location.href = "../map/?s="+encodeURIComponent(d.id);
+  if(a==="copy"){ try{ await navigator.clipboard.writeText(SIGN_URL+d.key); toast(d.name+" 서명 주소를 복사했습니다."); }catch(x){ toast("복사하지 못했습니다. 서명 주소 문자를 눌러 주세요."); } }
+  if(a==="send") openText(d, docText(d), () => { const s = getJ(DSENT_KEY), n = new Date(); s[d.key] = (n.getMonth()+1)+"/"+n.getDate(); setJ(DSENT_KEY, s); renderDocs(); });
+  if(a==="confirm"){       // 문자 앱으로 넘어가도 저장이 끝까지 가게 keepalive로 먼저 보낸다
+    fetch(API, {method:"POST", keepalive:true, credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"docnote", id:d.id, code})}).then(r => r.json()).then(j => { if(j.ok){ DOCS = j.docs; renderDocs(); } }).catch(() => {});
+    openText(d, docDoneText(d));
+  }
+  if(a==="reset"){
+    if(docAsk!==d.id){ docAsk = d.id; toast(d.name+" 학생의 서명을 완전히 지우고 새 주소로 다시 받습니다. 한 번 더 누르세요."); setTimeout(() => { if(docAsk===d.id) docAsk = null; }, 4000); return; }
+    docAsk = null; if(await docCall("docreset", {id:d.id})) toast(d.name+" 서명을 지웠습니다. 새 주소를 보내 주세요.");
+  }
+});
 
 /* 시상 현황. 성장 = 고른 책의 절반 이상 끝냄. 끝낸 책 수는 시트 학생 탭 "끝낸책" (목표달성 열은 4기부터 쓰지 않음) */
 let keyAsk = null;
