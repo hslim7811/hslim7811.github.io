@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0e1830">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b4d9ff">
 <meta name="apple-mobile-web-app-title" content="자습실">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -15,38 +15,39 @@
 <title>독수공방 자습실</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* 독수공방 4기 자습실 태블릿(가로). 남색·금색은 /doksu/와 같은 계열 */
-:root{--night:#0e1830;--deep:#0a1224;--line:#2c3a5c;--ivory:#f3ecdc;--mute:#a9b3ca;--gold:#e2b65a;--serif:"Noto Serif KR",serif;--sans:"Noto Sans KR","Malgun Gothic",sans-serif}
+/* 독수공방 4기 자습실 태블릿(가로). 색(2026-12-29 원장님 요청): 새해 아침 하늘. 글씨는 짙은 남색(--ivory 이름만 옛것), 켜진 불·별은 주황, 주황 글씨는 --gt */
+:root{--night:#dcefff;--deep:linear-gradient(180deg,#c4e1ff,#eef7ff 50%,#fff8ec 72%,#ffe9c8);--line:#a9c3e4;--ivory:#16325c;--mute:#3f5478;--gold:#ff9d3d;--gt:#9c3a06;--serif:"Noto Serif KR",serif;--sans:"Noto Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--night);color:var(--ivory);font:400 18px/1.5 var(--sans);overflow:hidden;display:flex;flex-direction:column;word-break:keep-all;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:48px;padding:0 20px;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button:active{background:#1c2947}
+button:focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}
+button:active{background:rgba(29,95,209,.16)}
 h1,h2,.num{font-family:var(--serif);font-weight:700}
 .num{font-variant-numeric:tabular-nums}
 #stage{position:relative;flex:1;min-height:0}
 .view{position:absolute;inset:0}
 /* 자습실: 책상마다 스탠드 하나 */
-#all{display:grid;grid-template-rows:auto 1fr;padding:3vh 3.4vw 2.4vh}
-#sky{position:absolute;inset:0;width:100%;height:100%}
+#all{background:linear-gradient(180deg,#b4d9ff,#e6f3ff 42%,#fff7ea 62%,#ffe2b4);display:grid;grid-template-rows:auto 1fr;padding:3vh 3.4vw 2.4vh}
+#sun,#sky{position:absolute;inset:0;width:100%;height:100%}
 #top{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
 #phase{font-size:clamp(28px,3vw,40px);line-height:1.3}
 #next{color:var(--mute)}
 #bar{width:min(380px,36vw);height:4px;background:var(--line);margin:8px 0;border-radius:2px}
 #bar i{display:block;height:100%;background:var(--ivory);border-radius:2px}
 #top .sum{text-align:right}
-#here{font-size:clamp(28px,3vw,40px);line-height:1.3;color:var(--gold)}
+#here{font-size:clamp(28px,3vw,40px);line-height:1.3;color:var(--gt)}
 #sumT{color:var(--mute)}
 #desks{position:relative;display:grid;gap:1.6vh 2vw;min-height:0;padding-top:2.4vh;grid-auto-rows:minmax(0,1fr)}
 .desk{border:0;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;border-radius:14px}
-.desk:active{background:#16223f}
+.desk:active{background:rgba(255,255,255,.5)}
+.desk.on{background:rgba(255,255,255,.62)}
 .desk svg{flex:1;min-height:0;width:100%}
 .desk b{font:700 clamp(20px,2.1vw,27px)/1.3 var(--serif);color:var(--mute)}
 .desk span{font-size:16px;color:var(--mute)}
 .desk.on b{color:var(--ivory)}
-.desk.on span{color:var(--gold)}
+.desk.on span{color:var(--gt);font-weight:500}
 .desk .light{opacity:0;transition:opacity 1.2s ease-out}
 .desk.on .light{opacity:1}
 /* 태블릿 등록 */
@@ -54,8 +55,8 @@ h1,h2,.num{font-family:var(--serif);font-weight:700}
 #reg h1{font-size:32px}
 #reg p{color:var(--mute);min-height:27px}
 #reg form{display:flex;gap:10px}
-#reg input{font:inherit;color:inherit;background:#0e1830;border:1px solid var(--mute);border-radius:10px;padding:0 16px;min-height:52px;width:min(300px,50vw)}
-#reg input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#reg input{font:inherit;color:inherit;background:#fff;border:1px solid var(--mute);border-radius:10px;padding:0 16px;min-height:52px;width:min(300px,50vw)}
+#reg input:focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}
 #reg button{background:var(--gold);border-color:var(--gold);color:#1a2136;font-weight:700}
 #none{align-self:center;text-align:center;color:var(--mute);font-size:20px}
 button:disabled{opacity:.55;cursor:default}
@@ -71,27 +72,28 @@ button:disabled{opacity:.55;cursor:default}
 #keys button.t{font-size:18px}
 /* 내 화면 */
 #me{background:var(--night);display:grid;grid-template-rows:auto 1fr auto;padding:2.6vh 3.4vw 2.4vh}
-#me{--line:rgba(255,255,255,.17);--mute:#bfc8da}
+#me{--line:rgba(22,50,92,.24)}
+#me button{background:rgba(255,255,255,.72)}
 #mine{position:absolute;inset:0;width:100%;height:100%}
 #me>header,#me>#cols,#me>footer{position:relative}
 #me footer p{display:flex;justify-content:space-between;gap:20px}
 #me header{display:flex;justify-content:space-between;align-items:center;gap:20px}
 #me h1{font-size:28px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 #me h1 small{font:400 18px var(--sans);color:var(--mute)}
-#me h1 small.on{color:var(--gold)}
+#me h1 small.on{color:var(--gt);font-weight:500}
 #acts{display:flex;gap:10px;flex:none}
 #acts button{white-space:nowrap}
-#acts .lamp{background:var(--gold);border-color:var(--gold);color:#1a2136;font-weight:700}
-#acts .off{border-color:var(--gold)}
-#toast{position:absolute;left:50%;top:2vh;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--ivory);color:#1a2136;border-radius:12px;padding:8px 10px 8px 22px;font-size:19px;white-space:nowrap}
-#toast button{border-color:#9a917c}
-#toast button:active{background:#ddd3bd}
+#me #acts .lamp{background:var(--gold);border-color:var(--gold);color:#1a2136;font-weight:700}
+#acts .off{border-color:#e07a10}
+#toast{position:absolute;left:50%;top:2vh;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--ivory);color:#fff;border-radius:12px;padding:8px 10px 8px 22px;font-size:19px;white-space:nowrap}
+#toast button{border-color:#9db8dd}
+#toast button:active{background:#2b4c80}
 #cols{display:grid;grid-template-columns:1.12fr 1fr;gap:3.6vw;min-height:0;padding-top:1.2vh}
 #cols>div{display:flex;flex-direction:column;min-height:0;justify-content:space-between}
 #cols h2{font:500 16px/1.4 var(--sans);color:var(--mute);margin-bottom:4px}
 #headline{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.35}
 #today{width:100%;flex:1;min-height:0}
-#today text{font:500 3.1px var(--sans);fill:var(--mute);text-anchor:middle;paint-order:stroke;stroke:var(--night);stroke-width:1.4px;stroke-linejoin:round}
+#today text{font:500 3.1px var(--sans);fill:var(--mute);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-opacity:.8;stroke-width:1.2px;stroke-linejoin:round}
 #week{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center;color:var(--mute);font-size:15px}
 #week svg{width:100%;display:block}
 #week .on{color:var(--ivory);font-weight:700}
@@ -103,7 +105,7 @@ button:disabled{opacity:.55;cursor:default}
 #goal{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:20px;font-weight:700}
 .row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:3px 0;font-size:17px}
 .row span:last-child{color:var(--mute)}
-.row .ok{color:var(--gold)!important}
+.row .ok{color:var(--gt)!important;font-weight:700}
 #me footer{color:var(--mute);font-size:15px;padding-top:1vh}
 #idle{height:3px;background:var(--line);margin-bottom:6px}
 #idle i{display:block;height:100%;background:var(--mute)}
@@ -122,6 +124,7 @@ button:disabled{opacity:.55;cursor:default}
     <form id="regForm"><input id="regCode" type="password" autocomplete="off" required aria-label="선생님코드"><button type="submit">등록</button></form><p id="regMsg" role="status"></p>
   </section>
   <section class="view" id="all" hidden>
+    <svg id="sun" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="640" cy="900" r="430" fill="#ffe2b0"/><circle cx="640" cy="900" r="330" fill="#ffd48a"/><circle cx="640" cy="900" r="240" fill="#ffc45f"/></svg>
     <svg id="sky" aria-hidden="true"></svg>
     <div id="top">
       <div><h1 id="phase"></h1><div id="bar"><i></i></div><p id="next"></p></div>
@@ -194,7 +197,7 @@ let seed=41;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 /* 배경: 방학 동안 함께 켠 별이 하루하루 늘어난다 */
 const DUST=Array.from({length:2800},()=>[rnd()*100,rnd()*100,.6+rnd()*.9]);
 let drawn=-1;
-function drawSky(n){if(n===drawn)return;drawn=n;const s=$("sky");s.textContent="";DUST.slice(0,n).forEach(d=>el("circle",{cx:d[0]+"%",cy:d[1]+"%",r:d[2],fill:"#8f9cbd",opacity:.5},s))}
+function drawSky(n){if(n===drawn)return;drawn=n;const s=$("sky");s.textContent="";DUST.slice(0,n).forEach(d=>el("circle",{cx:d[0]+"%",cy:d[1]+"%",r:(d[2]*1.7).toFixed(1),fill:d[1]<45?"#fff":"#ffb347",opacity:.9},s))}
 /* ── 책상: 불은 학생이 직접 켜고 끈다. 등원·복귀 = 켜기, 학원·하원 = 끄기 ── */
 const isOn=s=>!!s.in&&!s.out&&!s.away;
 function status(s){
@@ -206,14 +209,14 @@ function status(s){
   return{on:true,t:study&&h?"학원 갈 시간이에요":study?"공부 중":t<600?"등원 "+s.in:t>=1300?"하루 점검 중":"쉬는 중"};
 }
 const show24=x=>{const h=+x.slice(0,2);return h>=24?String(h-24).padStart(2,"0")+x.slice(2):x};
-function deskSvg(i){return '<svg viewBox="0 0 240 158" aria-hidden="true"><defs><linearGradient id="lg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity=".1"/></linearGradient></defs>'+
-  '<rect x="98" y="58" width="62" height="52" rx="9" fill="#17223f" stroke="#33436a" stroke-width="2"/>'+
-  '<path d="M34 140v16M206 140v16" stroke="#33436a" stroke-width="6"/><path d="M40 102H200L224 132H16Z" fill="#1d2a4b"/><rect x="16" y="132" width="208" height="10" fill="#15203c"/>'+
-  '<path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#33436a"/>'+
-  '<g class="light"><rect x="98" y="58" width="62" height="52" rx="9" fill="#4a3d36"/><path d="M40 102H200L224 132H16Z" fill="#a8763d"/><rect x="16" y="132" width="208" height="10" fill="#7b5229"/>'+
-  '<path d="M84 50L112 38L206 126H60Z" fill="url(#lg'+i+')"/><path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#fff6e0"/><path d="M146 112v14" stroke="#cbb68c" stroke-width="1.5"/></g>'+
-  '<ellipse cx="58" cy="115" rx="17" ry="5" fill="#6d7a9c"/><path d="M58 114L46 70L84 38" fill="none" stroke="#8390b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 34L92 26L116 38L84 54Z" fill="#8390b0"/>'+
-  '<g class="light"><path d="M76 34L92 26L116 38L84 54Z" fill="#e2b65a"/><path d="M84 54L116 38" stroke="#fff3cf" stroke-width="5" stroke-linecap="round"/></g></svg>'}
+function deskSvg(i){return '<svg viewBox="0 0 240 158" aria-hidden="true"><defs><linearGradient id="lg'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d" stop-opacity=".95"/><stop offset="1" stop-color="#ffe08a" stop-opacity=".35"/></linearGradient></defs>'+
+  '<rect x="98" y="58" width="62" height="52" rx="9" fill="#e3edf9" stroke="#9db5d3" stroke-width="2"/>'+
+  '<path d="M34 140v16M206 140v16" stroke="#8fa8c8" stroke-width="6"/><path d="M40 102H200L224 132H16Z" fill="#c3d4e9"/><rect x="16" y="132" width="208" height="10" fill="#a3b9d6"/>'+
+  '<path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#f4f8fd"/>'+
+  '<g class="light"><rect x="98" y="58" width="62" height="52" rx="9" fill="#ffd9a3"/><path d="M40 102H200L224 132H16Z" fill="#e9a55a"/><rect x="16" y="132" width="208" height="10" fill="#b8712c"/>'+
+  '<path d="M84 50L112 38L206 126H60Z" fill="url(#lg'+i+')"/><path d="M124 108l22 4 22-4 5 14-27 4-27-4Z" fill="#fff"/><path d="M146 112v14" stroke="#cbb68c" stroke-width="1.5"/></g>'+
+  '<ellipse cx="58" cy="115" rx="17" ry="5" fill="#6f89ad"/><path d="M58 114L46 70L84 38" fill="none" stroke="#6f89ad" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 34L92 26L116 38L84 54Z" fill="#6f89ad"/>'+
+  '<g class="light"><path d="M76 34L92 26L116 38L84 54Z" fill="#f58220"/><path d="M84 54L116 38" stroke="#fff0b8" stroke-width="5" stroke-linecap="round"/></g></svg>'}
 let built="";
 function buildDesks(){
   const k=S.desks.map(s=>s.id+s.name).join();if(k===built)return;built=k;const n=S.desks.length;$("desks").textContent="";
@@ -293,23 +296,25 @@ function drawActs(s){
   $("acts").textContent="";
   L.concat([["닫기","close",""]]).forEach(([t,k,c])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.className=c;b.dataset.a=k;b.onclick=()=>k==="close"?(busy||show("all")):act(k);$("acts").appendChild(b)});
 }
-/* ── 나의 밤하늘: 책상마다 다른 배경. 이 태블릿이 학생마다 하나를 정해 두고 바꾸지 않는다(정원 10명까지 겹치지 않음).
-   글씨가 잘 읽히게 어떤 색도 밝기 0.06(상대 휘도)을 넘기지 않는다 ── */
+/* ── 나의 아침 하늘: 책상마다 다른 배경. 이 태블릿이 학생마다 하나를 정해 두고 바꾸지 않는다(정원 10명까지 겹치지 않음).
+   짙은 글씨가 잘 읽히게 어떤 색도 밝기 0.62(상대 휘도)보다 어둡게 하지 않는다 ── */
 const SKY="doksu.desk.sky";
 const poly=(p,f)=>'<path d="'+p+'Z" fill="'+f+'"/>';
 const specks=(n,f,o,h)=>{let s=seed,t="";seed=977;for(let i=0;i<n;i++)t+='<circle cx="'+(rnd()*1280).toFixed()+'" cy="'+(rnd()*h).toFixed()+'" r="'+(1+rnd()*1.4).toFixed(1)+'" fill="'+f+'" opacity="'+o+'"/>';seed=s;return t};
+const sun=(x,y,q)=>'<circle cx="'+x+'" cy="'+y+'" r="'+q*2.1+'" fill="#ffe9c4"/><circle cx="'+x+'" cy="'+y+'" r="'+q*1.5+'" fill="#ffdda3"/><circle cx="'+x+'" cy="'+y+'" r="'+q+'" fill="#ffca6b"/>';
+const cloud=(x,y,k,f)=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0 60a34 34 0 0 1 8-67a52 52 0 0 1 98-14a40 40 0 0 1 62 28a27 27 0 0 1-4 53Z" fill="'+(f||"#fff")+'"/>';
 const SKINS=[
- ["은하수","#0b1533","#15224d",()=>'<g transform="rotate(-28 640 400)"><ellipse cx="640" cy="400" rx="980" ry="190" fill="#1b2b5e"/><ellipse cx="640" cy="400" rx="940" ry="105" fill="#263a75"/><ellipse cx="720" cy="415" rx="620" ry="26" fill="#17254f"/></g>'+specks(150,"#fff",.24,800)],
- ["오로라","#04201f","#0a302c",()=>'<path d="M-40 520C160 300 300 560 520 330S900 420 1320 120V330C980 560 820 500 560 590S180 600-40 760Z" fill="#0f4a3d"/><path d="M-40 380C200 180 380 420 640 200S1060 240 1320 20V140C1040 380 860 300 640 380S220 400-40 560Z" fill="#144a3b"/>'+specks(60,"#fff",.22,500)+poly("M0 800V730L200 690 420 740 700 680 960 735 1280 690V800","#031716")],
- ["달밤 바다","#081c36","#0c2c4a",()=>'<circle cx="960" cy="250" r="150" fill="#274360"/><circle cx="915" cy="215" r="26" fill="#243f5c"/><circle cx="1000" cy="300" r="38" fill="#243f5c"/><path d="M0 560H1280V800H0Z" fill="#071a30"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(830-i*14+(i%2)*30)+'" y="'+(584+i*34)+'" width="'+(230+i*22)+'" height="7" rx="3.5" fill="#203a55"/>').join("")+specks(50,"#fff",.22,520)],
- ["눈 덮인 산","#1b2433","#2b3648",()=>poly("M-20 800L300 330 520 610 780 230 1010 560 1130 430 1300 640V800","#36445a")+poly("M300 330L380 432 338 420 300 462 258 424 226 438","#3b495d")+poly("M780 230L880 374 828 352 780 410 728 356 690 362","#3b495d")+poly("M-20 800V690L260 600 560 720 860 620 1300 740V800","#1a2230")+specks(110,"#fff",.24,800)],
- ["토성","#1b1238","#2a1d52",()=>'<g transform="rotate(-18 900 360)"><path d="M540 360a360 84 0 0 1 720 0" fill="none" stroke="#4a3a78" stroke-width="30"/><circle cx="900" cy="360" r="190" fill="#43336f"/><path d="M716 312H1084M711 372H1089M730 430H1070" stroke="#392a62" stroke-width="22"/><path d="M540 360a360 84 0 0 0 720 0" fill="none" stroke="#483977" stroke-width="30"/></g>'+specks(80,"#fff",.24,800)],
- ["혜성","#2b0d13","#40161c",()=>'<path d="M250 610L1240 60 1300 210Z" fill="#54212a"/><path d="M250 610L1270 110 1290 160Z" fill="#5c2931"/><circle cx="262" cy="602" r="34" fill="#63303a"/>'+specks(80,"#fff",.24,800)],
- ["소나무 숲","#0b2113","#14361f",()=>[[90,330,1],[250,250,0],[420,370,1],[600,300,0],[780,380,1],[950,230,0],[1110,340,1],[1240,270,0]].map(([x,y,f])=>{const c=f?"#0a1c10":"#1f4a2c";return [0,1,2].map(i=>poly("M"+x+" "+(y+i*110)+"L"+(x+70+i*34)+" "+(y+190+i*120)+"H"+(x-70-i*34),c)).join("")+'<rect x="'+(x-9)+'" y="'+(y+400)+'" width="18" height="400" fill="'+c+'"/>'}).join("")+specks(60,"#fff",.22,320)],
- ["사막의 밤","#2c1b0e","#432a14",()=>'<path d="M1080 90a92 92 0 1 0 70 150a76 76 0 1 1-70-150Z" fill="#56391d"/><path d="M0 560C260 420 460 560 700 500S1080 400 1280 520V800H0Z" fill="#50341a"/><path d="M0 660C300 560 520 720 800 610S1120 600 1280 660V800H0Z" fill="#3a2410"/>'+specks(70,"#fff",.22,420)],
- ["도시의 불빛","#17181d","#2a2c34",()=>{let s=seed,t="";seed=523;for(let x=0,i=0;x<1280;i++){const w=70+rnd()*70,h=170+rnd()*330;t+='<rect x="'+x.toFixed()+'" y="'+(800-h).toFixed()+'" width="'+w.toFixed()+'" height="'+h.toFixed()+'" fill="'+(i%2?"#353842":"#1d1f26")+'"/>';for(let a=x+12;a<x+w-16;a+=22)for(let b=800-h+18;b<780;b+=30)if(rnd()<.34)t+='<rect x="'+a.toFixed()+'" y="'+b.toFixed()+'" width="9" height="13" fill="#4f3f1f"/>';x+=w+4}seed=s;return t}],
- ["벚꽃 밤","#32142f","#4b1f44",()=>{let s=seed,t='<path d="M1300 40C1080 90 960 190 760 210M1060 118C1010 190 1000 250 930 320M1180 70C1150 200 1170 300 1110 400" fill="none" stroke="#21091f" stroke-width="15" stroke-linecap="round"/>';seed=311;const f=(x,y,r)=>[0,1,2,3,4].map(k=>'<ellipse cx="'+x+'" cy="'+(y-r)+'" rx="'+(r*.62).toFixed(1)+'" ry="'+r+'" fill="#643055" transform="rotate('+k*72+' '+x+' '+y+')"/>').join("")+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.3).toFixed(1)+'" fill="#4b1f44"/>';
-   [[770,210,20],[850,196,24],[940,160,22],[930,318,22],[985,250,24],[1040,130,26],[1110,396,22],[1150,300,24],[1160,190,26],[1230,70,26],[1080,250,18]].forEach(p=>t+=f(...p));for(let i=0;i<46;i++){const x=(rnd()*1280).toFixed(),y=(rnd()*800).toFixed();t+='<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="5" fill="#5c2a4c" transform="rotate('+(rnd()*180).toFixed()+' '+x+' '+y+')"/>'}seed=s;return t}]
+ ["새해 해돋이","#c2e0ff","#ffe4bd",()=>sun(640,560,150)+'<path d="M0 560H1280V800H0Z" fill="#c9e2fb"/>'+[0,1,2,3,4,5].map(i=>'<rect x="'+(596-i*7+(i%2)*10)+'" y="'+(582+i*34)+'" width="'+(78+i*12)+'" height="9" rx="4.5" fill="#ffdba0"/>').join("")+cloud(130,170,1)+cloud(960,120,1.2)],
+ ["맑은 겨울 하늘","#b8dbff","#eaf5ff",()=>cloud(90,150,1.5)+cloud(880,90,1.9)+cloud(480,330,1.2,"#f6fbff")+cloud(1010,470,1.5)+cloud(180,560,2,"#f8fcff")+cloud(700,640,1.7)],
+ ["아침 바다","#c9e8ff","#fff0d6",()=>sun(980,330,95)+'<path d="M0 470H1280V800H0Z" fill="#bfe6ee"/><path d="M0 560Q80 535 160 560T320 560T480 560T640 560T800 560T960 560T1120 560T1280 560V800H0Z" fill="#b3dfea"/><path d="M0 670Q80 645 160 670T320 670T480 670T640 670T800 670T960 670T1120 670T1280 670V800H0Z" fill="#c6ebf0"/><path d="M300 470L300 350L390 470Z" fill="#fff"/><path d="M290 470L290 375L225 470Z" fill="#ffd9b0"/><path d="M215 480H400L375 512H240Z" fill="#ffc9a0"/>'],
+ ["눈 덮인 산","#bfdcff","#fff1dc",()=>sun(1030,250,80)+poly("M-20 800L300 330 520 610 780 230 1010 560 1130 430 1300 640V800","#c4d6ef")+poly("M300 330L380 432 338 420 300 462 258 424 226 438","#fff")+poly("M780 230L880 374 828 352 780 410 728 356 690 362","#fff")+poly("M-20 800V690L260 600 560 720 860 620 1300 740V800","#eef5fd")],
+ ["열기구","#c0e0ff","#fdf0dc",()=>cloud(120,480,1.5)+cloud(860,560,1.8)+cloud(520,130,1.1)+[[960,230,1.15,"#ffc9b0","#ffe3b0"],[300,250,.8,"#c5e8c9","#fff0b8"],[660,430,.6,"#d9d0ff","#ffd6e2"]].map(([x,y,k,a,b])=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0-130C85-130 125-70 125-15C125 55 45 105 28 140H-28C-45 105-125 55-125-15C-125-70-85-130 0-130Z" fill="'+a+'"/><path d="M0-130C40-130 58-70 58-15C58 55 20 105 14 140H-14C-20 105-58 55-58-15C-58-70-40-130 0-130Z" fill="'+b+'"/><path d="M-24 142L-18 176M24 142L18 176" stroke="#e6d6bd" stroke-width="4"/><rect x="-22" y="176" width="44" height="32" rx="6" fill="#ecc99a"/></g>').join("")],
+ ["무지개","#c6e4ff","#f1f8e6",()=>["#ffd0cc","#ffe0b8","#fff3b8","#cdeecb","#c4e2ff","#dcd3ff"].map((c,i)=>'<circle cx="640" cy="800" r="'+(620-i*34)+'" fill="none" stroke="'+c+'" stroke-width="35"/>').join("")+'<path d="M0 700C260 620 460 720 700 680S1080 630 1280 690V800H0Z" fill="#cdeac6"/>'+cloud(-20,560,1.6)+cloud(1010,540,1.7)],
+ ["눈 내린 숲","#cbe2f7","#f7fbff",()=>[[90,330,1],[250,250,0],[420,370,1],[600,300,0],[780,380,1],[950,230,0],[1110,340,1],[1240,270,0]].map(([x,y,f])=>{const c=f?"#b9dcca":"#cfe8dc";return '<rect x="'+(x-9)+'" y="'+(y+400)+'" width="18" height="400" fill="#e0d0bb"/>'+[2,1,0].map(i=>poly("M"+x+" "+(y+i*110)+"L"+(x+70+i*34)+" "+(y+190+i*120)+"H"+(x-70-i*34),c)+poly("M"+x+" "+(y+i*110)+"L"+(x+26)+" "+(y+72+i*112)+"L"+x+" "+(y+58+i*112)+"L"+(x-26)+" "+(y+72+i*112),"#fff")).join("")}).join("")+specks(90,"#fff",1,800)],
+ ["해 뜨는 언덕","#ffe0c2","#fff6e2",()=>sun(330,400,120)+'<path d="M0 560C260 420 460 560 700 500S1080 400 1280 520V800H0Z" fill="#e4edb9"/><path d="M0 660C300 560 520 720 800 610S1120 600 1280 660V800H0Z" fill="#cfe6b4"/>'+cloud(820,140,1.4)+cloud(1040,280,.9)],
+ ["아침 도시","#cfe4fb","#ffeacb",()=>{let s=seed,t=sun(930,430,110);seed=523;for(let x=0,i=0;x<1280;i++){const w=70+rnd()*70,h=150+rnd()*300;t+='<rect x="'+x.toFixed()+'" y="'+(800-h).toFixed()+'" width="'+w.toFixed()+'" height="'+h.toFixed()+'" fill="'+(i%2?"#c7d8ee":"#d9e5f5")+'"/>';for(let a=x+12;a<x+w-16;a+=22)for(let b=800-h+18;b<780;b+=30)if(rnd()<.4)t+='<rect x="'+a.toFixed()+'" y="'+b.toFixed()+'" width="9" height="13" fill="#ffe2a0"/>';x+=w+4}seed=s;return t}],
+ ["벚꽃 아침","#cfe8ff","#ffeef2",()=>{let s=seed,t='<path d="M1300 40C1080 90 960 190 760 210M1060 118C1010 190 1000 250 930 320M1180 70C1150 200 1170 300 1110 400" fill="none" stroke="#e2cdbd" stroke-width="15" stroke-linecap="round"/>';seed=311;const f=(x,y,r)=>[0,1,2,3,4].map(k=>'<ellipse cx="'+x+'" cy="'+(y-r)+'" rx="'+(r*.62).toFixed(1)+'" ry="'+r+'" fill="#ffd0dc" transform="rotate('+k*72+' '+x+' '+y+')"/>').join("")+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.3).toFixed(1)+'" fill="#ffe39a"/>';
+   [[770,210,20],[850,196,24],[940,160,22],[930,318,22],[985,250,24],[1040,130,26],[1110,396,22],[1150,300,24],[1160,190,26],[1230,70,26],[1080,250,18]].forEach(p=>t+=f(...p));for(let i=0;i<46;i++){const x=(rnd()*1280).toFixed(),y=(rnd()*800).toFixed();t+='<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="5" fill="#ffd3de" transform="rotate('+(rnd()*180).toFixed()+' '+x+' '+y+')"/>'}seed=s;return t}]
 ];
 function skinOf(id){
   let m={};try{m=JSON.parse(localStorage.getItem(SKY))||{}}catch(e){}
@@ -318,12 +323,12 @@ function skinOf(id){
   try{localStorage.setItem(SKY,JSON.stringify(n))}catch(e){}
   return n[id]||0;
 }
-let ink="#0e1830",worn=-1;
+let worn=-1;
 function wear(id){
-  const k=skinOf(id);if(k===worn)return;worn=k;const[nm,a,b,draw]=SKINS[k];ink=a;
+  const k=skinOf(id);if(k===worn)return;worn=k;const[nm,a,b,draw]=SKINS[k];
   $("me").style.setProperty("--night",a);
-  $("mine").innerHTML='<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="1280" height="800" fill="url(#mg)"/>'+draw();
-  $("skyName").textContent="나의 밤하늘, "+nm;
+  $("mine").innerHTML='<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".5" stop-color="#f6f8fa"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="1280" height="800" fill="url(#mg)"/>'+draw();
+  $("skyName").textContent="나의 아침 하늘, "+nm;
 }
 /* ── 내 화면 ── */
 const per=r=>((r&&r.in&&r.per)||"").padEnd(7,"-").slice(0,7);
@@ -331,10 +336,10 @@ const cnt=p=>p.split("O").length-1, mins=p=>[...p].reduce((a,c,i)=>a+(c==="O"?PE
 const P=[[4,9],[15,5],[26,8],[36,14],[55,6],[56,23],[39,26]],L7=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
 function dipper(svg,str,label){
   svg.textContent="";
-  L7.forEach(([a,b])=>{const on=str[a]==="O"&&str[b]==="O";el("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:on?"#e2b65a":"#3b4a70","stroke-width":.45},svg)});
+  L7.forEach(([a,b])=>{const on=str[a]==="O"&&str[b]==="O";el("line",{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:on?"#f08a24":"#8fa8c8","stroke-width":.45},svg)});
   P.forEach((p,i)=>{const c=str[i],r=label?3.7:4.6;
-    el("polygon",{points:pts(p[0],p[1],r),fill:c==="O"?"#e2b65a":ink,stroke:c==="O"?"#e2b65a":c==="H"?"#4d5c82":"#8390b0","stroke-width":.45},svg);
-    if(c==="H")el("line",{x1:p[0]-r*.8,y1:p[1]+r*.8,x2:p[0]+r*.8,y2:p[1]-r*.8,stroke:"#8390b0","stroke-width":.6},svg);
+    el("polygon",{points:pts(p[0],p[1],r),fill:c==="O"?"#ff9d3d":"#fff",stroke:c==="O"?"#d96c0a":c==="H"?"#8fa8c8":"#5f7ba3","stroke-width":.45},svg);
+    if(c==="H")el("line",{x1:p[0]-r*.8,y1:p[1]+r*.8,x2:p[0]+r*.8,y2:p[1]-r*.8,stroke:"#5f7ba3","stroke-width":.6},svg);
     if(label)el("text",{x:p[0],y:p[1]+7.4},svg).textContent=c==="H"?"학원":NUM[i]+"교시"});
 }
 function render(){
