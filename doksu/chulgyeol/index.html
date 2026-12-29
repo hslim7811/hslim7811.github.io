@@ -281,7 +281,7 @@ textarea{min-height:64px;resize:vertical}
   <section id="awardView" hidden style="display:grid;gap:12px">
     <p class="dim">기준을 넘으면 모두 수상합니다. 오늘까지의 기록으로 계산하고, 방학 마지막 날 확정합니다.</p>
     <div class="note" style="gap:4px;font-size:14px">
-      <p><b>꾸준함</b> 출석률 95% 이상, 지각 3번 이하 (첫 교시에 다른 학원이 있는 날은 지각으로 세지 않음)</p>
+      <p><b>꾸준함</b> 출석률 95% 이상(보호자님이 미리 연락한 병결은 빼고 계산), 지각 3번 이하 (첫 교시에 다른 학원이 있는 날은 지각으로 세지 않음)</p>
       <p><b>몰입</b> 하루 평균 순공부 7시간 이상 (출석한 날 기준)</p>
       <p><b>성장</b> 방학 지도에서 고른 책(A~D)의 절반 이상을 끝까지 마침 (아래에서 끝낸 책 수 고르기. 책 이름은 주간 리포트 탭에서 넣은 것을 씀. 학부모 리포트에도 보임)</p>
     </div>
@@ -303,7 +303,7 @@ textarea{min-height:64px;resize:vertical}
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-6</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-7</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -470,6 +470,13 @@ function setField(id, field, value, msg){
   const r = S.log[id] || (S.log[id] = {}); r[field] = value; render();
   run("set", {id, field, value}, msg);
 }
+// 미리 연락한 병결: 결석연락 칸에 "병결 08:50". 시상 "꾸준함"의 출석률에서 뺀다
+function isSick(r){ return /^병결/.test((r && r.exc) || ""); }
+async function markSick(id, stu, t){
+  const r = S.log[id] || (S.log[id] = {}); r.exc = "병결 "+t; render();
+  await run("set", {id, field:"exc", value:"병결 "+t}, stu.name+" 병결로 기록했습니다. 꾸준함 출석률에서 빠집니다.");
+  if(S.log[id] && S.log[id].exc && !isSick(S.log[id])) toast("병결이 아니라 결석 연락으로 저장되었습니다. Code.gs를 새 버전으로 배포한 뒤 다시 눌러 주세요.");
+}
 function tapPer(id, p){
   const r = S.log[id] || (S.log[id] = {}), cur = perStr(r), next = {"-":"O","O":"X","X":"H","H":"-"}[cur[p]];
   r.per = cur.slice(0,p)+next+cur.slice(p+1); render();
@@ -555,9 +562,9 @@ function render(){
     else if(r.abs){ cls="s-abs"; st = '<span class="r">미등원 '+esc(r.abs)+'</span>'+m("abs")+(r.exc?' <span class="dim">· 연락 받음 '+esc(r.exc)+'</span>':'');
       btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">늦게 등원</button><button type="button" class="ghost" data-a="re" data-k="abs" data-id="'+s.id+'">미등원 문자 다시</button>'+
              (r.exc?'':'<button type="button" class="ghost" data-a="exc" data-id="'+s.id+'">연락 받음</button>'); }
-    else if(r.exc){ cls="s-abs"; st = '<span class="r">결석 · 보호자 연락 받음 '+esc(r.exc)+'</span>';
-      btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">늦게 등원</button><button type="button" class="ghost" data-a="unexc" data-id="'+s.id+'">연락 기록 지우기</button>'; }
-    else btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">등원</button><button type="button" class="abs" data-a="abs" data-id="'+s.id+'">미등원 문자</button><button type="button" class="ghost" data-a="exc" data-id="'+s.id+'">결석 연락 받음</button>';
+    else if(r.exc){ cls="s-abs"; st = '<span class="r">'+(isSick(r)?'병결':'결석')+' · 보호자 연락 받음 '+esc(r.exc.replace("병결 ",""))+'</span>';
+      btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">늦게 등원</button><button type="button" class="ghost" data-a="'+(isSick(r)?'exc':'sick')+'" data-id="'+s.id+'">'+(isSick(r)?'병결 아님':'병결로 바꾸기')+'</button><button type="button" class="ghost" data-a="unexc" data-id="'+s.id+'">연락 기록 지우기</button>'; }
+    else btns = '<button type="button" class="in" data-a="in" data-id="'+s.id+'">등원</button><button type="button" class="abs" data-a="abs" data-id="'+s.id+'">미등원 문자</button><button type="button" class="ghost" data-a="exc" data-id="'+s.id+'">결석 연락 받음</button><button type="button" class="ghost" data-a="sick" data-id="'+s.id+'">병결 연락 받음</button>';
     const hasRec = r.in || r.out || r.abs;
     return '<article class="card '+cls+'"><div class="top"><span class="name">'+esc(s.name)+'</span><span class="st">'+st+'</span></div>'+body+
       '<div class="acts">'+btns+(hasRec?'<button type="button" class="ghost" data-a="undo" data-id="'+s.id+'" aria-label="'+esc(s.name)+' 마지막 기록 지우기">되돌리기</button>':'')+'</div></article>';
@@ -580,7 +587,8 @@ $("cards").addEventListener("click", e => {
   else if(a==="plan") setField(id, "plan", r.plan ? "" : hm(), r.plan ? null : stu.name+" 플래너 제출");
   else if(a==="go") setField(id, "outing", (r.outing ? r.outing+"," : "")+hm()+"-", stu.name+" 외출 "+hm());
   else if(a==="back") setField(id, "outing", (r.outing||"")+hm(), stu.name+" 복귀 "+hm());
-  else if(a==="exc") setField(id, "exc", hm(), stu.name+" 결석 연락 받음으로 기록했습니다.");
+  else if(a==="exc") setField(id, "exc", (r.exc||"").replace("병결 ","") || hm(), stu.name+" 결석 연락 받음으로 기록했습니다.");
+  else if(a==="sick") markSick(id, stu, (r.exc||"").replace("병결 ","") || hm());
   else if(a==="unexc") setField(id, "exc", "", "연락 기록을 지웠습니다.");
   else act(id, a);
 });
@@ -683,12 +691,12 @@ async function loadHistory(){
 }
 function opDays(dates){ return dates.filter(d => H.byDate[d] && Object.values(H.byDate[d]).some(r => r.in)); }   // 누군가 등원한 날 = 운영한 날
 function stats(stu, days){
-  let att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0;
-  days.forEach(d => { const day = H.byDate[d]||{}, r = day[stu.id]; if(r && r.in){ att++; if(isLate(stu, d, r)) late++; total += mins(r); if(r.plan) plan++;
+  let att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0, sick = 0;
+  days.forEach(d => { const day = H.byDate[d]||{}, r = day[stu.id]; if(r && !r.in && isSick(r)) sick++; if(r && r.in){ att++; if(isLate(stu, d, r)) late++; total += mins(r); if(r.plan) plan++;
     // 착석: 그날 선생님이 체크한 교시(누구든 빈칸이 아닌 교시) 중 다른 학원(H)을 뺀 교시가 분모, ○가 분자
     const p = perFill(stu, d, r), all = Object.values(day).map(perStr);
     for(let i=0;i<7;i++){ if(p[i]==="H" || !all.some(x => x[i]!=="-")) continue; poss++; if(p[i]==="O") seat++; } } });
-  return {op:days.length, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
+  return {op:days.length, sick, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
 }
 
 /* 주간 리포트 */
@@ -908,9 +916,9 @@ function renderAward(){
   $("awards").innerHTML = '<p class="dim" style="margin-bottom:8px">운영한 날 '+op.length+'일 ('+md(op[0])+'~'+md(op[op.length-1])+') 기준</p>'+
     '<table class="aw"><thead><tr><th>학생</th><th>꾸준함</th><th>몰입</th><th>성장</th></tr></thead><tbody>'+
     H.students.map(s => {
-      const st = stats(s, op), rate = st.op ? st.att/st.op : 0, nb = booksOf(s.id).filter(Boolean).length, gs = s.done==null ? "" : String(s.done);
+      const st = stats(s, op), rate = st.op>st.sick ? st.att/(st.op-st.sick) : 0, nb = booksOf(s.id).filter(Boolean).length, gs = s.done==null ? "" : String(s.done);
       return '<tr><td>'+esc(s.name)+'</td>'+
-        '<td>'+Math.round(rate*100)+'%<small>출석 '+st.att+'/'+st.op+' · 지각 '+st.late+'</small>'+ok(rate>=0.95 && st.late<=3)+'</td>'+
+        '<td>'+Math.round(rate*100)+'%<small>출석 '+st.att+'/'+(st.op-st.sick)+' · 지각 '+st.late+(st.sick?' · 병결 '+st.sick+'일 뺌':'')+'</small>'+ok(rate>=0.95 && st.late<=3)+'</td>'+
         '<td>'+hmin(st.avg)+'<small>하루 평균</small>'+ok(st.att && st.avg>=DAILY_GOAL)+'</td>'+
         '<td>'+(!nb ? '<small>책 이름 먼저<br>(주간 리포트 탭)</small>' :
           '<select data-goal="'+s.id+'" aria-label="'+esc(s.name)+' 끝낸 책 수"><option value="">-</option>'+Array.from({length:nb+1},(_,n)=>'<option value="'+n+'"'+(gs===String(n)?" selected":"")+'>'+n+'/'+nb+'</option>').join("")+'</select><small>끝낸 책</small>'+ok(gs!=="" && Number(gs)*2>=nb))+'</td></tr>';

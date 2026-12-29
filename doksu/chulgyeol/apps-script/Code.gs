@@ -13,6 +13,7 @@
  *   주간: 주 | id | 진도 | 한마디 | 목표 | 학생한마디     (한마디 = 보호자님께, 학생한마디 = 태블릿에, 목표 = 학생이 고른 것. 주 = 그 주 월요일 "2027-01-04", 진도 = "ok,near,late," 책 A~D 순서)
  *   출결: 날짜 | id | 이름 | 등원 | 하원 | 미등원 | 휴대폰 | 교시 | 플래너 | 외출 | 결석연락 | 메모
  *         교시: 7글자. O 자리에 있음 · H 다른 학원(시간표) · X 자리에 없음 · - 아직 체크 안 함
+ *         결석연락: 보호자 연락을 받은 시각 "08:50". 미리 연락한 병결은 "병결 08:50" (시상 "꾸준함"의 출석률에서 뺀다)
  *         외출: "14:10-15:30,16:00-" (끝 시각이 없으면 지금 외출 중)
  *   서류: 학생마다 한 줄. 동의서·규약 서약서 온라인 서명 (/doksu/sign/?k=열쇠). 서명은 획의 좌표 "x,y x,y;x,y…" (600×200 칸)
  *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/). 학생이 서류 열쇠로 초안을 쓰고, 선생님이 확정하면 학생 탭의 책·학원시간표에 들어간다
@@ -182,6 +183,8 @@ function fillPer(stu, date, per) {
   const p = (String(per || "") + "-------").slice(0, 7), last = p.replace(/-+$/, "").length;
   return p.split("").map((c, i) => c === "-" && i < last && schedHas(stu, date, i) ? "H" : c).join("");
 }
+/** 보호자님이 미리 연락한 병결 (2026-12-29) */
+function isSick(exc) { return /^병결/.test(exc || ""); }
 /** 학생 한 명의 날짜별 기록, 책, 진도, 한마디 (학부모 리포트와 태블릿이 함께 쓴다) */
 function record(stu) {
   const all = rows(sheet("출결"), NC), opDates = new Set(), mine = {};
@@ -190,6 +193,7 @@ function record(stu) {
   opDates.forEach(d => {
     const x = mine[d];
     if (x && x.in) days[d] = { in: x.in, out: x.out, per: fillPer(stu, d, x.per), plan: x.plan ? 1 : 0, late: isLate(stu, d, x) ? 1 : 0 };
+    else if (x && isSick(x.exc)) days[d] = { abs: "병결 (보호자 연락 받음)", sick: 1 };
     else days[d] = { abs: x && x.exc ? "결석 (보호자 연락 받음)" : "결석" };
   });
   const prog = {}, memos = {};
@@ -293,7 +297,8 @@ function handle(q) {
   if (a === "set") {                          // 휴대폰·플래너·외출·결석연락·메모 (값을 통째로 바꿈)
     const col = FIELD[q.field]; if (!col || q.field === "per") throw new Error("field");
     let v = clean(q.value, q.field === "memo" ? 200 : 80);
-    if ((q.field === "phone" || q.field === "plan" || q.field === "exc") && v) v = hm(v);
+    if ((q.field === "phone" || q.field === "plan") && v) v = hm(v);
+    if (q.field === "exc" && v) v = isSick(v) ? "병결 " + hm(v.slice(3)) : hm(v);
     if (q.field === "outing" && !/^(\d{2}:\d{2}-(\d{2}:\d{2})?)(,\d{2}:\d{2}-(\d{2}:\d{2})?)*$/.test(v)) v = "";
     const r = ensureLogRow(q.id), cell = sheet("출결").getRange(r, col);
     cell.setNumberFormat("@"); cell.setValue(v);

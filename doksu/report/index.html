@@ -89,6 +89,7 @@ section.card{background:#fff;border:1px solid var(--line);border-radius:18px;box
 .sky .dd span{position:absolute;left:5px;top:2px;font-size:9px;color:var(--mute)}
 .sky .dd svg{width:88%;height:auto;margin-top:6px}
 .sky .dd.off::after{content:"결석";position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-size:12px;font-weight:600;background:rgba(255,240,240,.9);border-radius:6px}
+.sky .dd.off.sick::after{content:"병결"}
 #skyMore{display:none}
 .skyleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:10px}
 .skyleg span{display:inline-flex;align-items:center;gap:5px}
@@ -236,7 +237,7 @@ function hm2(m){ m = Math.round(m); return Math.floor(m/60)+":"+pad(m%60); }
 const dayOf = (w, i) => { const x = new Date(START); x.setDate(x.getDate()+w*7+i); return dkey(x); };
 
 /* 예시(가상의 학생). 실제 주소(?k=…)는 Apps Script가 같은 모양으로 돌려준다:
-   {name, asOf, days:{날짜:{in, per:"7글자 O/X/H/-", plan, abs}}, books:[A~D], prog:{월요일:[상태×4]}, memos:{월요일:글}, done} */
+   {name, asOf, days:{날짜:{in, per:"7글자 O/X/H/-", plan, abs, sick}}, books:[A~D], prog:{월요일:[상태×4]}, memos:{월요일:글}, done} */
 const DEMO = {
   name:"예시 학생", asOf:"2027-01-22",
   days:{
@@ -244,7 +245,7 @@ const DEMO = {
     "2027-01-07":{in:"09:25",per:"OOHHOOO",plan:1}, "2027-01-08":{in:"09:30",per:"OOOOOOO",plan:1},
     "2027-01-11":{in:"09:27",per:"OOOOOOO",plan:1}, "2027-01-12":{in:"09:33",per:"OOHHOOX",plan:1}, "2027-01-13":{in:"09:29",per:"OOOOOOO",plan:1},
     "2027-01-14":{in:"09:30",per:"OOHHOOO",plan:1}, "2027-01-15":{in:"09:26",per:"OXOOOOO",plan:0},
-    "2027-01-18":{in:"09:24",per:"OOOOOOO",plan:1}, "2027-01-19":{in:"09:30",per:"OOHHOOO",plan:1}, "2027-01-20":{abs:"병원 진료 (보호자 연락)"},
+    "2027-01-18":{in:"09:24",per:"OOOOOOO",plan:1}, "2027-01-19":{in:"09:30",per:"OOHHOOO",plan:1}, "2027-01-20":{abs:"병결 (보호자 연락 받음)", sick:1},
     "2027-01-21":{in:"09:28",per:"OOHHOOO",plan:1}, "2027-01-22":{in:"09:27",per:"OOOOOOO",plan:1}
   },
   books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"],
@@ -266,10 +267,10 @@ function dayStat(r){
   return {m, cap, seat, poss};
 }
 function statsFor(keys){
-  let op = 0, att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0;
-  keys.forEach(k => { const r = D.days[k]; if(!r) return; op++; if(r.abs || !r.in) return; att++; if(r.late==null ? r.in > LATE : r.late) late++; if(r.plan) plan++;
+  let op = 0, att = 0, late = 0, total = 0, plan = 0, seat = 0, poss = 0, sick = 0;
+  keys.forEach(k => { const r = D.days[k]; if(!r) return; op++; if(r.sick) sick++; if(r.abs || !r.in) return; att++; if(r.late==null ? r.in > LATE : r.late) late++; if(r.plan) plan++;
     const s = dayStat(r); total += s.m; seat += s.seat; poss += s.poss; });
-  return {op, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
+  return {op, sick, att, late, total, plan, seat, poss, avg: att ? total/att : 0};
 }
 function weekKeys(w){ return [0,1,2,3,4].map(i => dayOf(w,i)).filter(k => k <= D.asOf); }
 function allKeys(){ const a = []; for(let w=0; w<=nowW; w++) a.push(...weekKeys(w)); return a; }
@@ -315,8 +316,8 @@ function renderBars(){
   $("bars").innerHTML = keys.map(k => {
     const r = D.days[k], future = k > D.asOf;
     if(!r || future) return '<div class="bcol"></div>';
-    if(r.abs || !r.in){ rows += '<tr><td>'+md(k)+'</td><td colspan="2">결석</td></tr>';
-      return '<div class="bcol abs" tabindex="0" data-tip="<b>'+md(k)+'</b> 결석<br>'+esc(r.abs||"")+'"><div class="track"><span class="bval">결석</span></div></div>'; }
+    if(r.abs || !r.in){ rows += '<tr><td>'+md(k)+'</td><td colspan="2">'+(r.sick?"병결":"결석")+'</td></tr>';
+      return '<div class="bcol abs" tabindex="0" data-tip="<b>'+md(k)+'</b> '+esc(r.abs||"결석")+'"><div class="track"><span class="bval">'+(r.sick?"병결":"결석")+'</span></div></div>'; }
     const s = dayStat(r);
     rows += '<tr><td>'+md(k)+'</td><td>'+hmin(s.m)+'</td><td>'+hmin(s.cap)+'</td></tr>';
     const tip = '<b>'+md(k)+'</b> 자리를 지킨 시간 '+hmin(s.m)+'<br>공부할 수 있던 시간 '+hmin(s.cap)+'<br>'+perStr(r).split("").map((c,i)=>NUM[i]+(c==="O"?"○":c==="H"?"학원":c==="X"?"✕":"·")).join(" ");
@@ -360,7 +361,7 @@ function renderSky(){
     const wk = document.createElement("div"); wk.className = "wk"+later; wk.innerHTML = (w+1)+"주<small>"+md(dayOf(w,0))+"</small>"; sky.appendChild(wk);
     for(let i=0;i<5;i++){
       const k = dayOf(w,i), r = D.days[k], c = document.createElement("div");
-      c.className = "dd"+later+(k > D.asOf ? " future" : "")+(sel===w ? " cur" : "")+(r && (r.abs || !r.in) ? " off" : "");
+      c.className = "dd"+later+(k > D.asOf ? " future" : "")+(sel===w ? " cur" : "")+(r && (r.abs || !r.in) ? r.sick ? " off sick" : " off" : "");
       c.innerHTML = '<span>'+md(k)+'</span>';
       const p = perStr(r), st = r && r.in ? p.split("").map(ch => ch==="O"?"f":ch==="H"?"a":ch==="X"?"x":"") : [];
       c.appendChild(dipper(st)); sky.appendChild(c);
@@ -385,12 +386,12 @@ function renderMemos(){
     return '<div class="memo"><div class="w">'+(w+1)+'주 ('+md(k)+'~'+md(dayOf(w,4))+')</div><p>'+esc(D.memos[k])+'</p></div>'; }).join("") : '<p class="sub">아직 적은 한마디가 없습니다.</p>';
 }
 function renderAwards(){
-  const s = statsFor(allKeys()), rate = s.op ? s.att/s.op : 0, nb = D.books.filter(Boolean).length, need = Math.ceil(nb/2);
+  const s = statsFor(allKeys()), rate = s.op>s.sick ? s.att/(s.op-s.sick) : 0, nb = D.books.filter(Boolean).length, need = Math.ceil(nb/2);
   $("awSub").textContent = "1주 ~ "+(nowW+1)+"주 기록 기준";
   const card = (name, on, rule, now, val, mark) => '<div class="aw"><div class="t"><b>'+name+'</b><span class="st '+(on?"on":"go")+'">'+(on?"기준 넘음":"진행 중")+'</span></div>'+
     '<span class="rule">'+rule+'</span><span class="now">'+now+'</span><div class="gauge"><i style="width:'+Math.min(100,val*100)+'%"></i><u style="left:calc('+mark*100+'% - 1px)"></u></div></div>';
   $("awards").innerHTML =
-    card("꾸준함", rate>=.95 && s.late<=3, "출석률 95% 이상, 지각 3번 이하", "출석률 <b>"+Math.round(rate*100)+"%</b> · 지각 <b>"+s.late+"</b>번", rate, .95)+
+    card("꾸준함", rate>=.95 && s.late<=3, "출석률 95% 이상, 지각 3번 이하 (미리 연락하신 병결은 빼고 계산)", "출석률 <b>"+Math.round(rate*100)+"%</b> · 지각 <b>"+s.late+"</b>번"+(s.sick ? " · 병결 "+s.sick+"일 뺌" : ""), rate, .95)+
     card("몰입", s.avg>=DAILY_GOAL, "하루 평균 순공부 7시간 이상", "하루 평균 <b>"+hmin(s.avg)+"</b>", s.avg/540, DAILY_GOAL/540)+
     card("성장", nb && D.done>=need, "고른 책 "+nb+"권 중 "+need+"권 이상 끝까지", "끝낸 책 <b>"+D.done+"</b> / "+nb+"권", nb ? D.done/nb : 0, nb ? need/nb : .5);
 }
