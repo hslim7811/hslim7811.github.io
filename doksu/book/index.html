@@ -11,9 +11,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* 나의 겨울방학 플래너 = 오늘의 한 장 책 (2026-12-29 원장님 요청): 학생마다 1/4~2/26 등원일 38일치를 한 권으로 인쇄한다. 학생이 손으로 쓰고 21:40에 책째로 제출.
-   차례: 표지 · 쓰는 방법과 각오 · 우리의 약속 · 나의 방학 지도 · 나의 방학 밤하늘 · 오늘의 한 장 38쪽 · 방학을 마치며 = 44쪽(양면 22장). 2·3쪽과 4·5쪽이 마주 본다. 쪽수가 짝수라 여러 명을 이어서 양면 인쇄해도 표지가 늘 앞면에 온다.
+   차례: 표지 · 쓰는 방법과 각오 · 우리의 약속 · 나의 방학 지도 · 나의 방학 밤하늘 · (이번 주 계획 1쪽 + 그 주의 오늘의 한 장) × 8주 · 방학을 마치며 = 52쪽(양면 26장). 2·3쪽과 4·5쪽이 마주 본다. 쪽수가 짝수라 여러 명을 이어서 양면 인쇄해도 표지가 늘 앞면에 온다.
    선생님코드로 열고 방학 지도(/doksu/map/)의 학원 교시·책·진도 사다리를 읽어 넣는다. 저장은 하지 않는다. ?demo=1 은 예시.
    표지: 각오 그림 20장 cover/m1~m10(남)·w1~w10(여).jpg, _s = 고르기용 작은 그림(문구는 그림 안에 있음, 원본은 학원 폴더 각오/합친이미지). 학생마다 고른 표지는 이 기기 localStorage doksu.book.cover.
+   이번 주 계획 (2027-01-01 원장님 요청): 다른 학원 시간표가 주마다 달라서 학생마다 매주 새로 짠다. 그래서 하루 쪽·밤하늘·주간 계획의 학원 빗금은 기본으로 넣지 않는다(oS). 방학 지도의 시간표는 "첫 주 기준"으로만 찍는다(oB).
    매일 쓰는 쪽은 흑백으로 인쇄해도 되게 옅은 회색만 쓴다. 쉬는 날(OFF)이 바뀌면 여기와 map의 OFFD를 같이 고친다. */
 :root{--ink:#16325c;--pri:#1d5fd1;--bg:#f2f8ff;--dim:#52627c;--line:rgba(29,95,209,.2);--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -55,6 +56,9 @@ th{background:#f0f1f3;font-weight:600;font-size:8.8pt}
 .day .bk{line-height:2.35}.day svg{width:19pt;height:19pt;display:block;margin:auto}
 .end td{height:31pt}.end th{width:27%;text-align:left}.opt{margin-right:9pt;white-space:nowrap}.opt::before{content:"";display:inline-block;width:8.5pt;height:8.5pt;border:.9pt solid #333;margin-right:3pt;vertical-align:-1pt}
 .tch{margin-top:6pt}.tch td{height:42pt}
+/* 이번 주 계획 */
+.wk td{height:47pt;vertical-align:top;padding:2pt 3pt;font-size:7.6pt;color:#555}.wk td.n{vertical-align:middle;text-align:center;line-height:1.25;padding:0}.wk .n b{display:block;font-size:13pt;color:#111}.wk .meal td{height:11pt;text-align:center;vertical-align:middle;background:#f6f7f8;padding:0}
+.wb td{height:27pt;text-align:center}.wb td.l{text-align:left;font-size:9pt;line-height:1.3}
 /* 표지 */
 .cover{position:relative;overflow:hidden;background:linear-gradient(180deg,#a8d3ff 0,#dcefff 55%,#ffe6c7 100%);color:var(--ink);text-align:center;border-radius:5mm;padding:26mm 14mm 0!important}
 .cover>*{position:relative}.cover .sun{position:absolute;left:50%;bottom:-96mm;width:192mm;height:192mm;margin-left:-96mm}
@@ -80,11 +84,11 @@ th{background:#f0f1f3;font-weight:600;font-size:8.8pt}
   <h1>나의 겨울방학 플래너 인쇄</h1><a href="../map/" id="bk">‹ 나의 방학 지도</a> &nbsp; <a href="../input/">제출받은 책 옮겨 적기 ›</a>
   <form id="lf" hidden><p>선생님코드를 넣어 주세요.</p><div class="row"><input type="password" id="code" autocomplete="current-password" aria-label="선생님코드"><button class="main">열기</button></div></form>
   <div id="ctl" hidden>
-    <p>학생마다 44쪽(양면 22장)입니다: 표지, 쓰는 방법과 나의 각오, 우리의 약속, 방학 지도, 밤하늘, 오늘의 한 장 38일치(1/4~2/26, 설 연휴 2/8·2/9 뺌), 방학을 마치며.</p>
+    <p>학생마다 52쪽(양면 26장)입니다: 표지, 쓰는 방법과 나의 각오, 우리의 약속, 방학 지도, 밤하늘, 이번 주 계획 8장(주마다 첫 등원일 앞), 오늘의 한 장 38일치(1/4~2/26, 설 연휴 2/8·2/9 뺌), 방학을 마치며.</p>
     <div class="row" id="stus"></div>
     <div id="cvs"></div>
-    <label><input type="checkbox" id="oS" checked> 다른 학원 교시에 빗금 넣기</label>
-    <label><input type="checkbox" id="oB" checked> 책 이름과 주마다 목표 넣기</label>
+    <label><input type="checkbox" id="oS"> 8주 모두 같은 학원 빗금 넣기 (학원 시간표가 방학 내내 똑같은 학생만)</label>
+    <label><input type="checkbox" id="oB" checked> 책 이름, 주마다 목표, 방학 지도의 학원 시간 넣기</label>
     <p id="cw" class="err" role="status"></p>
     <p id="warn" class="err" role="status"></p>
     <div class="row"><button type="button" class="main" id="pr">인쇄</button></div>
@@ -116,28 +120,37 @@ const chs = a => a.map(x => '<span class="ch">'+x+'</span>').join("");
 
 function pages(s){
   const m = s.map||{}, useB = $("oB").checked, bk = i => useB ? (s.books||[])[i]||"" : "", mb = i => useB && (m.books||[])[i] || {}, lad = (i, w) => useB ? ((m.lad||[])[i]||[])[w]||"" : "";
-  const off = (d, p) => $("oS").checked && (s.sched||"").split(",").some(x => x[0]===DOW[d] && x.slice(1).includes(String(p+1)));
+  const aca = (d, p) => (s.sched||"").split(",").some(x => x[0]===DOW[d] && x.slice(1).includes(String(p+1))), off = (d, p) => $("oS").checked && aca(d, p);
   const hd = (t, k, r) => '<div class="hd"><div><small>임효선과학 · 독수공방 4기 · '+k+'</small><h2>'+t+'</h2></div><div class="r">'+r+'</div></div>', nm = '<b>'+esc(s.name)+'</b>';
   const pg = (h, c) => '<section class="page '+(c||"")+'">'+h+'</section>';
   const cv = cover_[s.id], art = cv && pg('<img src="cover/'+cv+'.jpg" alt=""><div class="t">임효선과학 · 독수공방 4기</div><div class="n"><h2>나의 겨울방학 플래너</h2>2027년 1월 4일 ~ 2월 26일<b>'+esc(s.name)+'</b></div>', "art");
   const cover = art || pg('<svg class="sun" viewBox="-96 -96 192 192" aria-hidden="true"><circle r="96" fill="#ffe0aa"/><circle r="72" fill="#ffcf7d"/><circle r="52" fill="#ffb63d"/></svg><div style="font-size:14pt;font-weight:600">임효선과학 · 독수공방 4기</div><h2>나의 겨울방학 플래너</h2><div style="font-size:13pt">2027년 1월 4일 ~ 2월 26일 · 38일의 기록</div><div><div class="nm">'+esc(s.name)+'</div></div>', "cover");
-  const how = pg(hd("쓰는 방법", "매일 이 순서대로", nm)+'<table class="how"><tr><td>아침<br>09:50까지</td><td>오늘 쪽을 폅니다. 교시마다 <b>과목</b>과 <b>책</b>(A~D)에 동그라미를 치고, <b>분량</b>을 숫자로 적습니다. 맨 위의 "이번 주 여기까지"를 남은 날로 나누면 오늘 분량입니다.</td></tr>'+
+  const how = pg(hd("쓰는 방법", "매일 이 순서대로", nm)+'<table class="how"><tr><td>한 주의 첫날 아침</td><td><b>이번 주 계획</b>을 선생님과 함께 짭니다. 먼저 이번 주에 다른 학원에 가는 교시에 빗금을 긋고, 남은 칸에 책과 분량을 나눕니다. 학원 시간표가 바뀌면 그 주 계획에서 바꿉니다.</td></tr><tr><td>아침<br>09:50까지</td><td>오늘 쪽을 폅니다. 교시마다 <b>과목</b>과 <b>책</b>(A~D)에 동그라미를 치고, <b>분량</b>을 숫자로 적습니다. <b>이번 주 계획</b>에서 오늘 칸을 보고 옮기면 됩니다.</td></tr>'+
     '<tr><td>교시가 끝나면</td><td>결과에 동그라미를 칩니다. <b>○</b> 다 했음, <b>△</b> 일부만 했음, <b>✕</b> 못 했음.<br>별을 칠합니다. ○는 다 칠하고, △는 반만, ✕는 그대로 둡니다.</td></tr>'+
-    '<tr><td>빗금 친 교시</td><td>다른 학원에 가는 시간입니다. 쓰지 않아도 됩니다.</td></tr>'+
+    '<tr><td>다른 학원 교시</td><td>"다른 학원" 네모에 표시하고 나머지는 비워 둡니다. 별에는 빗금을 긋습니다.</td></tr>'+
     '<tr><td>밤 21:40</td><td>아래쪽 "1분 정리"를 채우고, 앞쪽 <b>나의 방학 밤하늘</b>에도 오늘 별을 옮겨 칠합니다.</td></tr>'+
     '<tr><td>제출하고 하원</td><td><b>책을 그대로 선생님께 제출</b>하고 하원합니다. 선생님이 기록을 옮기고 확인한 뒤, 다음 날 아침 등원하면 돌려줍니다.</td></tr>'+
     '<tr><td>밀렸을 때</td><td>지난 쪽을 고치지 않습니다. 못 끝낸 것은 "못 끝낸 것은" 칸에 표시하고, 금요일에 선생님과 다시 나눕니다.</td></tr>'+
     '<tr><td>있는 그대로</td><td>△와 ✕도 괜찮습니다. 사실대로 적은 기록이라야 다음 계획을 바르게 세울 수 있습니다.</td></tr></table><div class="vw"><h3>2027년, 나의 각오</h3><i></i><i></i><i></i><i></i><i></i><p>2027년 <u></u>월 <u></u>일 &nbsp; 이름 <u class="w"></u></p></div>');
-  const map = pg(hd("나의 방학 지도", "첫날 선생님과 함께 확정", nm)+'<h3 style="margin-top:0">1. 다른 학원 가는 교시</h3><table class="c"><tr><th style="width:7%"></th>'+NUM.map((n, i) => '<th>'+n+'<br>'+PER[i]+'</th>').join("")+'</tr>'+DOW.map((d, i) => '<tr style="height:20pt"><td>'+d+'</td>'+NUM.map((_, p) => '<td'+(off(i,p) ? ' class="off"' : '')+'></td>').join("")+'</tr>').join("")+'</table>'+
+  const map = pg(hd("나의 방학 지도", "첫날 선생님과 함께 확정", nm)+'<h3 style="margin-top:0">1. 다른 학원 가는 교시 <span class="sm">첫 주 기준. 바뀌면 그 주의 "이번 주 계획"에서 고칩니다</span></h3><table class="c"><tr><th style="width:7%"></th>'+NUM.map((n, i) => '<th>'+n+'<br>'+PER[i]+'</th>').join("")+'</tr>'+DOW.map((d, i) => '<tr style="height:20pt"><td>'+d+'</td>'+NUM.map((_, p) => '<td'+(useB && aca(i,p) ? ' class="off"' : '')+'></td>').join("")+'</tr>').join("")+'</table>'+
     '<h3>2. 방학 동안 끝낼 책</h3><table class="c"><tr><th style="width:7%">책</th><th style="width:22%">과목</th><th>책 이름</th><th style="width:18%">전체 분량</th><th style="width:16%">하루 약</th><th style="width:11%">끝낼 주</th></tr>'+ABCD.map((a, i) => { const b = mb(i); return '<tr style="height:25pt"><td>'+a+'</td><td>'+(b.s ? esc(b.s) : chs(SUBJ))+'</td><td>'+esc(bk(i))+'</td><td>'+esc(b.t)+'</td><td>'+esc(b.d)+'</td><td>'+(b.e ? esc(b.e)+"주" : "")+'</td></tr>'; }).join("")+'</table>'+
     '<h3>3. 진도 사다리 <span class="sm">주마다 여기까지. 도착한 칸에 동그라미</span></h3><table class="lad"><tr><th style="width:7%">책</th>'+WK.map((k, w) => '<th>'+(w+1)+'주<br>'+k+'</th>').join("")+'</tr>'+ABCD.map((a, i) => '<tr><td>'+a+'</td>'+WK.map((_, w) => '<td>'+esc(lad(i,w))+'</td>').join("")+'</tr>').join("")+'</table><p class="sm">6주는 설 연휴(2/8·2/9)로 사흘만 등원합니다.</p>'+
     '<h3>4. 방학이 끝난 날, 나는</h3><div style="border-bottom:1pt solid #333;min-height:30pt;font:600 14pt var(--serif);padding:4pt 2pt">'+esc(useB ? m.line : "")+'</div>');
-  const sky = pg(hd("나의 방학 밤하늘", "매일 21:40", nm)+'<p style="margin:0 0 4pt">교시 하나가 별 하나, 하루가 북두칠성 하나입니다. 손잡이 끝이 ①교시입니다. ○는 다 칠하고, △는 반만 칠합니다.</p><table class="sky"><thead><tr><th style="width:12%"></th>'+DOW.map(d => '<th>'+d+'</th>').join("")+'<th style="width:9%">별</th></tr></thead>'+
+  const sky = pg(hd("나의 방학 밤하늘", "매일 21:40", nm)+'<p style="margin:0 0 4pt">교시 하나가 별 하나, 하루가 북두칠성 하나입니다. 손잡이 끝이 ①교시입니다. ○는 다 칠하고, △는 반만 칠합니다. 다른 학원에 간 교시의 별에는 빗금을 긋습니다.</p><table class="sky"><thead><tr><th style="width:12%"></th>'+DOW.map(d => '<th>'+d+'</th>').join("")+'<th style="width:9%">별</th></tr></thead>'+
     WK.map((k, w) => '<tr><th>'+(w+1)+'주<br><span class="sm">'+k+'</span></th>'+ALL.filter(x => x.w===w).map(x => x.off ? '<td class="off"><small>'+x.m+"/"+x.a+'</small>'+x.off+'</td>' : '<td><small>'+x.m+"/"+x.a+'</small>'+dipper(p => off(x.d,p))+'</td>').join("")+'<td></td></tr>').join("")+'</table>');
+  /* 이번 주 계획: 주마다 첫 등원일 앞. 다른 학원 시간표가 주마다 달라서 매주 새로 짠다 */
+  const week = w => { const D = ALL.filter(x => x.w===w), f = D.find(x => !x.off), th = D.map(x => '<th>'+DOW[x.d]+' <span class="sm">'+x.m+"/"+x.a+'</span></th>').join("");
+    return pg(hd("이번 주 계획", f.m+"월 "+f.a+"일 ("+DOW[f.d]+") 아침, 선생님과 함께", nm+'<br><b>'+(w+1)+'</b>주 · '+WK[w])+
+    '<h3 style="margin-top:0">1. 이번 주 나의 시간표</h3><p style="margin:0 0 3pt">① 다른 학원에 가는 칸에 빗금을 긋고 <b>학원 이름과 나가는 시각</b>을 적습니다. ② 남은 칸에 <b>책(A~D)과 분량</b>을 적습니다.</p>'+
+    '<table class="wk"><tr><th style="width:11%">교시</th>'+th+'</tr>'+NUM.map((n, p) => '<tr><td class="n"><b>'+n+'</b>'+PER[p]+'</td>'+D.map(x => x.off ? '<td class="off"></td>' : off(x.d,p) ? '<td class="off">다른 학원</td>' : '<td></td>').join("")+'</tr>'+(p===1 ? '<tr class="meal"><td colspan="6">12:30~13:30 점심</td></tr>' : p===4 ? '<tr class="meal"><td colspan="6">18:00~19:00 저녁</td></tr>' : "")).join("")+'</table>'+
+    '<h3>2. 책마다 나누기 <span class="sm">요일 칸에 그날 할 분량. 끝내면 동그라미</span></h3><table class="wb"><tr><th style="width:6%">책</th><th style="width:21%">책 이름</th><th style="width:16%">이번 주 여기까지</th>'+th+'</tr>'+
+    ABCD.map((a, i) => '<tr><td>'+a+'</td><td class="l">'+esc(bk(i))+'</td><td>'+esc(lad(i,w))+'</td>'+D.map(x => '<td'+(x.off ? ' class="off"' : '')+'></td>').join("")+'</tr>').join("")+'</table>'+
+    '<h3>3. 이번 주에 미리 알아 둘 일 <span class="sm">시험, 병원, 가족 일정</span></h3><div style="border-bottom:.7pt solid #888;height:17pt"></div>'+
+    '<table class="tch" style="margin-top:9pt"><tr><th style="width:15%">공부할 교시</th><td style="width:13%;text-align:right">교시</td><th style="width:15%">금요일 결과</th><td style="width:25%" class="c">'+chs(["○","△","✕"])+'</td><th style="width:13%">선생님</th><td></td></tr></table>'); };
   const day = x => pg(hd("오늘의 한 장", "09:50까지 계획 · 21:40 제출", nm+'<br>'+x.m+'월 '+x.a+'일 ('+DOW[x.d]+') · <b>'+x.no+'</b> / '+DAYS.length+'일')+
     '<table class="goal"><tr><th style="width:12%">'+(x.w+1)+'주<br>여기까지</th>'+ABCD.map((a, i) => '<td><b>'+a+'</b>'+esc(bk(i))+'<strong>'+esc(lad(i,x.w))+'</strong></td>').join("")+'</tr></table>'+
     '<table class="day" style="margin-top:5pt"><tr><th style="width:11%">교시</th><th style="width:22%">과목</th><th>책과 분량</th><th style="width:15%">결과</th><th style="width:8%">별</th></tr>'+
-    NUM.map((n, p) => { const o = off(x.d,p), k = o ? ' class="off"' : ''; return '<tr><td class="n"><b>'+n+'</b><span>'+PER[p]+'</span></td>'+(o ? '<td colspan="3" class="off c">다른 학원</td>' : '<td class="c">'+chs(SUBJ)+'</td><td class="bk">책 '+chs(ABCD)+' 기타 <span class="ln" style="min-width:22mm"></span><br>분량 <span class="ln" style="min-width:52mm"></span></td><td class="c">'+chs(["○","△","✕"])+'</td>')+'<td>'+one(o)+'</td></tr>'+(p===1 ? '<tr class="meal"><td colspan="5">12:30~13:30 점심</td></tr>' : p===4 ? '<tr class="meal"><td colspan="5">18:00~19:00 저녁</td></tr>' : ""); }).join("")+'</table>'+
+    NUM.map((n, p) => { const o = off(x.d,p), k = o ? ' class="off"' : ''; return '<tr><td class="n"><b>'+n+'</b><span>'+PER[p]+'</span></td>'+(o ? '<td colspan="3" class="off c">다른 학원</td>' : '<td class="c">'+chs(SUBJ)+'<br><span class="opt sm" style="margin:0">다른 학원</span></td><td class="bk">책 '+chs(ABCD)+' 기타 <span class="ln" style="min-width:22mm"></span><br>분량 <span class="ln" style="min-width:52mm"></span></td><td class="c">'+chs(["○","△","✕"])+'</td>')+'<td>'+one(o)+'</td></tr>'+(p===1 ? '<tr class="meal"><td colspan="5">12:30~13:30 점심</td></tr>' : p===4 ? '<tr class="meal"><td colspan="5">18:00~19:00 저녁</td></tr>' : ""); }).join("")+'</table>'+
     '<h3>21:40 1분 정리</h3><table class="end"><tr><th>오늘 집중도 <span class="sm">(하나에 동그라미)</span></th><td>'+chs([1,2,3,4,5])+' <span class="sm">1 아쉬움 · 5 아주 좋음</span></td></tr>'+
     '<tr><th>가장 잘된 교시</th><td>'+chs(NUM)+'</td></tr><tr><th>오늘 나를 방해한 것</th><td>'+["휴대폰 생각","졸음","어려운 문제","딴생각","없음"].map(o => '<span class="opt">'+o+'</span>').join("")+'기타 <span class="ln" style="min-width:16mm"></span></td></tr>'+
     (x.no===DAYS.length ? '<tr><th>못 끝낸 것은</th><td></td></tr><tr><th>3월에 이어서 할 것</th>' : '<tr><th>못 끝낸 것은</th><td>'+(x.d===4 ? '다음 주' : '내일')+' '+chs(NUM)+' 교시에 · <span class="ch">금요일 정리 때</span></td></tr><tr><th>'+(x.d===4 ? '월요일' : '내일')+' ①교시에 바로 할 것</th>')+'<td></td></tr></table>'+
@@ -158,7 +171,7 @@ function pages(s){
     '<h3>2. 숫자로 보는 나의 겨울</h3><table class="c nb"><tr><td>모은 별<br><u></u> 개</td><td>낸 "오늘의 한 장"<br><u></u> / '+DAYS.length+' 장</td><td>2쪽의 각오를 지킨 정도<br><span style="white-space:nowrap">'+chs([1,2,3,4,5])+'</span></td></tr></table>'+
     '<div class="wr"><h3>3. 가장 자랑스러운 날 &nbsp;<u></u>월 <u></u>일</h3>'+ln(2)+'<h3>4. 방학 전과 달라진 것</h3>'+ln(2)+'<h3>5. 3월의 나에게 한마디</h3>'+ln(3)+'</div>'+
     '<table class="tch"><tr><th style="width:18%">선생님 한마디</th><td style="height:62pt"></td></tr></table>');
-  return cover+how+rule+map+sky+DAYS.map(day).join("")+end;
+  return cover+how+rule+map+sky+WK.map((_, w) => week(w)+DAYS.filter(x => x.w===w).map(day).join("")).join("")+end;
 }
 function draw(){
   const sel = pick==="*" ? L : L.filter(s => s.id===pick);
