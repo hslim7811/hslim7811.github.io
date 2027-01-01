@@ -19,6 +19,7 @@
  *   서류: 학생마다 한 줄. 동의서·규약 서약서 온라인 서명 (/doksu/sign/?k=열쇠). 서명은 획의 좌표 "x,y x,y;x,y…" (600×200 칸)
  *   지도: 학생마다 한 줄. 나의 방학 지도 (/doksu/map/). 학생이 서류 열쇠로 초안을 쓰고, 선생님이 확정하면 학생 탭의 책·학원시간표에 들어간다
  *   한장: 날짜마다 학생 한 줄. 학생이 손으로 써서 낸 "오늘의 한 장"을 선생님이 옮겨 적은 것 (/doksu/input/). 책·과목·분량·결과는 ①~⑦교시를 " / "로 이은 것 (책 A~D, E = 기타 / 결과 ○△✕)
+ *   상벌점: 번호 | 날짜 | id | 이름 | 종류 | 기호 | 까닭 | 점수 | 메모 | 적은때     (한 줄 = 한 번. 점수표는 PT, 관리 화면의 PT와 같게)
  *   설정: 이름 | 값          (문자 문구, 등·하원 문자 사용 여부)
  *
  * 선생님코드는 코드에 쓰지 않고 [프로젝트 설정 → 스크립트 속성]에 TEACHER_CODE 로 넣습니다.
@@ -38,7 +39,8 @@ const HEAD = {
   "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디", "학원시간표"],
   "서류": ["id", "이름", "열쇠", "서명일시", "판", "학교", "학년", "보호자", "연락처", "개인정보", "사진", "약속", "학생서명", "보호자서명", "확인문자"],
   "지도": ["id", "이름", "책", "사다리", "한줄", "고친때", "확정", "학원초안", "책이름초안"],
-  "한장": ["날짜", "id", "이름", "제출", "책", "과목", "분량", "결과", "집중도", "잘된교시", "방해", "방해기타", "못끝낸것", "다음1교시", "고친때"]
+  "한장": ["날짜", "id", "이름", "제출", "책", "과목", "분량", "결과", "집중도", "잘된교시", "방해", "방해기타", "못끝낸것", "다음1교시", "고친때"],
+  "상벌점": ["번호", "날짜", "id", "이름", "종류", "기호", "까닭", "점수", "메모", "적은때"]
 };
 const SCOL = { books: 7, done: 8, key: 9, pin: 10 };   // 학생 탭 칸 번호
 const NC = HEAD["출결"].length;   // 12
@@ -347,7 +349,7 @@ function handle(q) {
 
   if (a === "opt") { setKV("sms_inout", q.smsInOut ? "1" : "0"); return state(); }
 
-  if (a === "history") return { students: students(), rows: rows(sheet("출결"), NC).map(r => r.slice(0, NC)), weeks: weekRows().map(r => r.slice(0, 6)) };
+  if (a === "history") return { students: students(), rows: rows(sheet("출결"), NC).map(r => r.slice(0, NC)), weeks: weekRows().map(r => r.slice(0, 6)), pts: ptList() };
 
   // 주간 리포트·시상 (4기): 책 이름, 끝낸 책 수, 주별 진도·한마디, 학부모 리포트 열쇠
   if (a === "books") { setStudentCell(q.id, SCOL.books, (q.books || []).slice(0, 4).map(b => clean(b, 20).replace(/\//g, "·")).join(" / ").replace(/( \/ )+$/, "")); return {}; }
@@ -390,6 +392,9 @@ function handle(q) {
     else putRow("서류", x.row, [x.id, x.name, newKey()]);                                      // 서명을 지우고 새 주소로 다시 받기
     return { docs: docList() };
   }
+  // 상점·벌점 (상벌점 탭)
+  if (a === "ptadd") { upgrade(); const n = ptAdd(q.items || []); return { pts: ptList(), added: n }; }
+  if (a === "ptdel") { const i = ptList().findIndex(x => x.no === String(q.no)); if (i >= 0) sheet("상벌점").deleteRow(ptList()[i].row); return { pts: ptList() }; }
   // 나의 방학 지도 (지도 탭)
   if (a === "maps") { upgrade(); return mapState(); }
   if (a === "mapsave") { mapSave(q); return mapState(); }
@@ -494,7 +499,7 @@ function writeDesk(sh, id, v) {
 /* ── 동의서·규약 서약서 온라인 서명 (/doksu/sign/) ─────────────────────────
    d_open: 열쇠가 맞는 학생의 이름과, 이미 서명했으면 그 내용. 등록된 학부모 번호는 보내지 않는다.
    d_sign: 한 번만 저장된다. 고치려면 관리 화면에서 지우고 새 주소로 다시 받는다. */
-const DOC_VER = { "2026-12-29": 1 };          // 화면(sign/index.html)의 문서 판. 글을 바꾸면 화면과 여기에 새 판을 더한다
+const DOC_VER = { "2027-01-01": 1 };          // 화면(sign/index.html)의 문서 판. 글을 바꾸면 화면과 여기에 새 판을 더한다
 const GRADES = ["중1", "중2", "중3", "고1", "고2", "고3"];
 function newKey() { return Utilities.getUuid().replace(/-/g, ""); }
 function stamp() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm"); }
@@ -513,7 +518,7 @@ function docList() {
   return students().map(s => {
     let d = have[s.id];
     if (!d) { d = { id: s.id, key: newKey(), at: "" }; putRow("서류", next++, [s.id, s.name, d.key]); }
-    return { id: s.id, name: s.name, phones: s.phones, key: d.key, at: d.at || "", school: d.school || "", grade: d.grade || "", parent: d.parent || "", tel: d.tel || "", photo: d.photo || "", vows: d.vows || "", note: d.note || "", map: maps[s.id] ? { at: maps[s.id].at, fixed: maps[s.id].fixed } : null };
+    return { id: s.id, name: s.name, phones: s.phones, key: d.key, at: d.at || "", old: !!d.at && !DOC_VER[d.ver], school: d.school || "", grade: d.grade || "", parent: d.parent || "", tel: d.tel || "", photo: d.photo || "", vows: d.vows || "", note: d.note || "", map: maps[s.id] ? { at: maps[s.id].at, fixed: maps[s.id].fixed } : null };
   });
 }
 function docPublic(q) {
@@ -588,6 +593,32 @@ function mapSave(q, byStudent) {
     setStudentCell(s.id, SCOL.books, names.join(" / ").replace(/( \/ )+$/, ""));
   }
   putRow("지도", m ? m.row : sheet("지도").getLastRow() + 1, [s.id, s.name, JSON.stringify(books), JSON.stringify(lad), safe(q.line, 60), now, fixed, sched, JSON.stringify(names)]);
+}
+
+/* ───── 상점·벌점 (2027-01-01 원장님 확정) ─────
+   남은 벌점·경고 계산은 관리 화면 ptSum이 한다. 여기서는 기록만. 하루에 한 번뿐인 것(once: d)과 한 주에 한 번뿐인 것(once: w), 칭찬은 한 주 2번까지 */
+const PT = {
+  late: ["지각", -3, "d"], warn: ["주의", -3], plan: ["플래너 미제출", -5, "d"], phone: ["휴대폰 미제출·몰래 사용", -10], absent: ["연락 없는 결석", -10, "d"], leave: ["허락 없는 외출", -10], lie: ["거짓 기록", -10],
+  m_att: ["한 주 결석·지각 없음", 2, "w"], m_plan: ["한 주 플래너 모두 제출", 2, "w"], m_prog: ["이번 주 목표 모두 도착", 2, "w"], m_book: ["책 한 권 끝냄", 3], m_good: ["선생님 칭찬", 1]
+};
+function ptList() {
+  const sh = book().getSheetByName("상벌점"); if (!sh) return [];
+  return rows(sh, HEAD["상벌점"].length).map((r, i) => ({ row: i + 2, no: r[0], d: r[1], id: r[2], k: r[5], t: r[6], p: Number(r[7]) || 0, memo: r[8], at: r[9] })).filter(x => x.no);
+}
+function monOf(d) { const t = new Date(d + "T00:00:00Z"); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10); }
+function ptAdd(items) {
+  const have = ptList(), stu = {}, sh = sheet("상벌점"); let n = 0;
+  students().forEach(s => { stu[s.id] = s; });
+  items.forEach(x => { if (!stu[x.id] || !PT[x.k] || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.d)) || x.d > today()) throw new Error("학생·날짜·까닭을 확인해 주세요."); });
+  items.forEach(x => {
+    const t = PT[x.k], same = have.filter(h => h.id === x.id && h.k === x.k), wk = monOf(x.d);
+    if (t[2] === "d" && same.some(h => h.d === x.d)) return;
+    if (t[2] === "w" && same.some(h => monOf(h.d) === wk)) return;
+    if (x.k === "m_good" && same.filter(h => monOf(h.d) === wk).length >= 2) return;
+    putRow("상벌점", sh.getLastRow() + 1, [Utilities.getUuid().slice(0, 8), x.d, x.id, stu[x.id].name, t[1] < 0 ? "벌점" : "상점", x.k, t[0], String(Math.abs(t[1])), safe(x.memo, 80), stamp()]);
+    have.push({ id: x.id, k: x.k, d: x.d }); n++;
+  });
+  return n;
 }
 
 /* ───── 오늘의 한 장: 손으로 써서 낸 것을 옮겨 적은 기록 ───── */

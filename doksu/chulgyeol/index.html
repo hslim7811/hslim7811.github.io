@@ -30,7 +30,7 @@ h1 small{display:block;font:500 12px/1.4 var(--sans);letter-spacing:.12em;color:
 .today{font-size:14px;color:var(--ink);text-align:right}
 .today b{color:var(--ink);font-weight:600}
 nav.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:4px}
-nav.tabs button{flex:1;padding:6px 2px;font-size:14px;line-height:1.3;border:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.45);color:var(--ink);min-height:42px;font-weight:600}
+nav.tabs button{flex:1;padding:6px 2px;font-size:13.5px;line-height:1.25;border:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.45);color:var(--ink);min-height:42px;font-weight:600}
 nav.tabs button[aria-selected="true"]{background:var(--ivory);color:var(--pri);box-shadow:inset 0 3px var(--gold2)}
 h2{font-family:var(--serif);font-size:18px;margin:0;color:var(--ink)}
 p{margin:0}
@@ -156,6 +156,7 @@ textarea{min-height:64px;resize:vertical}
     <button type="button" role="tab" data-t="day" aria-selected="true">오늘</button>
     <button type="button" role="tab" data-t="sched" aria-selected="false">시간표</button>
     <button type="button" role="tab" data-t="week" aria-selected="false">주간 리포트</button>
+    <button type="button" role="tab" data-t="pt" aria-selected="false">상벌점</button>
     <button type="button" role="tab" data-t="award" aria-selected="false">시상 현황</button>
     <button type="button" role="tab" data-t="docs" aria-selected="false">서류</button>
   </nav>
@@ -292,6 +293,25 @@ textarea{min-height:64px;resize:vertical}
     <div class="list" id="reps"><div class="empty">불러오는 중…</div></div>
   </section>
 
+  <!-- 상점·벌점 -->
+  <section id="ptView" hidden style="display:grid;gap:12px">
+    <p class="alert" id="ptNew" hidden>Apps Script가 예전 판입니다. 새 Code.gs를 새 버전으로 배포하면 쓸 수 있습니다.</p>
+    <div id="ptBody" style="display:grid;gap:12px">
+      <p class="dim">남은 벌점 <b>10점 = 경고 1회</b>(면담·문자), <b>20점 = 2회</b>(통화), <b>30점 = 3회</b>(퇴실). 상점은 이미 받은 벌점만 지웁니다. 보호자님이 미리 알려 주신 일에는 벌점을 주지 않습니다.</p>
+      <form class="note" id="ptForm" autocomplete="off"><h2>점수 주기</h2>
+        <div class="row"><label>학생<select id="pStu" required></select></label><label>날짜<input type="date" id="pDate" required></label></div>
+        <label>까닭<select id="pKind" required></select></label>
+        <label>메모 (선택)<input id="pMemo" maxlength="80" placeholder="있었던 일을 짧게"></label>
+        <button type="submit" class="out">기록</button></form>
+      <div class="note"><h2>출결에서 찾은 벌점</h2><p class="dim">눌러야 점수가 들어갑니다. 보호자님이 미리 알려 주셨으면 넘기세요.</p><div class="slist" id="ptFound"></div></div>
+      <div class="note"><h2>주간 상점</h2>
+        <div class="weeknav"><button type="button" class="ghost" id="pPrev" aria-label="지난주">‹ 지난주</button><b id="pLabel"></b><button type="button" class="ghost" id="pNext" aria-label="다음 주">다음 주 ›</button></div>
+        <p class="dim">금요일 플래너 제출과 주간 리포트의 진도 버튼을 먼저 누르세요.</p>
+        <div id="ptWeek" style="display:grid;gap:4px"></div><button type="button" class="out" id="ptGive" hidden></button></div>
+      <div class="list" id="ptCards"></div>
+    </div>
+  </section>
+
   <!-- 시상 현황 -->
   <section id="awardView" hidden style="display:grid;gap:12px">
     <p class="dim">기준을 넘으면 모두 수상합니다. 오늘까지의 기록으로 계산하고, 방학 마지막 날 확정합니다.</p>
@@ -318,7 +338,7 @@ textarea{min-height:64px;resize:vertical}
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 0101-1</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 0101-2</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -418,7 +438,7 @@ async function refresh(){
   try{ const j = await call("load"); if(!busy) apply(j); }catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); }
 }
 
-function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("schedView").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("docsView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
+function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("ptView").hidden = true; $("schedView").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("docsView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault(); code = $("codeIn").value.trim(); $("loginErr").textContent = "확인 중…";
   try{ const j = await call("load"); localStorage.setItem(CODE_KEY, code); $("codeIn").value = ""; $("loginBox").hidden = true; start(j); }
@@ -437,10 +457,10 @@ let tab = "day";
 function showTab(t){
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.t===t)));
-  $("app").hidden = t!=="day"; $("schedView").hidden = t!=="sched"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award"; $("docsView").hidden = t!=="docs";
+  $("app").hidden = t!=="day"; $("schedView").hidden = t!=="sched"; $("ptView").hidden = t!=="pt"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award"; $("docsView").hidden = t!=="docs";
   if(t==="docs") loadDocs();
   if(t==="sched"){ renderSched(); refresh(); }
-  if(t==="week" || t==="award") loadHistory();
+  if(t==="week" || t==="award" || t==="pt") loadHistory();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
 
@@ -754,9 +774,9 @@ async function loadHistory(){
     const weeks = {};   // "월요일|학생" → {prog:[A~D], memo}
     (j.weeks||[]).forEach(r => { weeks[r[0]+"|"+r[1]] = {prog:String(r[2]||"").split(",").slice(0,4), memo:r[3]||"", goal:r[4]||"", note:r[5]||""}; });
     j.students.forEach(s => { if(!Array.isArray(s.books)) s.books = ["","","",""]; });
-    H = {students:j.students, byDate, dates:Object.keys(byDate).sort(), weeks};
+    H = {students:j.students, byDate, dates:Object.keys(byDate).sort(), weeks, pts:j.pts};
     if(await migrateLocal()) return loadHistory();
-    if(tab==="week") renderWeek(); if(tab==="award") renderAward();
+    if(tab==="week") renderWeek(); if(tab==="award") renderAward(); if(tab==="pt") renderPt();
   }catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); else toast("기록을 불러오지 못했습니다: "+e.message); }
 }
 function opDays(dates){ return dates.filter(d => H.byDate[d] && Object.values(H.byDate[d]).some(r => r.in)); }   // 누군가 등원한 날 = 운영한 날
@@ -951,7 +971,7 @@ function renderDocs(){
   $("docSum").textContent = DOCS.length ? "서명 "+n+"/"+DOCS.length+"명"+(n<DOCS.length ? " · 아직: "+DOCS.filter(d => !d.at).map(d => d.name).join(", ") : " · 모두 받았습니다") : "";
   $("docs").innerHTML = DOCS.map(d => {
     const b = (a, t, c) => '<button type="button" class="'+(c||"ghost")+'" data-doc="'+a+'" data-id="'+d.id+'">'+t+'</button>', other = d.at && !d.phones.map(digits).includes(digits(d.tel));
-    return '<article class="rep"><div class="top"><span class="name">'+esc(d.name)+'</span>'+(d.at ? '<span class="tag sms">서명 '+esc(d.at.slice(5))+'</span>' : '<span class="tag away">서명 전'+(sent[d.key] ? ' · 문자 '+esc(sent[d.key]) : '')+'</span>')+'</div>'+
+    return '<article class="rep"><div class="top"><span class="name">'+esc(d.name)+'</span>'+(d.at ? '<span class="tag sms">서명 '+esc(d.at.slice(5))+'</span>'+(d.old ? ' <span class="tag late">예전 규약에 서명 · 다시 받기</span>' : '') : '<span class="tag away">서명 전'+(sent[d.key] ? ' · 문자 '+esc(sent[d.key]) : '')+'</span>')+'</div>'+
       (d.at ? '<p class="dim">'+esc(d.school)+' '+esc(d.grade)+' · 보호자 '+esc(d.parent)+' '+fmtTel(d.tel)+' · 사진 '+(d.photo==="Y" ? "동의" : "<b>동의 안 함</b>")+'<br>약속: '+esc(d.vows)+'</p>'+
         (other ? '<p class="hint"><b>적은 연락처가 등록된 번호와 다릅니다.</b> 확인 문자는 등록된 번호로 갑니다.</p>' : '')+(d.note ? '<p class="hint">확인 문자 '+esc(d.note)+'</p>' : '')+
         '<div class="acts">'+b("confirm", d.note ? "확인 문자 다시" : "확인 문자", d.note ? "ghost" : "out")+b("open", "서명본 보기·인쇄")+b("reset", "지우고 다시 받기")+'</div>'
@@ -998,6 +1018,83 @@ $("awards").addEventListener("change", async e => {
   const id = e.target.dataset.goal; if(!id) return;
   const s = stuOf(id); s.done = e.target.value; renderAward();
   if(await save("done", {id, done:e.target.value})) toast(s.name+" 끝낸 책 "+(e.target.value||"-")+"/"+booksOf(id).filter(Boolean).length);
+});
+
+/* 상점·벌점 (2027-01-01 원장님 확정). 점수표는 Code.gs의 PT와 같게. 규약 글(sign·book·학원 폴더 서류)과도 같게 */
+const PT = {late:["지각",-3], warn:["주의 (떠들기·자리 비우기·계속 자기)",-3], plan:["플래너 미제출",-5], phone:["휴대폰 미제출·몰래 사용",-10], absent:["연락 없는 결석",-10], leave:["허락 없는 외출",-10], lie:["거짓 기록",-10],
+  m_att:["한 주 결석·지각 없음",2], m_plan:["한 주 플래너 모두 제출",2], m_prog:["이번 주 목표 모두 도착",2], m_book:["책 한 권 끝냄",3], m_good:["선생님 칭찬",1]};
+const SKIP_KEY = "doksu.pt.skip", LV = ["", "경고 1회", "경고 2회", "경고 3회 · 퇴실"];
+let pWk = null, pDel = null, pBusy = false;
+// 남은 벌점: 날짜 차례로(같은 날은 벌점 먼저) 벌점은 더하고 상점은 뺀다. 0 아래로는 안 내려가고, 30점이 되면 상점으로 되돌리지 않는다
+function ptSum(id){
+  const L = H.pts.filter(x => x.id===id).map((x, i) => ({...x, i, bad:x.k.slice(0,2)!=="m_"})).sort((a, b) => a.d<b.d ? -1 : a.d>b.d ? 1 : (b.bad-a.bad) || a.i-b.i);
+  let left = 0, good = 0, out = false; L.forEach(x => { if(x.bad) left += x.p; else { good += x.p; if(!out) left = Math.max(0, left-x.p); } if(left>=30) out = true; x.left = left; });
+  return {L, left, good, lv:out ? 3 : Math.floor(left/10)};
+}
+// 출결 기록에서 찾은 벌점 후보. 점수는 선생님이 눌러야 들어간다
+function ptFind(){
+  const t = dkey(), skip = getJ(SKIP_KEY), out = [];
+  opDays(H.dates).filter(d => d>=W1 && d<=t).forEach(d => H.students.forEach(s => {
+    const r = (H.byDate[d]||{})[s.id]||{}, k = r.in ? [isLate(s, d, r) && !r.exc && "late", d<t && !r.plan && "plan"] : [d<t && !r.exc && "absent"];
+    k.filter(Boolean).forEach(k => { if(!skip[d+"|"+s.id+"|"+k] && !H.pts.some(x => x.id===s.id && x.d===d && x.k===k)) out.push({s, d, k, more:k==="late" ? "등원 "+r.in : ""}); });
+  }));
+  return out;
+}
+function ptWeek(wk){      // 그 주에 상점을 받을 학생
+  const days = [0,1,2,3,4].map(i => addD(wk, i)), op = opDays(days), out = [];
+  if(op.length) H.students.forEach(s => {
+    const st = stats(s, op), bs = booksOf(s.id), pr = wkOf(wk, s.id).prog, add = k => { if(!H.pts.some(x => x.id===s.id && x.k===k && x.d>=wk && x.d<=addD(wk, 6))) out.push({s, k}); };
+    if(st.att && st.att+st.sick===st.op && !st.late) add("m_att");
+    if(st.att && st.plan===st.att) add("m_plan");
+    if(bs.some(Boolean) && bs.every((b, i) => !b || pr[i]==="ok")) add("m_prog");
+  });
+  return out;
+}
+function ptMsg(s, z){
+  const b = z.L.filter(x => x.bad).pop(), why = md(b.d)+" "+b.t;
+  return "[임효선과학] 독수공방 안내\n"+(z.lv===1 ? s.name+" 학생이 "+why+"(벌점 "+b.p+"점)으로 남은 벌점이 "+z.left+"점이 되어 경고 1회를 받았습니다. 학생과 이야기 나누고 고칠 점을 함께 약속했습니다.\n잘 지켜 상점을 받으면 벌점과 경고가 줄어듭니다. 집에서도 한 번 격려해 주세요." :
+    "통화로 말씀드린 대로 "+s.name+" 학생이 "+why+"(벌점 "+b.p+"점)으로 남은 벌점이 "+z.left+"점, 경고 2회가 되었습니다.\n남은 벌점이 30점이 되면 규약에 따라 퇴실하게 됩니다. 상점을 받으면 벌점이 줄어듭니다. 잘 이어 갈 수 있도록 함께 살펴 주시기 바랍니다.");
+}
+function renderPt(){
+  if(!H) return;
+  $("ptNew").hidden = !!H.pts; $("ptBody").hidden = !H.pts; if(!H.pts) return;
+  const t = dkey(), last = addD(W1, 7*(WN-1)); if(!pWk) pWk = dkey(monday(dayNow())); if(pWk<W1) pWk = W1; if(pWk>last) pWk = last;
+  const F = ptFind(), fri = addD(pWk, 4), W = t>=fri ? ptWeek(pWk) : [];
+  $("ptFound").innerHTML = F.length ? F.map(x => '<div class="sitem"><span><b>'+esc(x.s.name)+'</b><small>'+md(x.d)+' '+PT[x.k][0]+(x.more ? ' · '+x.more : '')+'</small></span><span class="acts" style="flex:0 0 auto"><button type="button" data-pf="'+x.d+'|'+x.s.id+'|'+x.k+'">벌점 '+(-PT[x.k][1])+'점</button><button type="button" class="ghost" data-ps="'+x.d+'|'+x.s.id+'|'+x.k+'">넘기기</button></span></div>').join("") : '<p class="dim">새로 확인할 것이 없습니다.</p>';
+  $("pLabel").textContent = sNo(pWk)+"주 · "+md(pWk)+"~"+md(fri); $("pPrev").disabled = pWk===W1; $("pNext").disabled = pWk===last;
+  $("ptWeek").innerHTML = t<fri ? '<p class="dim">금요일부터 줄 수 있습니다.</p>' : ["m_att","m_plan","m_prog"].map(k => '<p><b>'+PT[k][0]+' +'+PT[k][1]+'</b> '+(W.filter(x => x.k===k).map(x => esc(x.s.name)).join(", ") || '<span class="dim">새로 받을 학생 없음</span>')+'</p>').join("");
+  $("ptGive").hidden = !W.length; $("ptGive").disabled = pBusy; $("ptGive").textContent = "이 주의 상점 "+W.length+"건 모두 주기";
+  const cur = $("pStu").value; $("pStu").innerHTML = '<option value="">학생 고르기</option>'+H.students.map(s => '<option value="'+s.id+'">'+esc(s.name)+'</option>').join(""); $("pStu").value = H.students.some(s => s.id===cur) ? cur : "";
+  $("pDate").max = t; if(!$("pDate").value) $("pDate").value = t;
+  const open = new Set([...document.querySelectorAll("#ptCards details[open]")].map(x => x.dataset.h));
+  $("ptCards").innerHTML = H.students.map(s => { const z = ptSum(s.id);
+    return '<article class="rep"><div class="top"><span class="name">'+esc(s.name)+'</span>'+(z.lv ? '<span class="tag late">'+LV[z.lv]+'</span>' : '')+'</div>'+
+      '<p>남은 벌점 <b>'+z.left+'점</b> · 모은 상점 <b>'+z.good+'점</b>'+(z.lv<3 && z.left ? ' <span class="dim">· 다음 경고까지 '+((z.lv+1)*10-z.left)+'점</span>' : '')+'</p>'+
+      (z.lv===2 ? '<p class="dim">먼저 보호자님과 통화한 뒤 문자를 보내세요.</p>' : z.lv===3 ? '<p class="dim">학생 이야기를 듣고 보호자님과 통화한 뒤 퇴실을 정합니다. 상점으로 되돌리지 않습니다.</p>' : '')+
+      (z.lv===1 || z.lv===2 ? '<div class="acts"><button type="button" class="abs" data-pm="'+s.id+'">'+LV[z.lv]+' 문자 열기</button></div>' : '')+
+      (z.L.length ? '<details class="bkedit" data-h="'+s.id+'"'+(open.has(s.id)?' open':'')+'><summary>기록 '+z.L.length+'건</summary>'+z.L.slice().reverse().map(x => '<div class="sitem"><span>'+md(x.d)+' '+esc(x.t)+' <b>'+(x.bad?"벌점 ":"상점 ")+x.p+'</b><small>'+(x.memo?esc(x.memo)+' · ':'')+'남은 벌점 '+x.left+'</small></span><button type="button" class="ghost" data-pd="'+x.no+'">지우기</button></div>').join("")+'</details>' : '')+'</article>'; }).join("") || '<div class="empty">학생이 없습니다.</div>';
+}
+async function ptSend(action, data, msg){
+  if(pBusy) return false; pBusy = true;
+  const lv = {}; H.students.forEach(s => lv[s.id] = ptSum(s.id).lv);
+  try{ const j = await call(action, data); H.pts = j.pts;
+    const up = H.students.filter(s => ptSum(s.id).lv > lv[s.id]);
+    toast(action==="ptadd" && !j.added ? "이미 준 점수입니다. 지각·플래너·결석은 하루에 한 번, 주간 상점은 한 주에 한 번, 칭찬은 한 주에 두 번까지입니다." : up.length ? up.map(s => s.name+" "+LV[ptSum(s.id).lv]).join(", ")+"가 되었습니다. 아래 학생 카드를 확인하세요." : msg); return true; }
+  catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); else toast("저장하지 못했습니다: "+e.message); return false; }
+  finally{ pBusy = false; if(tab==="pt") renderPt(); }
+}
+$("pPrev").onclick = () => { pWk = addD(pWk, -7); renderPt(); };
+$("pNext").onclick = () => { pWk = addD(pWk, 7); renderPt(); };
+$("ptGive").onclick = () => { const t = dkey(), fri = addD(pWk, 4), W = ptWeek(pWk); ptSend("ptadd", {items:W.map(x => ({id:x.s.id, k:x.k, d:t<fri?t:fri}))}, "상점 "+W.length+"건을 주었습니다."); };
+$("pKind").innerHTML = '<option value="">까닭 고르기</option>'+[["벌점",1],["상점",0]].map(([g, b]) => '<optgroup label="'+g+'">'+Object.entries(PT).filter(([, v]) => (v[1]<0)===!!b).map(([k, v]) => '<option value="'+k+'">'+v[0]+' · '+Math.abs(v[1])+'점</option>').join("")+'</optgroup>').join("");
+$("ptForm").addEventListener("submit", async e => { e.preventDefault();
+  const id = $("pStu").value, k = $("pKind").value, d = $("pDate").value, s = stuOf(id); if(!s || !PT[k] || !d) return;
+  if(await ptSend("ptadd", {items:[{id, k, d, memo:$("pMemo").value.trim()}]}, s.name+" "+(PT[k][1]<0?"벌점 ":"상점 ")+Math.abs(PT[k][1])+"점을 기록했습니다.")){ $("pKind").value = ""; $("pMemo").value = ""; } });
+$("ptView").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.pf){ const [d, id, k] = b.dataset.pf.split("|"); ptSend("ptadd", {items:[{id, k, d}]}, stuOf(id).name+" 벌점 "+(-PT[k][1])+"점을 기록했습니다."); }
+  else if(b.dataset.ps){ const x = getJ(SKIP_KEY); x[b.dataset.ps] = 1; setJ(SKIP_KEY, x); renderPt(); }
+  else if(b.dataset.pm){ const s = stuOf(b.dataset.pm); openText(s, ptMsg(s, ptSum(s.id))); }
+  else if(b.dataset.pd){ const no = b.dataset.pd; if(pDel!==no){ pDel = no; toast("이 기록을 지우려면 한 번 더 누르세요."); setTimeout(() => { if(pDel===no) pDel = null; }, 4000); } else { pDel = null; ptSend("ptdel", {no}, "기록을 지웠습니다."); } }
 });
 
 $("csvBtn").onclick = async () => {
