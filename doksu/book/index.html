@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#a8d3ff">
 <link rel="icon" href="../../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
 <style>
 /* 나의 겨울방학 플래너 = 오늘의 한 장 책 (2026-12-29 원장님 요청): 학생마다 1/4~2/26 등원일 38일치를 한 권으로 인쇄한다. 학생이 손으로 쓰고 21:40에 책째로 제출.
    차례: 표지 · 쓰는 방법과 각오 · 우리의 약속 · 나의 방학 지도 · 나의 방학 밤하늘 · (이번 주 계획 1쪽 + 그 주의 오늘의 한 장 + 이번 주 돌아보기 1쪽) × 8주 · 방학을 마치며 = 60쪽(양면 30장). 2·3쪽과 4·5쪽이 마주 본다. 쪽수가 짝수라 여러 명을 이어서 양면 인쇄해도 표지가 늘 앞면에 온다.
@@ -17,6 +17,7 @@
    이번 주 계획 (2027-01-01 원장님 요청): 다른 학원 시간표가 주마다 달라서 학생마다 매주 새로 짠다. 그래서 하루 쪽·밤하늘·주간 계획의 학원 빗금은 기본으로 넣지 않는다(oS). 방학 지도의 시간표는 "첫 주 기준"으로만 찍는다(oB).
    예전 기수 양식(Ideal Week · Winter School Reminder)에서 토·일 칸, 인강 체크, 할 일 목록, 이번 주 돌아보기를 가져옴 (2027-01-01).
    금요일에는 선생님이 확인하고 바로 돌려준다(주말에 토·일 칸을 보게, 2027-01-01 원장님 결정).
+   작성 가이드 ?guide=1 (2027-01-01 원장님 요청): 코드 없이 열림. 위와 같은 쪽에 손글씨 견본을 채우고 번호 설명을 붙인 4쪽. 칸을 바꾸면 guide()의 채우는 자리도 확인한다.
    매일 쓰는 쪽은 흑백으로 인쇄해도 되게 옅은 회색만 쓴다. 쉬는 날(OFF)이 바뀌면 여기와 map의 OFFD를 같이 고친다. */
 :root{--ink:#16325c;--pri:#1d5fd1;--bg:#f2f8ff;--dim:#52627c;--line:rgba(29,95,209,.2);--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -83,11 +84,19 @@ th{background:#f0f1f3;font-weight:600;font-size:8.8pt}
 .bk2 td,.bk2 th{height:25pt;text-align:center}.nb td{height:44pt;font-size:10.3pt;line-height:2}.wr{flex:1;display:flex;flex-direction:column}.wr h3{margin:12pt 0 0}.wr i{flex:1;border-bottom:.7pt solid #888}
 .lad td{height:38pt;text-align:center;font-size:9pt;overflow-wrap:anywhere}.lad th{text-align:center;font-size:8.2pt}
 .sky{border-collapse:separate;border-spacing:2pt;flex:1}.sky th,.sky td{border-radius:3pt}.sky td{border-color:#bbb;padding:2pt;text-align:center;position:relative;height:27mm}.sky td small{position:absolute;left:4pt;top:2pt;font-size:7.6pt;color:#555}.sky svg{width:92%;margin-top:7pt}.sky thead th{background:none;border:0}
+/* 작성 가이드 */
+.gw{display:grid;grid-template-columns:143mm 1fr;gap:3mm}.gs{width:143mm;height:213mm;position:relative;border:.8pt solid #999;overflow:hidden;padding:1.5mm}
+.page.gp .gs .page{width:183mm;height:274mm;padding:0;margin:0;box-shadow:none;overflow:visible;break-after:auto;transform:scale(.764);transform-origin:0 0}
+.hw{font-family:"Nanum Pen Script",cursive;color:#1746b8;font-size:15pt;line-height:1;font-weight:400}.ch.on{outline:1.6pt solid #1746b8;border-radius:50%;outline-offset:-1pt}.opt.ok::before{background:#1746b8}
+.nb_{position:absolute;right:1pt;top:-10pt;z-index:3;width:17pt;height:17pt;border-radius:50%;background:#d6451b;color:#fff;font:600 11pt/17pt var(--sans);text-align:center}
+.gn{margin:0;padding:0;list-style:none}.gn li{position:relative;padding:0 0 7pt 17pt;font-size:9.4pt;line-height:1.45}.gn li>b:first-child{display:block;font-size:10.2pt}.gn li::before{content:attr(data-n);position:absolute;left:0;top:1pt;width:13pt;height:13pt;border-radius:50%;background:#d6451b;color:#fff;font:600 9pt/13pt var(--sans);text-align:center}
+.gt{margin-top:4mm;border:1pt solid #333;border-radius:3mm;padding:3mm 5mm;font-size:10.5pt;line-height:1.6}.gt p{margin:0}
+.qa td{padding:5pt 7pt;font-size:10pt;line-height:1.45}.qa td:first-child{width:36%;font-weight:600}.g3 td{padding:6pt;text-align:center;font-size:10pt;line-height:1.5}.g3 b{display:block;font:700 12pt var(--serif)}
 </style>
 </head>
 <body>
 <div id="ui"><div>
-  <h1>나의 겨울방학 플래너 인쇄</h1><a href="../map/" id="bk">‹ 나의 방학 지도</a> &nbsp; <a href="../input/">제출받은 책 옮겨 적기 ›</a>
+  <h1>나의 겨울방학 플래너 인쇄</h1><a href="../map/" id="bk">‹ 나의 방학 지도</a> &nbsp; <a href="../input/">제출받은 책 옮겨 적기 ›</a> &nbsp; <a href="?guide=1" id="gk">플래너 작성 가이드 ›</a>
   <form id="lf" hidden><p>선생님코드를 넣어 주세요.</p><div class="row"><input type="password" id="code" autocomplete="current-password" aria-label="선생님코드"><button class="main">열기</button></div></form>
   <div id="ctl" hidden>
     <p>학생마다 60쪽(양면 30장)입니다: 표지, 쓰는 방법과 나의 각오, 우리의 약속, 방학 지도, 밤하늘, 이번 주 계획 8장(주마다 첫 등원일 앞), 오늘의 한 장 38일치(1/4~2/26, 설 연휴 2/8·2/9 뺌), 이번 주 돌아보기 8장(주마다 금요일 뒤), 방학을 마치며.</p>
@@ -224,10 +233,57 @@ async function load(){
 }
 $("lf").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); $("code").value = ""; load(); });
 if(DEMO) cover_ = {a:"m10"};
-if(DEMO) L = [{id:"a", name:"예시 학생", sched:"화34,목34", books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"], map:{fixed:"예시", line:"수학 개념서 한 권을 끝낸 사람",
+if(DEMO || Q.get("guide")==="1") L = [{id:"a", name:"예시 학생", sched:"화34,목34", books:["수학 개념서","영어 단어장","통합과학1","문학 작품집"], map:{fixed:"예시", line:"수학 개념서 한 권을 끝낸 사람",
   books:[{s:"수",t:"320쪽",d:"12쪽",e:"6"},{s:"영",t:"40 Day",d:"2 Day",e:"6"},{s:"과",t:"200문제",d:"7문제",e:"7"},{s:"국",t:"40작품",d:"2작품",e:"7"}],
   lad:[["~58쪽","~115쪽","~172쪽","~229쪽","~286쪽","~320쪽","복습","복습"],["Day 8","Day 15","Day 22","Day 29","Day 36","Day 40","복습","복습"],["~31문제","~61문제","~91문제","~122문제","~152문제","~170문제","~200문제","복습"],["~7작품","~13작품","~19작품","~25작품","~31작품","~34작품","~40작품","복습"]]}}];
-if(DEMO || code) load(); else { $("lf").hidden = false; $("msg").textContent = ""; }
+/* 작성 가이드: 1주차 예시. 수학 개념서·단어장·통합과학·문학, 화·목 ③④교시는 영어 학원 */
+function guide(){
+  document.title = "플래너 작성 가이드"; document.querySelector("#ui h1").textContent = "플래너 작성 가이드";
+  const s = {...L[0], name:"예시 학생"}, box = document.createElement("div"); box.innerHTML = pages(s);
+  const [wk, dy, bk] = [5, 7, 11].map(i => box.children[i]), N = [..."1234567"];
+  const H_ = (el, t, z) => { el.insertAdjacentHTML("beforeend", '<span class="hw"'+(z ? ' style="font-size:'+z+'pt"' : "")+'>'+t+'</span>'); }, on = (el, t) => { const c = [...el.querySelectorAll(".ch")].find(x => x.textContent===t); if(!c) throw new Error("칸 없음 "+t); c.classList.add("on"); };
+  const mk = (el, n) => { el.style.position = "relative"; el.insertAdjacentHTML("afterbegin", '<span class="nb_">'+n+'</span>'); };
+  const rows = t => [...t.rows];
+  /* 이번 주 계획 */
+  const T = rows(wk.querySelector(".wk")).filter(x => x.querySelector(".n")), A = "off";
+  [["A 1~6쪽","A 13~24쪽","A 25~30쪽","A 37~48쪽","A 49~58쪽"],["B Day 1","B Day 3","B Day 5","B Day 7","B Day 8"],["A 7~12쪽",A,"A 31~36쪽",A,"C 27~31번"],["C 1~4번",A,"C 14~17번",A,"D 작품 7"],["D 작품 1·2","D 작품 3","D 작품 4·5","D 작품 6","밀린 것"],["C 5~7번","C 8~13번","C 18~20번","C 21~26번","A 틀린 문제"],["B Day 2","B Day 4","B Day 6","학원 숙제","이번 주 정리"]]
+    .forEach((a, p) => a.forEach((t, d) => { const c = T[p].cells[d+1]; if(t===A){ c.classList.add("off"); H_(c, p===2 ? "영어 학원<br>13:20 나감" : "영어 학원"); } else H_(c, t); }));
+  H_(T[0].cells[6], "<br>A 틀린<br>문제<br>다시 풀기", 16); H_(T[0].cells[7], "<br>쉬기<br><br>가방에<br>플래너!", 16);
+  const W = rows(wk.querySelector(".wb")).slice(1);
+  [["1~12","13~24","25~36","37~48","49~58","오답"],["1·2","3·4","5·6","7","8",""],["1~7","8~13","14~20","21~26","27~31",""],["1·2","3","4·5","6","7",""]].forEach((a, i) => a.forEach((t, d) => H_(W[i].cells[d+3], t, 14)));
+  const lec = wk.querySelector(".lec"); H_(lec.rows[0].cells[0], " 통합과학 개념 강의"); H_(lec.rows[0].cells[1], " ○○○"); [0,1].forEach(i => { const c = lec.rows[1].cells[i]; c.innerHTML = '<span class="ch on" style="font-size:9pt">'+c.textContent+'</span>'; });
+  const td = rows(wk.querySelector(".todo")); H_(td[0].cells[0], "영어 학원 숙제 프린트 (목요일까지)"); H_(td[0].cells[2], "토요일 11시 치과"); H_(td[1].cells[0], "수학 오답 공책 사기"); td[1].cells[0].querySelector(".opt").classList.add("ok");
+  const wt = wk.querySelector(".tch").rows[0]; wt.cells[1].innerHTML = '<span class="hw" style="font-size:17pt">31</span> 교시';
+  mk(T[2].cells[2], 1); mk(T[0].cells[1], 2); mk(W[0].cells[2], 3); mk(T[0].cells[6], 4); mk(lec.rows[0].cells[0], 5); mk(td[0].cells[0], 6); mk(wt.cells[1], 7);
+  /* 오늘의 한 장: 1월 5일 (화) */
+  const R = rows(dy.querySelector(".day")).filter(x => x.querySelector(".n"));
+  const star_ = (c, k) => { const g = c.querySelector("polygon"); if(k==="○") g.setAttribute("fill", "#1746b8"); else if(k==="△") g.insertAdjacentHTML("afterend", '<clipPath id="hf"><rect x="-5" y="-5" width="5" height="10"/></clipPath><polygon points="'+g.getAttribute("points")+'" fill="#1746b8" clip-path="url(#hf)"/>'); else if(k==="off") g.insertAdjacentHTML("afterend", '<line x1="-4" y1="4" x2="4" y2="-4" stroke="#1746b8" stroke-width=".8"/>'); };
+  [["수","A","13~24쪽","○"],["영","B","Day 3","○"],0,0,["국","D","작품 3 (뒤쪽 2쪽 남음)","△"],["과","C","8~13번","○"],["영","B","Day 4","✕"]].forEach((a, p) => { const c = R[p].cells;
+    if(!a){ c[1].querySelector(".opt").classList.add("ok"); star_(c[4], "off"); return; }
+    on(c[1], a[0]); on(c[2], a[1]); const l = c[2].querySelectorAll(".ln")[1]; H_(l, a[2], 17); l.style.lineHeight = "1"; on(c[3], a[3]); star_(c[4], a[3]); });
+  const E_ = rows(dy.querySelector(".end")).map(x => x.cells[1]); on(E_[0], "4"); on(E_[1], "①"); E_[2].querySelectorAll(".opt")[1].classList.add("ok"); on(E_[3], "금요일 정리 때"); H_(E_[4], "수학 개념서 25쪽부터", 17);
+  const dt = dy.querySelector(".tch").rows[0].cells; dt[1].innerHTML = '<span class="hw" style="font-size:18pt">3.5</span> 개'; dt[3].innerHTML = '<span class="hw" style="font-size:18pt">21:45</span>';
+  mk(R[0].cells[1], 1); mk(R[0].cells[2], 2); mk(R[2].cells[1], 3); mk(R[4].cells[3], 4); mk(R[4].cells[4], 5); mk(E_[3], 6); mk(E_[4], 7); mk(dt[1], 8);
+  /* 이번 주 돌아보기 */
+  const G = bk.querySelector(".gb").rows[0].cells; H_(G[0], "<br>화·목 학원에 다녀와서 바로 앉았다.<br>수학은 닷새 모두 계획대로 했다.", 17); H_(G[1], "<br>저녁 먹고 나면 졸려서<br>⑦교시 단어를 한 번 못 했다.", 17);
+  const V = [...bk.querySelectorAll(".rv")], v1 = rows(V[0]).slice(1), v2 = rows(V[1]);
+  [["작품 3이 어려워 둘로 나눠 읽음","60"],["개념은 이해함. 계산 실수가 많음","80"],["Day 4는 금요일에 채움","60"],["31문제 다 풀고 틀린 것 표시함","80"],0,["영어 학원 숙제 제때 냄","100"]].forEach((a, i) => { if(a){ H_(v1[i].cells[1], a[0], 17); on(v1[i].cells[2], a[1]); } });
+  ["3","4","4","3","5"].forEach((n, i) => on(v2[i].cells[2], n)); v2[5].cells[2].innerHTML = '<span class="hw" style="font-size:18pt">19</span> / 25점';
+  const nx = [...bk.querySelectorAll("h3")].pop().nextElementSibling; H_(nx, "⑦교시에는 일어서서 단어를 외운다", 19); const bt = bk.querySelector(".tch").rows[0].cells; bt[1].innerHTML = '<span class="hw" style="font-size:18pt">28</span> 개';
+  mk(G[0], 1); mk(v1[0].cells[1], 2); mk(v1[4].cells[1], 3); mk(v2[0].cells[2], 4); mk(nx, 5); mk(bt[1], 6);
+  const gp = (t, k, el, notes, tip) => { const g = document.createElement("section"); g.className = "page gp"; g.innerHTML = '<div class="hd"><div><small>임효선과학 · 독수공방 4기 · 플래너 작성 가이드</small><h2>'+t+'</h2></div><div class="r">'+k+'</div></div><div class="gw"><div class="gs"></div><ol class="gn">'+notes.map((n, i) => '<li data-n="'+(i+1)+'"><b>'+n[0]+'</b>'+n[1]+'</li>').join("")+'</ol></div><div class="gt">'+tip+'</div>'; g.querySelector(".gs").append(el); return g; };
+  const O = $("out"); O.replaceChildren(
+    gp("① 이번 주 계획 쓰기", "매주 첫 등원일 아침 · 10분", wk, [["학원 시간부터","다른 학원에 가는 칸에 빗금을 긋고, 학원 이름과 나가는 시각을 적습니다."],["남은 칸에 책과 분량","<b>책 기호 + 숫자</b>로 짧게. 어려운 과목은 집중이 잘되는 교시에 놓습니다."],["이번 주 여기까지","방학 지도의 이번 주 목표입니다. 등원하는 날 수로 나눠 요일 칸에 적습니다."],["토·일","집에서 할 것을 한두 가지만. 쉬어도 됩니다."],["인강","듣는 학생만 씁니다. 들은 강 번호에 동그라미."],["할 일","학원 숙제, 시험, 병원처럼 잊으면 안 되는 일. 끝내면 네모를 칠합니다."],["공부할 교시","35교시에서 빗금 친 칸을 뺀 수. 예: 35 − 4 = 31"]], '<p><b>꼭 기억하기</b> · 금요일에 <b>밀린 것을 채울 칸을 하나 비워</b> 둡니다. 처음에는 조금 모자라게 잡아야 끝까지 지킬 수 있습니다.</p>'),
+    gp("② 오늘의 한 장 쓰기", "아침 3분 · 교시마다 10초 · 밤 5분", dy, [["아침: 과목","이번 주 계획의 오늘 칸을 보고 동그라미."],["아침: 책과 분량","책 기호에 동그라미, 분량은 숫자로. A~D가 아니면 '기타' 옆에 이름을 적습니다."],["다른 학원","네모만 칠하고 나머지는 비웁니다. 별에는 빗금."],["교시 끝: 결과","○ 다 함, △ 일부만 함, ✕ 못 함."],["교시 끝: 별","○ 다 칠하기, △ 반만, ✕ 그대로."],["밤: 못 끝낸 것","언제 할지 하나 고릅니다. 내일 몇 교시 또는 금요일."],["밤: 내일 첫 공부","책 이름과 쪽수까지. 내일 아침에 바로 시작할 수 있습니다."],["밤: 오늘 별","다 칠한 별 1개, 반 칠한 별 0.5개. 밤하늘 쪽에도 옮겨 칠합니다."]], '<p><b>꼭 기억하기</b> · △와 ✕가 있어도 괜찮습니다. 사실대로 적는 것이 가장 중요합니다. <b>선생님</b> 칸은 비워 둡니다.</p>'),
+    gp("③ 이번 주 돌아보기 쓰기", "금요일 밤 21:40 · 5분", bk, [["잘한 점·아쉬운 점","<b>언제, 무엇을</b>이 들어가게 한두 줄씩."],["과목 한 줄 평","잘된 것이나 막힌 것을 하나만. 만족도는 하나에 동그라미."],["안 한 과목","비워 둡니다."],["공부 태도","솔직하게 고르고 다섯 개를 더해 점수를 적습니다."],["바꿀 것 한 가지","아쉬운 점에서 하나만 골라 <b>바로 할 수 있는 행동</b>으로."],["이번 주 별","밤하늘 쪽의 이번 주 별을 모두 더합니다."]], '<p><b>꼭 기억하기</b> · 금요일에는 선생님이 확인하고 바로 돌려줍니다. 집에 가져갔다가 <b>월요일에 꼭 가져옵니다.</b></p>'));
+  const q = [["A, B, C, D가 뭔가요?","방학 지도에서 정한 내 책 네 권입니다. 하루 쪽 맨 위에도 책 이름이 있습니다."],["분량을 얼마나 적어야 하나요?","이번 주 목표를 등원하는 날 수로 나눕니다. 잘 모르겠으면 첫날 한 교시에 얼마나 하는지 재 보고 정합니다."],["한 교시에 두 가지를 했어요.","더 오래 한 과목과 책에 동그라미를 치고, 분량 칸에 둘 다 적습니다."],["계획과 다른 공부를 했어요.","계획한 분량에 한 줄을 긋고 옆에 실제로 한 것을 적습니다. 지우지 않아도 됩니다."],["계획보다 일찍 끝났어요.","○를 치고 다음 분량을 이어서 합니다. 더 한 것도 분량 칸에 적습니다."],["학원 숙제나 인강은 어디에 적나요?","책은 '기타'에 동그라미를 치고 이름을 적습니다."],["학원 시간이 바뀌었어요.","선생님께 먼저 말씀드리고, 이번 주 계획의 칸을 고칩니다."],["어제 것을 못 끝냈어요.","어제 쪽은 고치지 않습니다. 오늘 쪽에 새로 적거나 금요일 '밀린 것' 칸에 합니다."],["결석했어요.","그날 쪽 맨 위에 '결석'이라고 쓰고 비워 둡니다."],["책 한 권을 다 끝냈어요.","선생님께 보여 드리고 확인받습니다. 상점 3점입니다."]];
+  const f = document.createElement("section"); f.className = "page gp"; f.innerHTML = '<div class="hd"><div><small>임효선과학 · 독수공방 4기 · 플래너 작성 가이드</small><h2>④ 이럴 때는 이렇게</h2></div><div class="r">묻기 전에 먼저 찾아보기</div></div>'+
+    '<table class="g3"><tr><td><b>아침 09:50까지</b>오늘 쪽을 펴고<br>과목 · 책 · 분량</td><td><b>교시가 끝날 때마다</b>○ △ ✕에 동그라미<br>별 칠하기</td><td><b>밤 21:40</b>1분 정리, 밤하늘 별<br>선생님께 제출</td></tr></table>'+
+    '<h3>분량은 숫자로</h3><table class="g3"><tr><th style="width:50%">이렇게 쓰면 끝났는지 알 수 없습니다</th><th>이렇게 씁니다</th></tr>'+[["수학 열심히 하기","A 13~24쪽"],["영어 단어 외우기","B Day 3, 40개 시험 보기"],["과학 문제 풀기","C 8~13번, 틀린 것 표시"]].map(x => '<tr><td>'+x[0]+'</td><td><span class="hw" style="font-size:17pt">'+x[1]+'</span></td></tr>').join("")+'</table>'+
+    '<h3>자주 묻는 것</h3><table class="qa">'+q.map(x => '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join("")+'</table><div class="gt" style="margin-top:auto"><p>여기에 없는 것은 쉬는 시간에 선생님께 물어보세요. 비워 두는 것보다 <b>아는 만큼 적는 것</b>이 낫습니다.</p></div>';
+  O.append(f); $("gk").hidden = true; $("bk").href = "./"; $("bk").textContent = "‹ 플래너 인쇄"; $("msg").innerHTML = '4쪽(양면 2장)입니다. 학생마다 한 부씩 책상에 두고 봅니다. <button type="button" class="main" id="gpr">인쇄</button>'; $("gpr").onclick = () => print();
+}
+if(Q.get("guide")==="1") guide(); else if(DEMO || code) load(); else { $("lf").hidden = false; $("msg").textContent = ""; }
 </script>
 </body>
 </html>
