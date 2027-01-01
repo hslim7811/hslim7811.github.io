@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* 오늘의 한 장 옮겨 적기 (2026-12-29 원장님 요청): 학생이 손으로 쓰고 제출한 책(/doksu/book/)을 보고 선생님이 누르기 위주로 옮긴다.
-   구글 시트 "한장" 탭에 학생마다 하루 한 줄. 학원 교시는 방학 지도의 시간표로 미리 빗금. 과목은 책 A~D의 과목을 따라가고, "기타"일 때만 고른다.
+   구글 시트 "한장" 탭에 학생마다 하루 한 줄. 학원 교시는 그 주 시간표(관리 화면 시간표 탭)로 미리 빗금. 과목은 책 A~D의 과목을 따라가고, "기타"일 때만 고른다.
    아래 "모아 보기"는 그 학생이 지금까지 낸 것을 센 것. ?demo=1 은 저장되지 않는 예시. 쉬는 날(OFF)은 book, map과 같이 고친다. */
 :root{--ink:#16325c;--pri:#1d5fd1;--bg:#f2f8ff;--text:#1b2b45;--dim:#52627c;--or:#ff9d3d;--or2:#ffe6c7;--red:#c62f2f;--line:rgba(29,95,209,.22);--serif:"Noto Serif KR",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -68,7 +68,9 @@ async function api(b){
 }
 const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", "unknown action":"Apps Script가 예전 판입니다. 새 Code.gs를 새 버전으로 배포해 주세요."};
 const stu = () => L.find(s => s.id===id), rowOf = (d, i) => R.find(r => r.d===d && r.id===i);
-const aca = p => (stu().sched||"").split(",").some(x => x[0]===DOW[DAYS[day].d] && x.slice(1).includes(String(p+1)));
+// 그 주에 정한 학원 시간표 → 바로 앞에 정한 주 → 기본 (Code.gs schedOn과 같게)
+const schedOn = (s, key) => { const x = new Date(key+"T00:00:00Z"), mon = new Date(x-((x.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10), k = Object.keys(s.weeks||{}).filter(w => w<=mon).sort().pop(); return k ? s.weeks[k] : s.sched||""; };
+const aca = p => schedOn(stu(), DAYS[day].key).split(",").some(x => x[0]===DOW[DAYS[day].d] && x.slice(1).includes(String(p+1)));
 const subjOf = i => ((stu().map&&stu().map.books||[])[i]||{}).s||"";
 const fresh = () => ({miss:0, book:Array(7).fill(""), subj:Array(7).fill(""), amt:Array(7).fill(""), res:Array(7).fill(""), focus:"", best:"", bad:[], etc:"", left:"", next:""});
 const seg = (f, i, opts, cur, cls) => '<div class="seg '+(cls||"")+'">'+opts.map(([v, t, a]) => '<button type="button" data-f="'+f+'" data-i="'+i+'" data-v="'+esc(v)+'" aria-pressed="'+(Array.isArray(cur) ? cur.includes(v) : cur===v)+'"'+(a ? ' aria-label="'+esc(a)+'"' : "")+'>'+esc(t)+'</button>').join("")+'</div>';

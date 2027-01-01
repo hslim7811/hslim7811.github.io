@@ -30,7 +30,7 @@ h1 small{display:block;font:500 12px/1.4 var(--sans);letter-spacing:.12em;color:
 .today{font-size:14px;color:var(--ink);text-align:right}
 .today b{color:var(--ink);font-weight:600}
 nav.tabs{max-width:760px;margin:12px auto 0;display:flex;gap:4px}
-nav.tabs button{flex:1;border:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.45);color:var(--ink);min-height:42px;font-weight:600}
+nav.tabs button{flex:1;padding:6px 2px;font-size:14px;line-height:1.3;border:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.45);color:var(--ink);min-height:42px;font-weight:600}
 nav.tabs button[aria-selected="true"]{background:var(--ivory);color:var(--pri);box-shadow:inset 0 3px var(--gold2)}
 h2{font-family:var(--serif);font-size:18px;margin:0;color:var(--ink)}
 p{margin:0}
@@ -111,6 +111,11 @@ textarea{min-height:64px;resize:vertical}
 .weeknav button{flex:0 0 auto}
 .rep{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
 .rep pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}
+/* 주별 학원 시간표 */
+.wsg{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;color:var(--ink);align-items:center;line-height:1.2}
+.wsg small{display:block;font-size:10px;color:var(--dim)}
+.wsg button{min-height:40px;padding:0;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--dim)}
+.wsg button.on{background:var(--gold2);border-color:var(--gold2);color:var(--ink)}
 /* 진도 버튼 · 한마디 문구 */
 .prog{display:grid;gap:6px}
 .prog .ttl{font-size:13px;color:var(--dim)}
@@ -149,6 +154,7 @@ textarea{min-height:64px;resize:vertical}
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
     <button type="button" role="tab" data-t="day" aria-selected="true">오늘</button>
+    <button type="button" role="tab" data-t="sched" aria-selected="false">시간표</button>
     <button type="button" role="tab" data-t="week" aria-selected="false">주간 리포트</button>
     <button type="button" role="tab" data-t="award" aria-selected="false">시상 현황</button>
     <button type="button" role="tab" data-t="docs" aria-selected="false">서류</button>
@@ -209,7 +215,7 @@ textarea{min-height:64px;resize:vertical}
           </div>
           <p class="dim">태블릿 번호는 학생이 자습실 태블릿에서 자기 책상을 열 때 씁니다. 전화번호 뒷자리나 생일은 피해 주세요.</p>
           <div>
-            <p class="dim" style="margin-bottom:4px">다른 학원에 가는 교시를 표시하세요. 교시 체크 때 저절로 '학'이 됩니다.</p>
+            <p class="dim" style="margin-bottom:4px"><b>기본(첫 주) 학원 시간표</b>입니다. 주마다 달라지는 것은 위쪽 <b>시간표</b> 탭에서 정하세요. 교시 체크 때 저절로 '학'이 됩니다.</p>
             <table class="sched" id="schedGrid"></table>
           </div>
           <div class="acts"><button type="submit" class="out" id="fSubmit">추가</button><button type="button" class="ghost" id="fCancel" hidden>취소</button></div>
@@ -222,7 +228,7 @@ textarea{min-height:64px;resize:vertical}
             <label>학생 목록<textarea id="bulkIn" rows="10" autocomplete="off" spellcheck="false" placeholder="홍길동 010-0000-0000 0000"></textarea></label>
             <div class="slist" id="bulkList" aria-live="polite"></div>
             <div class="acts"><button type="button" class="out" id="bulkGo" disabled>추가</button></div>
-            <p class="dim">다른 학원 시간표는 추가한 뒤 학생마다 '고치기'에서 표시하세요.</p>
+            <p class="dim">다른 학원 시간표는 추가한 뒤 위쪽 <b>시간표</b> 탭에서 주마다 정하세요.</p>
           </div>
         </details>
       </div>
@@ -260,6 +266,15 @@ textarea{min-height:64px;resize:vertical}
         </div>
       </div>
     </details>
+  </section>
+
+  <!-- 주별 학원 시간표 -->
+  <section id="schedView" hidden style="display:grid;gap:12px">
+    <div class="weeknav"><button type="button" class="ghost" id="sPrev" aria-label="지난주">‹ 지난주</button><b id="sLabel"></b><button type="button" class="ghost" id="sNext" aria-label="다음 주">다음 주 ›</button></div>
+    <p class="dim">매주 첫 등원일 아침, 학생이 플래너의 <b>이번 주 계획</b>에 쓴 다른 학원 시간을 눌러 옮깁니다. 정하지 않은 주는 바로 앞에 정한 주의 시간표를 따릅니다. 한 주를 고쳐도 그 전 주의 지각·출결은 바뀌지 않습니다.</p>
+    <p id="sSum" style="font-weight:600"></p>
+    <button type="button" class="out" id="sAll" hidden></button>
+    <div class="list" id="scheds"></div>
   </section>
 
   <!-- 주간 리포트 -->
@@ -303,7 +318,7 @@ textarea{min-height:64px;resize:vertical}
   <a href="../" style="color:inherit;padding:10px 8px">독수공방 페이지</a>
   <a href="../../" style="color:inherit;padding:10px 8px">임효선과학 홈으로</a>
 </nav>
-<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 1229-7</p>
+<p class="dim" style="text-align:center;margin:8px 0 0">화면 버전 0101-1</p>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -341,16 +356,18 @@ function mins(r){ const p = perStr(r); let m = 0; for(let i=0;i<7;i++) if(p[i]==
 
 function outNow(r){ return !!(r && /-$/.test(r.outing||"")); }
 function present(r){ return !!(r && r.in && !r.out); }
-function schedHas(stu, dow, p){ const d = DAYS[dow-1]; if(!d) return false; return (stu.sched||"").split(",").some(x => x[0]===d && x.slice(1).includes(String(p+1))); }
+// 그날이 든 주의 학원 시간표: 그 주에 정한 것 → 바로 앞에 정한 주 → 기본 (Code.gs schedOn과 같게)
+function schedOn(stu, date){ const mon = dkey(monday(parseD(date))), k = Object.keys(stu.weeks||{}).filter(w => w<=mon).sort().pop(); return k ? stu.weeks[k] : stu.sched||""; }
+function schedHas(stu, date, p){ const d = DAYS[parseD(date).getDay()-1]; if(!d) return false; return schedOn(stu, date).split(",").some(x => x[0]===d && x.slice(1).includes(String(p+1))); }
 // 지각: 09:40을 넘겨 등원. 첫 교시에 다른 학원이 있는 날은 지각으로 세지 않는다 (Code.gs isLate와 같게)
-function isLate(stu, date, r){ return !!(r && r.in && r.in > LATE && !schedHas(stu, parseD(date).getDay(), 0) && perStr(r)[0] !== "H"); }
+function isLate(stu, date, r){ return !!(r && r.in && r.in > LATE && !schedHas(stu, date, 0) && perStr(r)[0] !== "H"); }
 // 등원하기 전에 지나간 다른 학원 교시(빈칸)는 '학'으로 본다. 마지막으로 체크한 교시보다 앞만
-function perFill(stu, date, r){ const p = perStr(r), last = p.replace(/-+$/,"").length, w = parseD(date).getDay(); return [...p].map((c,i) => c==="-" && i<last && schedHas(stu, w, i) ? "H" : c).join(""); }
+function perFill(stu, date, r){ const p = perStr(r), last = p.replace(/-+$/,"").length; return [...p].map((c,i) => c==="-" && i<last && schedHas(stu, date, i) ? "H" : c).join(""); }
 function dkey(d=dayNow()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function parseD(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
 function md(s){ const d = parseD(s); return (d.getMonth()+1)+"/"+d.getDate(); }
 
-const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", setup:"구글 시트 설정이 아직 끝나지 않았습니다. Apps Script에서 setup을 실행해 주세요."};
+const ERR = {code:"선생님코드가 맞지 않습니다.", locked:"코드를 여러 번 틀려 10분 동안 잠겼습니다.", setup:"구글 시트 설정이 아직 끝나지 않았습니다. Apps Script에서 setup을 실행해 주세요.", "unknown action":"Apps Script가 예전 판입니다. 새 Code.gs를 새 버전으로 배포해 주세요."};
 async function call(action, data={}){
   const r = await fetch(API, {method:"POST", credentials:"omit", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...data, action, code})});
   const j = await r.json();
@@ -401,7 +418,7 @@ async function refresh(){
   try{ const j = await call("load"); if(!busy) apply(j); }catch(e){ if(e.kind==="code" || e.kind==="locked") showLogin(e.message); }
 }
 
-function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("docsView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
+function showLogin(msg){ $("app").hidden = true; $("tabs").hidden = true; $("schedView").hidden = true; $("weekView").hidden = true; $("awardView").hidden = true; $("docsView").hidden = true; $("loginBox").hidden = false; $("loginErr").textContent = msg||""; $("codeIn").focus(); }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault(); code = $("codeIn").value.trim(); $("loginErr").textContent = "확인 중…";
   try{ const j = await call("load"); localStorage.setItem(CODE_KEY, code); $("codeIn").value = ""; $("loginBox").hidden = true; start(j); }
@@ -420,8 +437,9 @@ let tab = "day";
 function showTab(t){
   tab = t;
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.t===t)));
-  $("app").hidden = t!=="day"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award"; $("docsView").hidden = t!=="docs";
+  $("app").hidden = t!=="day"; $("schedView").hidden = t!=="sched"; $("weekView").hidden = t!=="week"; $("awardView").hidden = t!=="award"; $("docsView").hidden = t!=="docs";
   if(t==="docs") loadDocs();
+  if(t==="sched"){ renderSched(); refresh(); }
   if(t==="week" || t==="award") loadHistory();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(b) showTab(b.dataset.t); });
@@ -505,10 +523,10 @@ function renderBar(){
 $("pick").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if(b){ selP = Number(b.dataset.p); renderBar(); } });
 $("perGo").onclick = async () => {
   $("perGo").disabled = true; await refresh(); renderBar();      // 학생이 태블릿에서 방금 누른 등원·학원·복귀를 먼저 받아 온다
-  const p = selP==null ? curPer() : selP, dow = dayNow().getDay(), marks = {}; let o = 0, h = 0, x = 0;
+  const p = selP==null ? curPer() : selP, d0 = dkey(), marks = {}; let o = 0, h = 0, x = 0;
   S.students.forEach(s => {
     const r = S.log[s.id]; if(!present(r) || perStr(r)[p] !== "-") return;
-    const m = schedHas(s, dow, p) ? "H" : outNow(r) ? "X" : "O";
+    const m = schedHas(s, d0, p) ? "H" : outNow(r) ? "X" : "O";
     marks[s.id] = m; if(m==="O") o++; else if(m==="H") h++; else x++;
     r.per = perStr(r).slice(0,p)+m+perStr(r).slice(p+1);
   });
@@ -527,7 +545,7 @@ function render(){
 
   // 알림
   const al = [], wk = now.getDay()>=1 && now.getDay()<=5;
-  if(wk && T >= ABS_AT){ const miss = S.students.filter(s => { const r = t[s.id]||{}; let f = 0; while(f<7 && schedHas(s, now.getDay(), f)) f++;      // 오전에 다른 학원이면 그 뒤 첫 교시가 시작될 때부터
+  if(wk && T >= ABS_AT){ const miss = S.students.filter(s => { const r = t[s.id]||{}; let f = 0; while(f<7 && schedHas(s, dkey(now), f)) f++;      // 오전에 다른 학원이면 그 뒤 첫 교시가 시작될 때부터
     return !r.in && !r.abs && !r.exc && f<7 && (!f || T >= PER[f][0]); }); if(miss.length) al.push('<b>연락 없이 아직 안 온 학생</b> '+miss.map(s=>esc(s.name)).join(", ")+' <span class="dim">— 카드의 미등원 문자로 보호자님께 확인</span>'); }
   const late3 = S.students.filter(s => Object.entries(S.week).filter(([d, x]) => isLate(s, d, x[s.id])).length >= 3);
   if(late3.length) al.push('<b>이번 주 지각 3번</b> '+late3.map(s=>esc(s.name)).join(", ")+' <span class="dim">— 학생·보호자님과 짧게 상담</span>');
@@ -571,10 +589,11 @@ function render(){
   }).join("");
 
   $("slist").innerHTML = S.students.map((s,i) =>
-    '<div class="sitem"><span>'+esc(s.name)+'<small>'+(s.phones||[]).map(fmtTel).join(" · ")+(s.sched?' · 학원 '+esc(s.sched):'')+(s.pin?' · 태블릿 번호 있음':' · <b>태블릿 번호 없음</b>')+'</small></span>'+
+    '<div class="sitem"><span>'+esc(s.name)+'<small>'+(s.phones||[]).map(fmtTel).join(" · ")+(s.sched?' · 기본 학원 '+esc(s.sched):'')+(s.pin?' · 태블릿 번호 있음':' · <b>태블릿 번호 없음</b>')+'</small></span>'+
     '<span class="acts" style="flex:0 0 auto">'+(i?'<button type="button" class="ghost" data-s="up" data-id="'+s.id+'" aria-label="'+esc(s.name)+' 위로">↑</button>':'')+
     '<button type="button" class="ghost" data-s="edit" data-id="'+s.id+'">고치기</button>'+
     '<button type="button" class="ghost" data-s="del" data-id="'+s.id+'">삭제</button></span></div>').join("") || '<p class="dim">등록된 학생이 없습니다.</p>';
+  if(tab==="sched") renderSched();
 }
 
 $("cards").addEventListener("click", e => {
@@ -592,6 +611,57 @@ $("cards").addEventListener("click", e => {
   else if(a==="unexc") setField(id, "exc", "", "연락 기록을 지웠습니다.");
   else act(id, a);
 });
+
+/* 주별 학원 시간표 (2027-01-01): 시트 주간 탭에 학생마다 그 주 것. 정하지 않은 주는 바로 앞에 정한 주를 따른다 */
+const W1 = "2027-01-04", WN = 8, OFFD = {"2027-02-08":"설", "2027-02-09":"설"};
+let sWk = null, sDraft = {};                      // sDraft["주|학생"] = 저장하지 않은 시간표
+function addD(key, n){ const x = parseD(key); x.setDate(x.getDate()+n); return dkey(x); }
+function sBase(wk, s){ const k = wk+"|"+s.id; return k in sDraft ? sDraft[k] : schedOn(s, wk); }
+function sSet(wk, s){ return !!(s.weeks && wk in s.weeks); }
+function sHas(v, d, p){ return v.split(",").some(x => x[0]===d && x.slice(1).includes(String(p))); }
+function sFlip(v, d, p){ return DAYS.map(x => { const n = [1,2,3,4,5,6,7].filter(i => sHas(v, x, i) !== (x===d && i===p)).join(""); return n ? x+n : ""; }).filter(Boolean).join(","); }
+function sNo(wk){ return Math.round((parseD(wk)-parseD(W1))/6048e5)+1; }
+function renderSched(){
+  if(!sWk){ const t = dayNow(), x = monday(t); if(t.getDay()===6 || t.getDay()===0) x.setDate(x.getDate()+7); sWk = dkey(x); }   // 주말에는 다음 주를 보여 준다
+  const last = addD(W1, 7*(WN-1)); if(sWk < W1) sWk = W1; if(sWk > last) sWk = last;
+  const wk = sWk, n = sNo(wk), prev = n>1 ? "지난주" : "방학 지도", left = S.students.filter(s => !sSet(wk, s));
+  $("sLabel").textContent = n+"주 · "+md(wk)+"~"+md(addD(wk, 4)); $("sPrev").disabled = n===1; $("sNext").disabled = n===WN;
+  $("sSum").textContent = "이번 주 시간표를 정한 학생 "+(S.students.length-left.length)+" / "+S.students.length+"명";
+  $("sAll").hidden = !left.length; $("sAll").disabled = false; $("sAll").textContent = "남은 "+left.length+"명을 지금 보이는 대로 저장";
+  $("scheds").innerHTML = S.students.map(s => {
+    const v = sBase(wk, s), dirty = (wk+"|"+s.id) in sDraft, set = sSet(wk, s), from = Object.keys(s.weeks||{}).filter(w => w<wk).sort().pop();
+    const tag = dirty ? '<span class="tag late">저장 안 함</span>' : set ? '<span class="tag sms">정함 ✓</span>' : '<span class="tag away">'+(from ? sNo(from)+'주 시간표를 따르는 중' : '방학 지도를 따르는 중')+'</span>';
+    return '<article class="rep"><div class="top"><span class="name">'+esc(s.name)+'</span>'+tag+'</div>'+
+      '<div class="wsg"><span></span>'+NUM.map((x, i) => '<span>'+x+'<small>'+PER[i][0]+'</small></span>').join("")+
+      DAYS.map((d, i) => { const off = OFFD[addD(wk, i)]; return '<span>'+d+'<small>'+md(addD(wk, i))+'</small></span>'+NUM.map((x, p) => { const on = sHas(v, d, p+1);
+        return off ? '<button type="button" disabled>'+off+'</button>' : '<button type="button" data-w="'+s.id+'|'+d+'|'+(p+1)+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+esc(s.name)+' '+d+'요일 '+(p+1)+'교시 다른 학원">'+(on?"학원":"")+'</button>'; }).join(""); }).join("")+'</div>'+
+      '<div class="acts"><button type="button" class="out" data-ws="save" data-id="'+s.id+'"'+(set && !dirty ? " disabled" : "")+'>저장</button>'+
+      '<button type="button" class="ghost" data-ws="prev" data-id="'+s.id+'">'+prev+' 그대로</button>'+
+      (dirty ? '<button type="button" class="ghost" data-ws="cancel" data-id="'+s.id+'">고친 것 취소</button>' : set ? '<button type="button" class="ghost" data-ws="clear" data-id="'+s.id+'">정한 것 지우기</button>' : "")+'</div></article>';
+  }).join("") || '<div class="empty">아직 학생이 없습니다. <b>오늘</b> 탭의 학생 관리에서 추가해 주세요.</div>';
+}
+async function sSave(items, msg){
+  const wk = sWk, sent = items.map(x => [wk+"|"+x.id, sDraft[wk+"|"+x.id]]);
+  document.querySelectorAll("#schedView .out").forEach(b => b.disabled = true);
+  if(await run("wsched", {wk, items}, msg)) sent.forEach(([k, v]) => { if(sDraft[k]===v) delete sDraft[k]; });   // 저장하는 사이 또 고친 것은 남긴다
+  renderSched();
+}
+$("sPrev").onclick = () => { sWk = addD(sWk, -7); renderSched(); };
+$("sNext").onclick = () => { sWk = addD(sWk, 7); renderSched(); };
+$("sAll").onclick = () => { const L = S.students.filter(s => !sSet(sWk, s)); sSave(L.map(s => ({id:s.id, sched:sBase(sWk, s)})), L.length+"명의 시간표를 저장했습니다."); };
+$("scheds").addEventListener("click", e => {
+  const c = e.target.closest("button[data-w]"), b = e.target.closest("button[data-ws]");
+  if(c){ const [id, d, p] = c.dataset.w.split("|"), s = S.students.find(x => x.id===id); if(!s) return;
+    sDraft[sWk+"|"+id] = sFlip(sBase(sWk, s), d, Number(p)); renderSched();
+    const n = document.querySelector('[data-w="'+c.dataset.w+'"]'); if(n) n.focus({preventScroll:true}); return; }
+  if(!b) return;
+  const id = b.dataset.id, s = S.students.find(x => x.id===id), k = sWk+"|"+id; if(!s) return;
+  if(b.dataset.ws==="save") sSave([{id, sched:sBase(sWk, s)}], s.name+" 학생 "+sNo(sWk)+"주 시간표를 저장했습니다.");
+  else if(b.dataset.ws==="prev"){ sDraft[k] = sNo(sWk)>1 ? schedOn(s, addD(sWk, -7)) : s.sched||""; renderSched(); }
+  else if(b.dataset.ws==="cancel"){ delete sDraft[k]; renderSched(); }
+  else sSave([{id, sched:null}], s.name+" 학생 "+sNo(sWk)+"주에 정한 것을 지웠습니다.");
+});
+addEventListener("beforeunload", e => { if(Object.keys(sDraft).length) e.preventDefault(); });
 
 /* 학생 관리 */
 $("schedGrid").innerHTML = '<tr><th></th>'+NUM.map(x=>'<th>'+x+'</th>').join("")+'</tr>'+

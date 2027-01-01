@@ -5,12 +5,13 @@
  *
  * 시트 탭 6개를 씁니다 (setup 실행 시 자동 생성, 예전 시트는 load 때 머리글이 늘어나고 없는 탭은 만들어짐).
  *   학생: id | 이름 | 번호1 | 번호2 | 학원시간표 | 목표달성 | 책 | 끝낸책 | 열쇠 | 태블릿번호     (행 순서 = 화면 순서)
- *         학원시간표 예: "월34,수5" = 월요일 3·4교시, 수요일 5교시는 다른 학원
+ *         학원시간표 예: "월34,수5" = 월요일 3·4교시, 수요일 5교시는 다른 학원. 기본(첫 주 기준)이고, 주마다 다른 것은 주간 탭에
  *         목표달성: 3기까지 쓰던 칸 (4기부터 쓰지 않음)
  *         책: 방학 지도의 책 A~D 이름을 " / "로 이은 것. 끝낸책: 끝까지 마친 책 수 (시상 "성장")
  *         열쇠: 학부모 리포트 주소(/doksu/report/?k=열쇠)의 비밀 열쇠. 새로 만들면 예전 주소는 열리지 않음
  *         태블릿번호: 자습실 태블릿에서 자기 책상을 여는 네 자리 (관리 화면에서 정함)
- *   주간: 주 | id | 진도 | 한마디 | 목표 | 학생한마디     (한마디 = 보호자님께, 학생한마디 = 태블릿에, 목표 = 학생이 고른 것. 주 = 그 주 월요일 "2027-01-04", 진도 = "ok,near,late," 책 A~D 순서)
+ *   주간: 주 | id | 진도 | 한마디 | 목표 | 학생한마디 | 학원시간표     (한마디 = 보호자님께, 학생한마디 = 태블릿에, 목표 = 학생이 고른 것. 주 = 그 주 월요일 "2027-01-04", 진도 = "ok,near,late," 책 A~D 순서)
+ *         주간의 학원시간표: 그 주 것. "-" = 그 주는 다른 학원 없음, 빈칸 = 정하지 않음(바로 앞에 정한 주를 따르고, 없으면 학생 탭의 기본)
  *   출결: 날짜 | id | 이름 | 등원 | 하원 | 미등원 | 휴대폰 | 교시 | 플래너 | 외출 | 결석연락 | 메모
  *         교시: 7글자. O 자리에 있음 · H 다른 학원(시간표) · X 자리에 없음 · - 아직 체크 안 함
  *         결석연락: 보호자 연락을 받은 시각 "08:50". 미리 연락한 병결은 "병결 08:50" (시상 "꾸준함"의 출석률에서 뺀다)
@@ -34,7 +35,7 @@ const HEAD = {
   "학생": ["id", "이름", "번호1", "번호2", "학원시간표", "목표달성", "책", "끝낸책", "열쇠", "태블릿번호"],
   "출결": ["날짜", "id", "이름", "등원", "하원", "미등원", "휴대폰", "교시", "플래너", "외출", "결석연락", "메모"],
   "설정": ["이름", "값"],
-  "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디"],
+  "주간": ["주", "id", "진도", "한마디", "목표", "학생한마디", "학원시간표"],
   "서류": ["id", "이름", "열쇠", "서명일시", "판", "학교", "학년", "보호자", "연락처", "개인정보", "사진", "약속", "학생서명", "보호자서명", "확인문자"],
   "지도": ["id", "이름", "책", "사다리", "한줄", "고친때", "확정", "학원초안", "책이름초안"],
   "한장": ["날짜", "id", "이름", "제출", "책", "과목", "분량", "결과", "집중도", "잘된교시", "방해", "방해기타", "못끝낸것", "다음1교시", "고친때"]
@@ -139,8 +140,10 @@ function cleanSched(s) {   // "월34,수5" 모양만 남긴다
   return String(s || "").split(",").map(p => p.trim()).filter(p => /^[월화수목금][1-7]+$/.test(p)).join(",").slice(0, 60);
 }
 function students() {
+  const wks = {};                              // 학생 id → { "2027-01-11": "월34" }  그 주에 따로 정한 학원 시간표
+  weekRows().forEach(r => { if (r[6]) (wks[r[1]] = wks[r[1]] || {})[r[0]] = r[6] === "-" ? "" : cleanSched(r[6]); });
   return rows(sheet("학생"), HEAD["학생"].length).filter(r => r[0]).map(r => ({
-    id: r[0], name: r[1], phones: [r[2], r[3]].filter(Boolean), sched: r[4] || "", goal: r[5] || "",
+    id: r[0], name: r[1], phones: [r[2], r[3]].filter(Boolean), sched: r[4] || "", weeks: wks[r[0]] || {}, goal: r[5] || "",
     books: splitBooks(r[6]), done: r[7] === "" || r[7] == null ? "" : String(r[7]), key: r[8] || "", pin: r[9] || ""
   }));
 }
@@ -151,14 +154,15 @@ function setStudentCell(id, col, v) {
 }
 const PROG_OK = { ok: 1, near: 1, late: 1 };
 function weekRows() { return rows(sheet("주간"), HEAD["주간"].length).filter(r => r[0] && r[1]); }
-function setWeek(wk, id, prog, memo, goal, note) {      // 그 주·그 학생 줄을 찾아 고치고, 없으면 만든다. 값이 undefined면 그 칸은 그대로
+function setWeek(wk, id, prog, memo, goal, note, sched) {      // 그 주·그 학생 줄을 찾아 고치고, 없으면 만든다. 값이 undefined면 그 칸은 그대로
   const sh = sheet("주간"), r = weekRows(); let row = -1;
   for (let i = 0; i < r.length; i++) if (r[i][0] === wk && r[i][1] === id) { row = i + 2; break; }
-  if (row < 0) { row = sh.getLastRow() + 1; const nr = sh.getRange(row, 1, 1, 6); nr.setNumberFormat("@"); nr.setValues([[wk, id, "", "", "", ""]]); }
+  if (row < 0) { row = sh.getLastRow() + 1; const nr = sh.getRange(row, 1, 1, 7); nr.setNumberFormat("@"); nr.setValues([[wk, id, "", "", "", "", ""]]); }
   if (prog !== undefined) sh.getRange(row, 3).setValue(prog);
   if (memo !== undefined) sh.getRange(row, 4).setValue(memo);
   if (goal !== undefined) sh.getRange(row, 5).setValue(goal);
   if (note !== undefined) sh.getRange(row, 6).setValue(note);
+  if (sched !== undefined) { const c = sh.getRange(row, 7); c.setNumberFormat("@"); c.setValue(sched); }
 }
 
 /** 학부모 리포트: 열쇠가 맞는 학생 한 명의 기록만 돌려준다. 번호·학원시간표·메모는 보내지 않는다. */
@@ -171,10 +175,16 @@ function report(q) {
   return { ok: true, name: stu.name, asOf: today(), ...record(stu) };
 }
 const LATE = "09:40";
+/** 그날이 든 주의 학원 시간표. 그 주에 정한 것 → 바로 앞에 정한 주 → 학생 탭의 기본 (관리 화면·옮겨 적기 schedOn과 같게, 2027-01-01) */
+function schedOn(stu, date) {
+  const t = new Date(date + "T00:00:00Z"), mon = new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+  const k = Object.keys(stu.weeks).filter(w => w <= mon).sort().pop();
+  return k ? stu.weeks[k] : stu.sched;
+}
 /** 그날 그 학생이 다른 학원에 가는 교시면 true (p = 0~6). 학원시간표 "월34,수5" 기준 */
 function schedHas(stu, date, p) {
   const day = "일월화수목금토"[new Date(date + "T00:00:00Z").getUTCDay()];
-  return stu.sched.split(",").some(x => x[0] === day && x.slice(1).indexOf(String(p + 1)) >= 0);
+  return schedOn(stu, date).split(",").some(x => x[0] === day && x.slice(1).indexOf(String(p + 1)) >= 0);
 }
 /** 지각: 09:40을 넘겨 등원. 첫 교시에 다른 학원이 있는 날은 지각으로 세지 않는다 (2026-12-24) */
 function isLate(stu, date, x) { return !!x.in && x.in > LATE && !schedHas(stu, date, 0) && String(x.per || "")[0] !== "H"; }
@@ -350,6 +360,13 @@ function handle(q) {
       undefined, q.note === undefined ? undefined : clean(q.note, 120));
     return {};
   }
+  if (a === "wsched") {                       // 주별 학원 시간표: { wk: 월요일, items: [{ id, sched: "월34" | "" 학원 없음 | null 정한 것 지우기 }] }
+    const wk = String(q.wk), ids = new Set(students().map(s => s.id)), items = q.items || [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(wk) || new Date(wk + "T00:00:00Z").getUTCDay() !== 1) throw new Error("주");
+    if (!items.length || items.some(x => !ids.has(x.id))) throw new Error("학생을 찾지 못했습니다.");
+    items.forEach(x => setWeek(wk, x.id, undefined, undefined, undefined, undefined, x.sched === null ? "" : cleanSched(x.sched) || "-"));
+    return state();
+  }
   if (a === "key") {                          // 리포트 열쇠 만들기(없을 때) · 새로 바꾸기(renew)
     const s = students().find(x => x.id === q.id); if (!s) throw new Error("학생을 찾지 못했습니다.");
     let k = s.key;
@@ -432,7 +449,7 @@ function deskState() {
     const n = String(r[7] || "").split("O").length - 1; total += n; if (r[0] === d) now += n;
   });
   return { date: d, ms: Date.now(), stars: { now, total }, desks: stu.map(s => {
-    const x = log[s.id] || {}, sc = s.sched.split(",").find(p => p[0] === day);
+    const x = log[s.id] || {}, sc = schedOn(s, d).split(",").find(p => p[0] === day);
     return { id: s.id, name: s.name, in: x.in || "", out: x.out || "", away: /-$/.test(x.outing || ""), rest: !!(x.exc && !x.in), sched: sc ? sc.slice(1) : "" };
   }) };
 }
@@ -551,7 +568,7 @@ function mapRows() {
 /** 확정 전에는 초안(지도 탭), 확정 뒤에는 학생 탭의 책·학원시간표를 보여 준다 */
 function mapView(s, m) {
   const draft = m && !m.fixed && m.names;
-  return { id: s.id, name: s.name, sched: draft ? m.sched : s.sched, books: draft ? parseJ(m.names) : s.books, map: m ? { books: m.books, lad: m.lad, line: m.line, at: m.at, fixed: m.fixed } : null };
+  return { id: s.id, name: s.name, sched: draft ? m.sched : s.sched, weeks: s.weeks, books: draft ? parseJ(m.names) : s.books, map: m ? { books: m.books, lad: m.lad, line: m.line, at: m.at, fixed: m.fixed } : null };
 }
 function mapState() { const m = mapRows(); return { students: students().map(s => mapView(s, m[s.id])) }; }
 /** q.rev = 화면이 불러온 "고친때". 그 사이 다른 기기에서 고쳤으면 stale (q.force면 덮어씀). 확정(q.fix)과 확정 풀기(q.fix === false)는 선생님만 */
